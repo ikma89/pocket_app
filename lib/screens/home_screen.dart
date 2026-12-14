@@ -248,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
     final auth = context.watch<AuthProvider>();
-    final monthName = DateFormat('MMMM yyyy').format(_selectedMonth);
+    final monthName = DateFormat('MMM yyyy').format(_selectedMonth);
     final totalSpent = db.getTotalExpensesForMonth(_selectedMonth);
     final totalBudget = db.getTotalBudgetForMonth(_selectedMonth);
     final remaining = (totalBudget - totalSpent).clamp(0.0, 999999999.0);
@@ -312,13 +312,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const RecurringScreen())),
           ),
-          IconButton(
-            icon: const Icon(Icons.lock_outline),
-            tooltip: 'Lock App',
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            constraints: const BoxConstraints(),
-            onPressed: () => auth.lockApp(),
-          ),
+
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
