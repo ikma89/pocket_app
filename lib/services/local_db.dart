@@ -501,8 +501,84 @@ class LocalDb extends ChangeNotifier {
   }
 
   // --- BACKUP & RESTORE (Kept from previous step) ---
+  void _validateBackup(Map<String, dynamic> data) {
+    final version = data['version'];
+    if (version != null && (version is! int || version > 1)) {
+      throw FormatException('Unsupported backup version: $version');
+    }
+
+    const sections = [
+      'expenses',
+      'goals',
+      'budgets',
+      'recurring',
+      'incomes',
+      'reminders',
+      'categories',
+      'wallets',
+    ];
+
+    if (!sections.any(data.containsKey)) {
+      throw FormatException('This file is not a Pocket backup.');
+    }
+
+    for (final section in sections) {
+      final value = data[section];
+      if (value != null && value is! List) {
+        throw FormatException('Invalid backup: "$section" must be a list.');
+      }
+    }
+
+    for (final c in data['categories'] as List? ?? []) {
+      if (c is! String) {
+        throw FormatException('Invalid category in backup.');
+      }
+    }
+
+    void checkItems(String section, List<String> requiredFields) {
+      final items = data[section] as List? ?? [];
+      for (final item in items) {
+        if (item is! Map) {
+          throw FormatException('Invalid item in "$section".');
+        }
+        for (final field in requiredFields) {
+          if (!item.containsKey(field) || item[field] == null) {
+            throw FormatException('Missing "$field" in "$section".');
+          }
+        }
+      }
+    }
+
+    checkItems('expenses', ['id', 'amount', 'category', 'note', 'date']);
+    checkItems('incomes', ['id', 'amount', 'source', 'date']);
+    checkItems('goals', ['id', 'name', 'targetAmount', 'currentAmount']);
+    checkItems('budgets', ['category', 'monthlyLimit', 'year', 'month']);
+    checkItems('recurring', [
+      'id',
+      'description',
+      'amount',
+      'isIncome',
+      'frequency',
+      'isPaid',
+      'triggerDay'
+    ]);
+    checkItems('reminders', ['id', 'title', 'dateTime']);
+    checkItems('wallets', ['id', 'name']);
+
+    for (final section in ['expenses', 'incomes']) {
+      for (final item in data[section] as List? ?? []) {
+        (item['amount'] as num).toDouble();
+        DateTime.parse(item['date'] as String);
+      }
+    }
+    for (final item in data['reminders'] as List? ?? []) {
+      DateTime.parse(item['dateTime'] as String);
+    }
+  }
+
   Map<String, dynamic> generateBackup() {
     return {
+      'version': 1,
       'expenses': _expenses.values
           .map((e) => {
                 'id': e.id,
@@ -577,6 +653,7 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> restoreBackup(Map<String, dynamic> data) async {
+    _validateBackup(data);
     await _expenses.clear();
     await _goals.clear();
     await _budgets.clear();
@@ -691,6 +768,15 @@ class LocalDb extends ChangeNotifier {
                 title: r['title'],
                 dateTime: DateTime.parse(r['dateTime'])));
       }
+    }
+    if (_wallets.isEmpty) {
+      await _wallets.put('main', Wallet(id: 'main', name: 'Main Account'));
+    }
+    if (!_wallets.containsKey(_activeWalletId)) {
+      _activeWalletId = _wallets.keys.first as String;
+    }
+    if (_categories.isEmpty) {
+      await _categories.addAll(['Food', 'Transport', 'Shopping', 'Other']);
     }
     notifyListeners();
   }
