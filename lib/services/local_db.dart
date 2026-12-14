@@ -1,0 +1,697 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import '../models/expense.dart';
+import '../models/savings_goal.dart';
+import '../models/budget.dart';
+import '../models/recurring_item.dart';
+import '../models/income.dart';
+import '../models/reminder.dart';
+import '../models/wallet.dart';
+
+class LocalDb extends ChangeNotifier {
+  late Box<Expense> _expenses;
+  late Box<SavingsGoal> _goals;
+  late Box<Budget> _budgets;
+  late Box<RecurringItem> _recurring;
+  late Box<Income> _incomes;
+  late Box<Reminder> _reminders;
+  late Box<String> _categories;
+  late Box<Wallet> _wallets;
+  late Box<int> _categoryIcons;
+  String _activeWalletId = 'main';
+
+  String get activeWalletId => _activeWalletId;
+
+  Future<void> init() async {
+    await Hive.initFlutter();
+
+    if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(ExpenseAdapter());
+    if (!Hive.isAdapterRegistered(1))
+      Hive.registerAdapter(SavingsGoalAdapter());
+    if (!Hive.isAdapterRegistered(2)) Hive.registerAdapter(BudgetAdapter());
+    if (!Hive.isAdapterRegistered(3))
+      Hive.registerAdapter(RecurringItemAdapter());
+    if (!Hive.isAdapterRegistered(4)) Hive.registerAdapter(IncomeAdapter());
+    if (!Hive.isAdapterRegistered(5)) Hive.registerAdapter(ReminderAdapter());
+    if (!Hive.isAdapterRegistered(6)) Hive.registerAdapter(WalletAdapter());
+
+    _expenses = await Hive.openBox<Expense>('expenses_v2');
+    _goals = await Hive.openBox<SavingsGoal>('goals_v2');
+    _budgets = await Hive.openBox<Budget>('budgets');
+    _recurring = await Hive.openBox<RecurringItem>('recurring_v6');
+    _incomes = await Hive.openBox<Income>('incomes_v3');
+    _reminders = await Hive.openBox<Reminder>('reminders');
+    _categories = await Hive.openBox<String>('custom_categories');
+    _wallets = await Hive.openBox<Wallet>('wallets');
+    _categoryIcons = await Hive.openBox<int>('category_icons');
+
+    if (_categories.isEmpty) {
+      final defaults = [
+        'Savings',
+        'Food',
+        'Transport',
+        'Rent / Housing',
+        'Utilities',
+        'Shopping',
+        'Health',
+        'Entertainment',
+        'Subscriptions',
+        'Other'
+      ];
+      for (var c in defaults) {
+        await _categories.add(c);
+      }
+    }
+    if (_wallets.isEmpty) {
+      await _wallets.put('main', Wallet(id: 'main', name: 'Main Account'));
+    }
+
+    await syncAutoPayments();
+  }
+
+  // --- WALLETS ---
+  List<Wallet> get wallets => _wallets.values.toList();
+  void setActiveWallet(String id) {
+    _activeWalletId = id;
+    notifyListeners();
+  }
+
+  Future<void> addWallet(String name) async {
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    await _wallets.put(id, Wallet(id: id, name: name));
+    notifyListeners();
+  }
+
+  Future<void> deleteWallet(String id) async {
+    if (id == 'main') return;
+    await _wallets.delete(id);
+    if (_activeWalletId == id) setActiveWallet('main');
+    notifyListeners();
+  }
+
+  // --- CATEGORIES ---
+  List<String> get categories => _categories.values.toList();
+
+  Future<void> addCategory(String cat) async {
+    await _categories.add(cat);
+    notifyListeners();
+  }
+
+  Future<void> deleteCategory(String cat) async {
+    final index = _categories.values.toList().indexOf(cat);
+    if (index != -1) {
+      await _categories.deleteAt(index);
+      notifyListeners();
+    }
+  }
+
+  // NEW: Rename Category and update all linked data
+  Future<void> renameCategory(String oldName, String newName) async {
+    // 1. Update the category list
+    final values = _categories.values.toList();
+    final index = values.indexOf(oldName);
+    if (index != -1) {
+      await _categories.putAt(index, newName);
+    }
+
+    // 2. Move the custom icon to the new name
+    final iconCode = _categoryIcons.get(oldName);
+    if (iconCode != null) {
+      await _categoryIcons.delete(oldName);
+      await _categoryIcons.put(newName, iconCode);
+    }
+
+    // 3. Update all past expenses
+    for (var e in _expenses.values) {
+      if (e.category == oldName) {
+        e.category = newName;
+        await _expenses.put(e.id, e);
+      }
+    }
+
+    // 4. Update all budgets
+    for (var b in _budgets.values.toList()) {
+      if (b.category == oldName) {
+        await _budgets.delete('${b.category}_${b.year}_${b.month}');
+        b.category = newName;
+        await _budgets.put('${b.category}_${b.year}_${b.month}', b);
+      }
+    }
+
+    notifyListeners();
+  }
+
+  // --- CATEGORY ICONS ---
+  int getCategoryIcon(String cat) =>
+      _categoryIcons.get(cat, defaultValue: 0xe25b) ?? 0xe25b;
+  Future<void> setCategoryIcon(String cat, int codePoint) async {
+    await _categoryIcons.put(cat, codePoint);
+    notifyListeners();
+  }
+
+  // --- BALANCE ADJUSTMENT ---
+  Future<void> adjustBalance(double targetNetCash, DateTime date) async {
+    double currentIncome = getTotalIncomeForMonth(date);
+    double currentExpenses = getTotalExpensesForMonth(date);
+    double currentBills = totalPaidBills();
+    double currentNetCash = currentIncome - currentBills - currentExpenses;
+    double difference = targetNetCash - currentNetCash;
+
+    if (difference == 0) return;
+    DateTime adjustmentDate =
+        (date.year == DateTime.now().year && date.month == DateTime.now().month)
+            ? DateTime.now()
+            : DateTime(date.year, date.month, 1);
+
+    if (difference > 0) {
+      final income = Income(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          amount: difference,
+          source: 'Balance Adjustment',
+          date: adjustmentDate,
+          walletId: _activeWalletId);
+      await _incomes.put(income.id, income);
+    } else {
+      final expense = Expense(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          amount: difference.abs(),
+          category: 'Other',
+          note: 'Balance Adjustment',
+          date: adjustmentDate,
+          walletId: _activeWalletId);
+      await _expenses.put(expense.id, expense);
+    }
+    notifyListeners();
+  }
+
+  // --- EXPENSES ---
+  List<Expense> allExpenses() => _expenses.values
+      .where((e) =>
+          e.walletId == _activeWalletId && e.note != 'Balance Adjustment')
+      .toList()
+    ..sort((a, b) => b.date.compareTo(a.date));
+  List<Expense> _mathExpenses() =>
+      _expenses.values.where((e) => e.walletId == _activeWalletId).toList();
+
+  List<Expense> getExpensesForMonth(DateTime date) => allExpenses()
+      .where((e) => e.date.year == date.year && e.date.month == date.month)
+      .toList();
+  List<Expense> _getMathExpensesForMonth(DateTime date) => _mathExpenses()
+      .where((e) => e.date.year == date.year && e.date.month == date.month)
+      .toList();
+
+  double getTotalExpensesForMonth(DateTime date) =>
+      _getMathExpensesForMonth(date).fold(0.0, (sum, e) => sum + e.amount);
+  double getSpentInCategoryForMonth(String cat, DateTime date) =>
+      getExpensesForMonth(date)
+          .where((e) => e.category == cat)
+          .fold(0.0, (sum, e) => sum + e.amount);
+
+  Future<void> addExpense(Expense e) async {
+    await _expenses.put(e.id, e);
+    notifyListeners();
+  }
+
+  Future<void> updateExpense(Expense e) async {
+    await _expenses.put(e.id, e);
+    notifyListeners();
+  }
+
+  Future<void> deleteExpense(String id) async {
+    await _expenses.delete(id);
+    notifyListeners();
+  }
+
+  // --- INCOMES ---
+  List<Income> allIncomes() => _incomes.values
+      .where((i) =>
+          i.walletId == _activeWalletId && i.source != 'Balance Adjustment')
+      .toList()
+    ..sort((a, b) => b.date.compareTo(a.date));
+  List<Income> _mathIncomes() =>
+      _incomes.values.where((i) => i.walletId == _activeWalletId).toList();
+
+  List<Income> getIncomesForMonth(DateTime date) => allIncomes()
+      .where((i) => i.date.year == date.year && i.date.month == date.month)
+      .toList();
+  List<Income> _getMathIncomesForMonth(DateTime date) => _mathIncomes()
+      .where((i) => i.date.year == date.year && i.date.month == date.month)
+      .toList();
+
+  double getTotalIncomeForMonth(DateTime date) =>
+      _getMathIncomesForMonth(date).fold(0.0, (sum, i) => sum + i.amount) +
+      getRecurringIncomeForMonth(date);
+
+  Future<void> addIncome(Income i) async {
+    await _incomes.put(i.id, i);
+    notifyListeners();
+  }
+
+  Future<void> updateIncome(Income i) async {
+    await _incomes.put(i.id, i);
+    notifyListeners();
+  }
+
+  Future<void> deleteIncome(String id) async {
+    await _incomes.delete(id);
+    notifyListeners();
+  }
+
+  Future<void> resetIncomeForMonth(DateTime date) async {
+    for (var i in _getMathIncomesForMonth(date)) {
+      await _incomes.delete(i.id);
+    }
+    for (var item in _recurring.values) {
+      if (item.isIncome && item.isPaid && item.walletId == _activeWalletId) {
+        item.isPaid = false;
+        await _recurring.put(item.id, item);
+      }
+    }
+    notifyListeners();
+  }
+
+  // --- RECURRING ---
+  List<RecurringItem> allRecurringItems() =>
+      _recurring.values.where((i) => i.walletId == _activeWalletId).toList();
+
+  double calculateMonthlyValue(RecurringItem item) {
+    if (item.frequency == 'Daily') return item.amount * 30;
+    if (item.frequency == 'Weekly') return item.amount * 4;
+    if (item.frequency == 'Yearly') return item.amount / 12;
+    return item.amount;
+  }
+
+  double getRecurringIncomeForMonth(DateTime date) => allRecurringItems()
+      .where((i) => i.isIncome)
+      .fold(0.0, (sum, i) => i.isPaid ? sum + calculateMonthlyValue(i) : sum);
+  double totalPaidBills() => allRecurringItems()
+      .where((i) => !i.isIncome && i.isPaid)
+      .fold(0.0, (sum, i) => sum + calculateMonthlyValue(i));
+  double totalUnpaidBills() => allRecurringItems()
+      .where((i) => !i.isIncome && !i.isPaid)
+      .fold(0.0, (sum, i) => sum + calculateMonthlyValue(i));
+
+  Future<void> addRecurringItem(RecurringItem item) async {
+    await _recurring.put(item.id, item);
+    notifyListeners();
+  }
+
+  Future<void> updateRecurringItem(RecurringItem item) async {
+    await _recurring.put(item.id, item);
+    notifyListeners();
+  }
+
+  Future<void> togglePaidStatus(RecurringItem item) async {
+    item.isPaid = !item.isPaid;
+    await _recurring.put(item.id, item);
+    notifyListeners();
+  }
+
+  Future<void> deleteRecurringItem(String id) async {
+    await _recurring.delete(id);
+    notifyListeners();
+  }
+
+  Future<void> recordPayment(RecurringItem item) async {
+    item.paymentsMade += 1;
+    if (item.paymentsMade >= (item.paymentCount ?? 9999))
+      item.isPaid = true;
+    else
+      item.isPaid = true;
+    await _recurring.put(item.id, item);
+    notifyListeners();
+  }
+
+  Future<void> undoPayment(RecurringItem item) async {
+    if (item.paymentsMade > 0) {
+      item.paymentsMade -= 1;
+      item.isPaid = false;
+      await _recurring.put(item.id, item);
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetPayments(RecurringItem item) async {
+    item.paymentsMade = 0;
+    item.isPaid = false;
+    await _recurring.put(item.id, item);
+    notifyListeners();
+  }
+
+  Future<void> syncAutoPayments() async {
+    bool changed = false;
+    final today =
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    for (var item in _recurring.values) {
+      if (item.autoRecord && item.startDate != null) {
+        if (item.paymentCount != null) {
+          int expectedPayments = 0;
+          DateTime checkDate = DateTime(
+              item.startDate!.year, item.startDate!.month, item.startDate!.day);
+          while (checkDate.isBefore(today)) {
+            expectedPayments++;
+            checkDate =
+                DateTime(checkDate.year, checkDate.month + 1, checkDate.day);
+          }
+          int clampedPayments =
+              expectedPayments.clamp(0, item.paymentCount!).toInt();
+          if (clampedPayments > item.paymentsMade) {
+            item.paymentsMade = clampedPayments;
+            if (item.paymentsMade >= item.paymentCount!) item.isPaid = true;
+            await _recurring.put(item.id, item);
+            changed = true;
+          }
+        } else {
+          DateTime nextDate =
+              DateTime(today.year, today.month, item.triggerDay);
+          if (item.isPaid && today.day < item.triggerDay) {
+            item.isPaid = false;
+            changed = true;
+          }
+          if (today.isAfter(nextDate) && !item.isPaid) {
+            item.isPaid = true;
+            changed = true;
+          }
+          if (changed) await _recurring.put(item.id, item);
+        }
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  // --- GOALS, BUDGETS ---
+  List<SavingsGoal> allGoals() => _goals.values.toList();
+  Future<void> addGoal(SavingsGoal g) async {
+    await _goals.put(g.id, g);
+    notifyListeners();
+  }
+
+  Future<void> editSavingsGoal(
+      SavingsGoal g, double difference, String category) async {
+    await _goals.put(g.id, g);
+    if (difference > 0) {
+      final expense = Expense(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          amount: difference,
+          category: category,
+          note: 'Added to: ${g.name}',
+          date: DateTime.now(),
+          walletId: _activeWalletId);
+      await _expenses.put(expense.id, expense);
+    } else if (difference < 0) {
+      final income = Income(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          amount: difference.abs(),
+          source: 'Withdrawn from: ${g.name}',
+          date: DateTime.now(),
+          walletId: _activeWalletId);
+      await _incomes.put(income.id, income);
+    }
+    notifyListeners();
+  }
+
+  Future<void> addSavings(String goalId, double amount, String category) async {
+    final g = _goals.get(goalId);
+    if (g != null) {
+      g.currentAmount += amount;
+      await _goals.put(g.id, g);
+      final expense = Expense(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          amount: amount,
+          category: category,
+          note: 'Saved for: ${g.name}',
+          date: DateTime.now(),
+          walletId: _activeWalletId);
+      await _expenses.put(expense.id, expense);
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteGoal(String id) async {
+    await _goals.delete(id);
+    notifyListeners();
+  }
+
+  Budget? getBudgetForMonth(String cat, DateTime date) => _budgets.values
+      .where((b) =>
+          b.category == cat && b.year == date.year && b.month == date.month)
+      .firstOrNull;
+  List<Budget> getBudgetsForMonth(DateTime date) => _budgets.values
+      .where((b) => b.year == date.year && b.month == date.month)
+      .toList();
+  double getTotalBudgetForMonth(DateTime date) =>
+      getBudgetsForMonth(date).fold(0.0, (s, b) => s + b.monthlyLimit);
+  Future<void> setBudget(Budget b) async {
+    await _budgets.put('${b.category}_${b.year}_${b.month}', b);
+    notifyListeners();
+  }
+
+  // --- REMINDERS & CALENDAR ---
+  List<Reminder> getRemindersForDay(DateTime day) => _reminders.values
+      .where((r) =>
+          r.dateTime.year == day.year &&
+          r.dateTime.month == day.month &&
+          r.dateTime.day == day.day)
+      .toList();
+  List<Reminder> allReminders() => _reminders.values.toList();
+  Future<void> addReminder(Reminder r) async {
+    await _reminders.put(r.id, r);
+    notifyListeners();
+  }
+
+  Future<void> deleteReminder(String id) async {
+    await _reminders.delete(id);
+    notifyListeners();
+  }
+
+  List<RecurringItem> getRecurringItemsForDay(DateTime day) =>
+      allRecurringItems().where((item) {
+        if (item.endDate != null && day.isAfter(item.endDate!)) return false;
+        if (item.frequency == 'Daily') return true;
+        if (item.frequency == 'Weekly') return item.triggerDay == day.weekday;
+        if (item.frequency == 'Monthly' || item.frequency == 'Yearly')
+          return item.triggerDay == day.day;
+        return false;
+      }).toList();
+
+  List<RecurringItem> getUpcomingItems() {
+    final today =
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final items = allRecurringItems().where((i) {
+      if (i.endDate != null && today.isAfter(i.endDate!)) return false;
+      if (i.paymentCount != null) return i.paymentsMade < i.paymentCount!;
+      return !i.isPaid;
+    }).toList();
+    items.sort((a, b) => getNextDueDate(a).compareTo(getNextDueDate(b)));
+    return items;
+  }
+
+  DateTime getNextDueDate(RecurringItem item) {
+    final today =
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    if (item.startDate != null)
+      return DateTime(item.startDate!.year,
+          item.startDate!.month + item.paymentsMade, item.startDate!.day);
+    else {
+      DateTime nextDate = DateTime(today.year, today.month, item.triggerDay);
+      if (nextDate.isBefore(today))
+        nextDate = DateTime(today.year, today.month + 1, item.triggerDay);
+      return nextDate;
+    }
+  }
+
+  // --- BACKUP & RESTORE (Kept from previous step) ---
+  Map<String, dynamic> generateBackup() {
+    return {
+      'expenses': _expenses.values
+          .map((e) => {
+                'id': e.id,
+                'amount': e.amount,
+                'category': e.category,
+                'note': e.note,
+                'date': e.date.toIso8601String(),
+                'walletId': e.walletId
+              })
+          .toList(),
+      'goals': _goals.values
+          .map((g) => {
+                'id': g.id,
+                'name': g.name,
+                'targetAmount': g.targetAmount,
+                'currentAmount': g.currentAmount,
+                'deadline': g.deadline?.toIso8601String(),
+                'remarks': g.remarks
+              })
+          .toList(),
+      'budgets': _budgets.values
+          .map((b) => {
+                'category': b.category,
+                'monthlyLimit': b.monthlyLimit,
+                'year': b.year,
+                'month': b.month
+              })
+          .toList(),
+      'recurring': _recurring.values
+          .map((r) => {
+                'id': r.id,
+                'description': r.description,
+                'amount': r.amount,
+                'isIncome': r.isIncome,
+                'frequency': r.frequency,
+                'isPaid': r.isPaid,
+                'triggerDay': r.triggerDay,
+                'endDate': r.endDate?.toIso8601String(),
+                'principal': r.principal,
+                'interestRate': r.interestRate,
+                'paymentCount': r.paymentCount,
+                'startDate': r.startDate?.toIso8601String(),
+                'totalAmount': r.totalAmount,
+                'paymentsMade': r.paymentsMade,
+                'autoRecord': r.autoRecord,
+                'walletId': r.walletId
+              })
+          .toList(),
+      'incomes': _incomes.values
+          .map((i) => {
+                'id': i.id,
+                'amount': i.amount,
+                'source': i.source,
+                'date': i.date.toIso8601String(),
+                'isRecurring': i.isRecurring,
+                'frequency': i.frequency,
+                'endDate': i.endDate?.toIso8601String(),
+                'walletId': i.walletId
+              })
+          .toList(),
+      'reminders': _reminders.values
+          .map((r) => {
+                'id': r.id,
+                'title': r.title,
+                'dateTime': r.dateTime.toIso8601String()
+              })
+          .toList(),
+      'categories': _categories.values.toList(),
+      'wallets':
+          _wallets.values.map((w) => {'id': w.id, 'name': w.name}).toList(),
+    };
+  }
+
+  Future<void> restoreBackup(Map<String, dynamic> data) async {
+    await _expenses.clear();
+    await _goals.clear();
+    await _budgets.clear();
+    await _recurring.clear();
+    await _incomes.clear();
+    await _reminders.clear();
+    await _categories.clear();
+    await _wallets.clear();
+    if (data['categories'] != null) {
+      for (var c in data['categories']) {
+        await _categories.add(c as String);
+      }
+    }
+    if (data['wallets'] != null) {
+      for (var w in data['wallets']) {
+        await _wallets.put(w['id'], Wallet(id: w['id'], name: w['name']));
+      }
+    }
+    if (data['expenses'] != null) {
+      for (var e in data['expenses']) {
+        await _expenses.put(
+            e['id'],
+            Expense(
+                id: e['id'],
+                amount: (e['amount'] as num).toDouble(),
+                category: e['category'],
+                note: e['note'],
+                date: DateTime.parse(e['date']),
+                walletId: e['walletId'] ?? 'main'));
+      }
+    }
+    if (data['goals'] != null) {
+      for (var g in data['goals']) {
+        await _goals.put(
+            g['id'],
+            SavingsGoal(
+                id: g['id'],
+                name: g['name'],
+                targetAmount: (g['targetAmount'] as num).toDouble(),
+                currentAmount: (g['currentAmount'] as num).toDouble(),
+                deadline: g['deadline'] != null
+                    ? DateTime.parse(g['deadline'])
+                    : null,
+                remarks: g['remarks'] ?? ''));
+      }
+    }
+    if (data['budgets'] != null) {
+      for (var b in data['budgets']) {
+        await _budgets.put(
+            '${b['category']}_${b['year']}_${b['month']}',
+            Budget(
+                category: b['category'],
+                monthlyLimit: (b['monthlyLimit'] as num).toDouble(),
+                year: b['year'],
+                month: b['month']));
+      }
+    }
+    if (data['recurring'] != null) {
+      for (var r in data['recurring']) {
+        await _recurring.put(
+            r['id'],
+            RecurringItem(
+                id: r['id'],
+                description: r['description'],
+                amount: (r['amount'] as num).toDouble(),
+                isIncome: r['isIncome'],
+                frequency: r['frequency'],
+                isPaid: r['isPaid'],
+                triggerDay: r['triggerDay'],
+                endDate:
+                    r['endDate'] != null ? DateTime.parse(r['endDate']) : null,
+                principal: r['principal'] != null
+                    ? (r['principal'] as num).toDouble()
+                    : null,
+                interestRate: r['interestRate'] != null
+                    ? (r['interestRate'] as num).toDouble()
+                    : null,
+                paymentCount: r['paymentCount'],
+                startDate: r['startDate'] != null
+                    ? DateTime.parse(r['startDate'])
+                    : null,
+                totalAmount: r['totalAmount'] != null
+                    ? (r['totalAmount'] as num).toDouble()
+                    : null,
+                paymentsMade: r['paymentsMade'] ?? 0,
+                autoRecord: r['autoRecord'] ?? false,
+                walletId: r['walletId'] ?? 'main'));
+      }
+    }
+    if (data['incomes'] != null) {
+      for (var i in data['incomes']) {
+        await _incomes.put(
+            i['id'],
+            Income(
+                id: i['id'],
+                amount: (i['amount'] as num).toDouble(),
+                source: i['source'],
+                date: DateTime.parse(i['date']),
+                isRecurring: i['isRecurring'] ?? false,
+                frequency: i['frequency'] ?? 'Monthly',
+                endDate:
+                    i['endDate'] != null ? DateTime.parse(i['endDate']) : null,
+                walletId: i['walletId'] ?? 'main'));
+      }
+    }
+    if (data['reminders'] != null) {
+      for (var r in data['reminders']) {
+        await _reminders.put(
+            r['id'],
+            Reminder(
+                id: r['id'],
+                title: r['title'],
+                dateTime: DateTime.parse(r['dateTime'])));
+      }
+    }
+    notifyListeners();
+  }
+}

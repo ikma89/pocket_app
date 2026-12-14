@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:quick_actions/quick_actions.dart';
+import 'services/local_db.dart';
+import 'services/notification_service.dart';
+import 'services/settings_provider.dart';
+import 'services/auth_provider.dart';
+import 'screens/main_navigation_screen.dart';
+import 'screens/register_screen.dart';
+import 'screens/lock_screen.dart';
+import 'screens/add_expense_screen.dart';
+import 'screens/add_income_screen.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await NotificationService.init();
+
+  final db = LocalDb();
+  await db.init();
+
+  final auth = AuthProvider();
+
+  // Listens for the unlock, then triggers the pending shortcut
+  auth.addListener(() {
+    if (auth.isUnlocked && auth.pendingShortcut != null) {
+      final type = auth.pendingShortcut!;
+      auth.pendingShortcut = null;
+
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (type == 'add_expense') {
+          navigatorKey.currentState?.push(
+              MaterialPageRoute(builder: (_) => const AddExpenseScreen()));
+        } else if (type == 'add_income') {
+          navigatorKey.currentState?.push(
+              MaterialPageRoute(builder: (_) => const AddIncomeScreen()));
+        }
+      });
+    }
+  });
+
+  final QuickActions quickActions = const QuickActions();
+  quickActions.setShortcutItems(<ShortcutItem>[
+    const ShortcutItem(
+        type: 'add_expense',
+        localizedTitle: 'Add Expense',
+        icon: 'ic_expense_minus'),
+    const ShortcutItem(
+        type: 'add_income',
+        localizedTitle: 'Add Income',
+        icon: 'ic_income_plus'),
+  ]);
+
+  quickActions.initialize((String type) {
+    if (auth.isUnlocked || !auth.isLockEnabled) {
+      if (type == 'add_expense') {
+        navigatorKey.currentState
+            ?.push(MaterialPageRoute(builder: (_) => const AddExpenseScreen()));
+      } else if (type == 'add_income') {
+        navigatorKey.currentState
+            ?.push(MaterialPageRoute(builder: (_) => const AddIncomeScreen()));
+      }
+    } else {
+      auth.pendingShortcut = type;
+    }
+  });
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: db),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
+        ChangeNotifierProvider.value(value: auth),
+      ],
+      child: const PocketApp(),
+    ),
+  );
+}
+
+class PocketApp extends StatelessWidget {
+  const PocketApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final auth = context.watch<AuthProvider>();
+
+    return MaterialApp(
+      title: 'Pocket',
+      debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
+      themeMode: settings.themeMode,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+            seedColor: settings.seedColor, brightness: Brightness.light),
+        fontFamily: GoogleFonts.inter().fontFamily,
+        cardTheme: CardThemeData(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16))),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+            seedColor: settings.seedColor, brightness: Brightness.dark),
+        fontFamily: GoogleFonts.inter().fontFamily,
+        cardTheme: CardThemeData(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16))),
+      ),
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(settings.textScale)),
+          child: child!,
+        );
+      },
+      home: !auth.isSetup
+          ? const RegisterScreen()
+          : (auth.isLockEnabled && !auth.isUnlocked
+              ? const LockScreen()
+              : const MainNavigationScreen()),
+    );
+  }
+}

@@ -1,0 +1,438 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:table_calendar/table_calendar.dart';
+import 'package:intl/intl.dart';
+import '../services/local_db.dart';
+import '../models/reminder.dart';
+import '../models/recurring_item.dart';
+import '../models/expense.dart';
+import '../models/income.dart';
+import '../utils/formatters.dart';
+import '../services/notification_service.dart';
+import 'bill_detail_screen.dart';
+
+class CalendarScreen extends StatefulWidget {
+  const CalendarScreen({super.key});
+
+  @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends State<CalendarScreen> {
+  DateTime _focusedDay = DateTime.now();
+  DateTime? _selectedDay;
+  bool _isMonthView = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDay = _focusedDay;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final db = context.watch<LocalDb>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Calendar & Reminders')),
+      body: Column(
+        children: [
+          TableCalendar(
+            firstDay: DateTime.utc(2020, 10, 16),
+            lastDay: DateTime.utc(2030, 3, 14),
+            focusedDay: _focusedDay,
+            selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+            availableGestures: AvailableGestures.none,
+            onDaySelected: (selectedDay, focusedDay) {
+              setState(() {
+                _selectedDay = selectedDay;
+                _focusedDay = focusedDay;
+                _isMonthView = false;
+              });
+            },
+            onPageChanged: (focusedDay) {
+              setState(() {
+                _focusedDay = focusedDay;
+                _selectedDay = focusedDay;
+              });
+            },
+            eventLoader: (day) {
+              final expenses = db
+                  .allExpenses()
+                  .where((e) => isSameDay(e.date, day))
+                  .toList();
+              final reminders = db.getRemindersForDay(day);
+              final recurring = db.getRecurringItemsForDay(day);
+              return [...expenses, ...reminders, ...recurring];
+            },
+            headerStyle: const HeaderStyle(
+                formatButtonVisible: false, titleCentered: true),
+            calendarStyle: const CalendarStyle(
+                markersMaxCount: 4,
+                markerDecoration:
+                    BoxDecoration(color: Colors.blue, shape: BoxShape.circle)),
+          ),
+          const Divider(height: 1),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Theme.of(context)
+                .colorScheme
+                .surfaceContainerHighest
+                .withAlpha(50),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _isMonthView
+                      ? 'Overview for ${DateFormat('MMMM yyyy').format(_focusedDay)}'
+                      : 'Events for ${DateFormat('MMM dd, yyyy').format(_selectedDay ?? _focusedDay)}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _isMonthView = !_isMonthView;
+                    });
+                  },
+                  icon: Icon(_isMonthView ? Icons.view_day : Icons.view_list),
+                  label: Text(_isMonthView ? 'Day View' : 'Month Overview'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _isMonthView
+                ? _buildMonthOverview(db)
+                : _buildDayView(db, _selectedDay ?? _focusedDay),
+          ),
+        ],
+      ),
+      // UPDATED: Only the reminder button is here now
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'addReminder',
+        onPressed: () => _showAddReminderDialog(context, db),
+        child: const Icon(Icons.add_alarm),
+      ),
+    );
+  }
+
+  // --- DAY VIEW ---
+  Widget _buildDayView(LocalDb db, DateTime day) {
+    final expenses =
+        db.allExpenses().where((e) => isSameDay(e.date, day)).toList();
+    final incomes =
+        db.allIncomes().where((i) => isSameDay(i.date, day)).toList();
+    final reminders = db.getRemindersForDay(day);
+    final recurring = db.getRecurringItemsForDay(day);
+
+    if (expenses.isEmpty &&
+        incomes.isEmpty &&
+        reminders.isEmpty &&
+        recurring.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.event_available,
+                size: 60,
+                color: Theme.of(context).colorScheme.primary.withAlpha(100)),
+            const SizedBox(height: 16),
+            Text('Nothing scheduled for ${DateFormat('MMM dd').format(day)}',
+                style: const TextStyle(color: Colors.grey, fontSize: 16)),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (recurring.isNotEmpty) ...[
+          _sectionTitle('Bills & Recurring', Colors.orange),
+          ...recurring.map((r) => Card(
+                color: Colors.orange.withAlpha(10),
+                child: ListTile(
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => BillDetailScreen(item: r))),
+                  leading: Icon(
+                      r.isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                      color: r.isIncome ? Colors.green : Colors.orange),
+                  title: Text(r.description,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(r.frequency),
+                  trailing: Text('AED ${formatMoney(r.amount)}',
+                      style: TextStyle(
+                          color: r.isIncome ? Colors.green : Colors.orange,
+                          fontWeight: FontWeight.bold)),
+                ),
+              )),
+          const SizedBox(height: 16),
+        ],
+        if (expenses.isNotEmpty) ...[
+          _sectionTitle('Expenses', Colors.red),
+          ...expenses.map((e) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.receipt, color: Colors.red),
+                  title: Text(e.note.isEmpty ? e.category : e.note),
+                  trailing: Text('AED ${formatMoney(e.amount)}',
+                      style: const TextStyle(
+                          color: Colors.red, fontWeight: FontWeight.bold)),
+                ),
+              )),
+          const SizedBox(height: 16),
+        ],
+        if (incomes.isNotEmpty) ...[
+          _sectionTitle('Income', Colors.green),
+          ...incomes.map((i) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.account_balance_wallet,
+                      color: Colors.green),
+                  title: Text(i.source),
+                  trailing: Text('AED ${formatMoney(i.amount)}',
+                      style: const TextStyle(
+                          color: Colors.green, fontWeight: FontWeight.bold)),
+                ),
+              )),
+          const SizedBox(height: 16),
+        ],
+        if (reminders.isNotEmpty) ...[
+          _sectionTitle('Reminders', Colors.blue),
+          ...reminders.map((r) => Card(
+                color: Colors.blue.withAlpha(10),
+                child: ListTile(
+                  leading: const Icon(Icons.alarm, color: Colors.blue),
+                  title: Text(r.title),
+                  subtitle: Text(DateFormat('hh:mm a').format(r.dateTime)),
+                  trailing: IconButton(
+                      icon:
+                          const Icon(Icons.delete, color: Colors.red, size: 20),
+                      onPressed: () => db.deleteReminder(r.id)),
+                ),
+              )),
+        ]
+      ],
+    );
+  }
+
+  // --- MONTH OVERVIEW (Accordions) ---
+  Widget _buildMonthOverview(LocalDb db) {
+    final int daysInMonth =
+        DateUtils.getDaysInMonth(_focusedDay.year, _focusedDay.month);
+
+    final List<RecurringItem> monthBills = [];
+    final List<RecurringItem> monthRecurringIncome = [];
+
+    for (var item in db.allRecurringItems()) {
+      if (item.endDate != null &&
+          item.endDate!
+              .isBefore(DateTime(_focusedDay.year, _focusedDay.month, 1)))
+        continue;
+      if (item.paymentCount != null && item.paymentsMade >= item.paymentCount!)
+        continue;
+
+      int targetDay = item.triggerDay;
+      if (targetDay > daysInMonth) targetDay = daysInMonth;
+
+      if (item.isIncome) {
+        monthRecurringIncome.add(item);
+      } else {
+        monthBills.add(item);
+      }
+    }
+
+    final monthExpenses = db.getExpensesForMonth(_focusedDay);
+    final monthManualIncomes = db.getIncomesForMonth(_focusedDay);
+
+    final monthReminders = db
+        .allReminders()
+        .where((r) =>
+            r.dateTime.year == _focusedDay.year &&
+            r.dateTime.month == _focusedDay.month)
+        .toList();
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildAccordion(
+          title: 'Upcoming Bills & Installments',
+          count: monthBills.length,
+          icon: Icons.receipt_long,
+          color: Colors.orange,
+          children: monthBills
+              .map((b) => ListTile(
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => BillDetailScreen(item: b))),
+                    title: Text(b.description,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('Day ${b.triggerDay} • ${b.frequency}'),
+                    trailing: Text('AED ${formatMoney(b.amount)}',
+                        style: const TextStyle(
+                            color: Colors.orange, fontWeight: FontWeight.bold)),
+                  ))
+              .toList(),
+        ),
+        _buildAccordion(
+          title: 'Daily Expenses',
+          count: monthExpenses.length,
+          icon: Icons.shopping_bag,
+          color: Colors.red,
+          children: monthExpenses
+              .map((e) => ListTile(
+                    title: Text(e.note.isEmpty ? e.category : e.note,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text(DateFormat('MMM dd').format(e.date)),
+                    trailing: Text('AED ${formatMoney(e.amount)}',
+                        style: const TextStyle(
+                            color: Colors.red, fontWeight: FontWeight.bold)),
+                  ))
+              .toList(),
+        ),
+        _buildAccordion(
+          title: 'Income & Salary',
+          count: monthManualIncomes.length + monthRecurringIncome.length,
+          icon: Icons.account_balance_wallet,
+          color: Colors.green,
+          children: [
+            ...monthManualIncomes.map((i) => ListTile(
+                  title: Text(i.source,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(DateFormat('MMM dd').format(i.date)),
+                  trailing: Text('AED ${formatMoney(i.amount)}',
+                      style: const TextStyle(
+                          color: Colors.green, fontWeight: FontWeight.bold)),
+                )),
+            ...monthRecurringIncome.map((i) => ListTile(
+                  title: Text(i.description,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text('Recurring • Day ${i.triggerDay}'),
+                  trailing: Text('AED ${formatMoney(i.amount)}',
+                      style: const TextStyle(
+                          color: Colors.green, fontWeight: FontWeight.bold)),
+                )),
+          ],
+        ),
+        _buildAccordion(
+          title: 'Reminders',
+          count: monthReminders.length,
+          icon: Icons.alarm,
+          color: Colors.blue,
+          children: monthReminders
+              .map((r) => ListTile(
+                    title: Text(r.title,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle:
+                        Text(DateFormat('MMM dd • hh:mm a').format(r.dateTime)),
+                    trailing: IconButton(
+                        icon: const Icon(Icons.delete,
+                            color: Colors.red, size: 20),
+                        onPressed: () => db.deleteReminder(r.id)),
+                  ))
+              .toList(),
+        ),
+        const SizedBox(height: 80),
+      ],
+    );
+  }
+
+  Widget _buildAccordion({
+    required String title,
+    required int count,
+    required IconData icon,
+    required Color color,
+    required List<Widget> children,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        shape: const Border(),
+        leading: CircleAvatar(
+          backgroundColor: color.withAlpha(30),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text('$count items'),
+        children: children.isEmpty
+            ? [
+                const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('None this month',
+                        style: TextStyle(color: Colors.grey)))
+              ]
+            : children,
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, left: 8),
+      child: Text(title,
+          style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+    );
+  }
+
+  void _showAddReminderDialog(BuildContext context, LocalDb db) {
+    final titleCtrl = TextEditingController();
+    TimeOfDay selectedTime = TimeOfDay.now();
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text('Add Reminder'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                    controller: titleCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'What is the reminder?')),
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: () async {
+                    final time = await showTimePicker(
+                        context: context, initialTime: selectedTime);
+                    if (time != null) setState(() => selectedTime = time);
+                  },
+                  child: InputDecorator(
+                      decoration: const InputDecoration(labelText: 'Time'),
+                      child: Text(selectedTime.format(context))),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel')),
+              FilledButton(
+                onPressed: () {
+                  final title = titleCtrl.text.trim();
+                  if (title.isNotEmpty && _selectedDay != null) {
+                    final dt = DateTime(
+                        _selectedDay!.year,
+                        _selectedDay!.month,
+                        _selectedDay!.day,
+                        selectedTime.hour,
+                        selectedTime.minute);
+                    db.addReminder(Reminder(
+                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        title: title,
+                        dateTime: dt));
+                  }
+                  Navigator.pop(context);
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

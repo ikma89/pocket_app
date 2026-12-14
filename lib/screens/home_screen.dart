@@ -1,0 +1,783 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:permission_handler/permission_handler.dart';
+import '../services/local_db.dart';
+import '../services/auth_provider.dart';
+import '../widgets/budget_ring.dart';
+import '../widgets/savings_card.dart';
+import '../widgets/spending_pie_chart.dart';
+import '../widgets/quick_add_sheet.dart';
+import '../models/savings_goal.dart';
+import '../utils/formatters.dart';
+import '../utils/voice_parser.dart';
+import 'add_expense_screen.dart';
+import 'add_income_screen.dart';
+import 'budget_screen.dart';
+import 'recurring_screen.dart';
+import 'bill_detail_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  final Function(int) onTabChange;
+  const HomeScreen({super.key, required this.onTabChange});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  DateTime _selectedMonth = DateTime.now();
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  bool _isListening = false;
+  String _liveText = "";
+
+  void _listen() async {
+    var status = await Permission.microphone.request();
+    if (status.isGranted) {
+      if (_isListening) {
+        _cancelVoice();
+        return;
+      }
+      setState(() {
+        _isListening = true;
+        _liveText = "Listening...";
+      });
+      bool available = await _speech.initialize(
+        onError: (val) => setState(() => _isListening = false),
+        onStatus: (val) {
+          if (val == 'done' || val == 'notListening')
+            setState(() => _isListening = false);
+        },
+      );
+      if (available) {
+        _speech.listen(
+          onResult: (val) => setState(() => _liveText = val.recognizedWords),
+          listenFor: const Duration(seconds: 30),
+          pauseFor: const Duration(seconds: 5),
+          partialResults: true,
+        );
+      } else {
+        setState(() => _isListening = false);
+      }
+    }
+  }
+
+  void _cancelVoice() {
+    _speech.stop();
+    setState(() {
+      _isListening = false;
+      _liveText = "";
+    });
+  }
+
+  void _processVoiceResult() {
+    if (_liveText.isEmpty || _liveText == "Listening...") {
+      _cancelVoice();
+      return;
+    }
+    String finalText = _liveText;
+    setState(() {
+      _isListening = false;
+      _liveText = "";
+    });
+    _speech.stop();
+    try {
+      final parsed = VoiceParser.parse(finalText);
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => AddExpenseScreen(
+                    initialAmount: parsed['amount'],
+                    initialNote: parsed['note'],
+                    initialCategory: parsed['category'],
+                  )));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Error: $e'), backgroundColor: Colors.red));
+    }
+  }
+
+  void _showAdjustBalanceDialog(LocalDb db, double currentNetCash) {
+    final ctrl = TextEditingController(text: currentNetCash.toStringAsFixed(2));
+    showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: const Text('Adjust Cash Balance'),
+              content: TextField(
+                  controller: ctrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      prefixText: 'AED ',
+                      border: OutlineInputBorder(),
+                      labelText: 'Actual Balance')),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel')),
+                FilledButton(
+                    onPressed: () {
+                      final amt = double.tryParse(ctrl.text);
+                      if (amt != null) {
+                        db.adjustBalance(amt, _selectedMonth);
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const Text('Adjust')),
+              ],
+            ));
+  }
+
+  void _showWalletMenu(BuildContext context, LocalDb db) {
+    showModalBottomSheet(
+        context: context,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        builder: (context) {
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Text('Select Wallet',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                ),
+                ...db.wallets.map((w) => ListTile(
+                      leading: Icon(
+                        Icons.account_balance_wallet,
+                        color: w.id == db.activeWalletId
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                      ),
+                      title: Text(w.name,
+                          style: TextStyle(
+                            fontWeight: w.id == db.activeWalletId
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: w.id == db.activeWalletId
+                                ? Theme.of(context).colorScheme.primary
+                                : null,
+                          )),
+                      trailing: w.id == db.activeWalletId
+                          ? Icon(Icons.check,
+                              color: Theme.of(context).colorScheme.primary)
+                          : null,
+                      onTap: () {
+                        db.setActiveWallet(w.id);
+                        Navigator.pop(context);
+                      },
+                    )),
+                const SizedBox(height: 20),
+              ],
+            ),
+          );
+        });
+  }
+
+  void _showAddMenu(BuildContext context, double currentNetCash) {
+    showModalBottomSheet(
+        context: context,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        builder: (context) {
+          return SafeArea(
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                          leading: CircleAvatar(
+                              backgroundColor: Colors.red.withAlpha(30),
+                              child:
+                                  const Icon(Icons.receipt, color: Colors.red)),
+                          title: const Text('Quick Expense'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(20))),
+                                builder: (_) => const QuickAddSheet());
+                          }),
+                      ListTile(
+                          leading: CircleAvatar(
+                              backgroundColor: Colors.red.withAlpha(30),
+                              child: const Icon(Icons.mic, color: Colors.red)),
+                          title: const Text('Voice Expense'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            _listen();
+                          }),
+                      ListTile(
+                          leading: CircleAvatar(
+                              backgroundColor: Colors.green.withAlpha(30),
+                              child: const Icon(Icons.arrow_downward,
+                                  color: Colors.green)),
+                          title: const Text('Income'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const AddIncomeScreen()));
+                          }),
+                      ListTile(
+                          leading: CircleAvatar(
+                              backgroundColor: Colors.blue.withAlpha(30),
+                              child: const Icon(Icons.balance,
+                                  color: Colors.blue)),
+                          title: const Text('Adjust Balance'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            _showAdjustBalanceDialog(
+                                context.read<LocalDb>(), currentNetCash);
+                          }),
+                    ],
+                  )));
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final db = context.watch<LocalDb>();
+    final auth = context.watch<AuthProvider>();
+    final monthName = DateFormat('MMMM yyyy').format(_selectedMonth);
+    final totalSpent = db.getTotalExpensesForMonth(_selectedMonth);
+    final totalBudget = db.getTotalBudgetForMonth(_selectedMonth);
+    final remaining = (totalBudget - totalSpent).clamp(0.0, 999999999.0);
+    final goals = db.allGoals();
+    final recent = db.getExpensesForMonth(_selectedMonth).take(5).toList();
+    final upcomingItems = db.getUpcomingItems().take(5).toList();
+    final actualIncome = db.getTotalIncomeForMonth(_selectedMonth);
+    final netCash = actualIncome - db.totalPaidBills() - totalSpent;
+
+    final currentWallet = db.wallets.firstWhere(
+        (w) => w.id == db.activeWalletId,
+        orElse: () => db.wallets.first);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Hi, ${auth.userName}',
+                style: const TextStyle(fontSize: 13, color: Colors.white70)),
+            InkWell(
+              onTap: () async {
+                final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _selectedMonth,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2030));
+                if (picked != null) setState(() => _selectedMonth = picked);
+              },
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(monthName,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15)),
+                const Icon(Icons.arrow_drop_down, size: 18)
+              ]),
+            ),
+          ],
+        ),
+        actions: [
+          // RESTORED: Budget Pie Chart Icon
+          IconButton(
+            icon: const Icon(Icons.pie_chart),
+            tooltip: 'Budgets',
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const BudgetScreen())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_balance_wallet),
+            tooltip: 'Switch Wallet (${currentWallet.name})',
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => _showWalletMenu(context, db),
+          ),
+          IconButton(
+            icon: const Icon(Icons.sync_alt),
+            tooltip: 'Bills',
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const RecurringScreen())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.lock_outline),
+            tooltip: 'Lock App',
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => auth.lockApp(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen())),
+          ),
+        ],
+        flexibleSpace: Container(
+            decoration: BoxDecoration(
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+              Theme.of(context).colorScheme.primary.withAlpha(200),
+              Theme.of(context).colorScheme.primary
+            ]))),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await Future.delayed(const Duration(milliseconds: 800));
+          db.syncAutoPayments();
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (_isListening)
+              Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Column(children: [
+                    Row(children: [
+                      const Icon(Icons.mic, color: Colors.red),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Text(_liveText,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 18)))
+                    ]),
+                    const SizedBox(height: 16),
+                    Row(children: [
+                      Expanded(
+                          child: OutlinedButton(
+                              onPressed: _cancelVoice,
+                              child: const Text('Cancel'))),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          flex: 2,
+                          child: FilledButton(
+                              onPressed: _liveText != "Listening..."
+                                  ? _processVoiceResult
+                                  : null,
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.green),
+                              child: const Text('DONE',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold))))
+                    ]),
+                  ])),
+            Row(children: [
+              _summaryCard(context, 'Spent', 'AED ${formatMoney(totalSpent)}',
+                  const Color(0xFFD62828)),
+              const SizedBox(width: 12),
+              _summaryCard(context, 'Left in Budget',
+                  'AED ${formatMoney(remaining)}', const Color(0xFF2D6A4F)),
+            ]),
+            const SizedBox(height: 20),
+            Text('Cash Flow (This Month)',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withAlpha(50),
+                    borderRadius: BorderRadius.circular(16)),
+                child: Column(children: [
+                  // RESTORED: Undo button next to Actual Income Logged
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Actual Income Logged'),
+                      Row(
+                        children: [
+                          Text('AED ${formatMoney(actualIncome)}',
+                              style: const TextStyle(
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.bold)),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Reset Income?'),
+                                  content: Text(
+                                      'This will remove all manual incomes for ${DateFormat('MMMM').format(_selectedMonth)} and undo any confirmed recurring incomes.'),
+                                  actions: [
+                                    TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text('Cancel')),
+                                    FilledButton(
+                                      style: FilledButton.styleFrom(
+                                          backgroundColor: Colors.red),
+                                      onPressed: () {
+                                        db.resetIncomeForMonth(_selectedMonth);
+                                        Navigator.pop(context);
+                                      },
+                                      child: const Text('Reset'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            child: const Icon(Icons.undo,
+                                color: Colors.green, size: 18),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Bills Paid'),
+                        Text('AED ${formatMoney(db.totalPaidBills())}',
+                            style: const TextStyle(
+                                color: Colors.red, fontWeight: FontWeight.bold))
+                      ]),
+                  const SizedBox(height: 8),
+                  Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Daily Expenses'),
+                        Text('AED ${formatMoney(totalSpent)}',
+                            style: const TextStyle(
+                                color: Colors.orange,
+                                fontWeight: FontWeight.bold))
+                      ]),
+                  const Divider(),
+                  Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Net Cash',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text('AED ${formatMoney(netCash)}',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: netCash < 0
+                                    ? Colors.red
+                                    : Theme.of(context).colorScheme.onSurface))
+                      ]),
+                ])),
+            const SizedBox(height: 20),
+            if (totalSpent > 0) ...[
+              Text('Spending Breakdown',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withAlpha(50),
+                      borderRadius: BorderRadius.circular(16)),
+                  child:
+                      SpendingPieChart(db: db, selectedMonth: _selectedMonth)),
+              const SizedBox(height: 20),
+            ],
+            if (db.getBudgetsForMonth(_selectedMonth).isNotEmpty) ...[
+              Text('Budgets',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              SizedBox(
+                  height: 110,
+                  child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: db.categories.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, i) {
+                        final cat = db.categories[i];
+                        final budget =
+                            db.getBudgetForMonth(cat, _selectedMonth);
+                        if (budget == null) return const SizedBox.shrink();
+                        return BudgetRing(
+                            label: cat,
+                            budget: budget.monthlyLimit,
+                            spent: db.getSpentInCategoryForMonth(
+                                cat, _selectedMonth));
+                      })),
+              const SizedBox(height: 20),
+            ],
+            if (goals.isNotEmpty) ...[
+              Text('Savings Goals',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              ...goals.map((g) => SavingsCard(
+                  goal: g,
+                  onAdd: (double amt, String cat) =>
+                      db.addSavings(g.id, amt, cat),
+                  onDelete: () => db.deleteGoal(g.id),
+                  onEdit: (SavingsGoal updated, double diff, String cat) =>
+                      db.editSavingsGoal(updated, diff, cat))),
+              const SizedBox(height: 16),
+            ],
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Upcoming',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold)),
+                          IconButton(
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              icon: const Icon(Icons.arrow_forward, size: 16),
+                              onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          const RecurringScreen()))),
+                        ]),
+                    const SizedBox(height: 8),
+                    if (upcomingItems.isEmpty)
+                      const Text('Nothing due!',
+                          style: TextStyle(color: Colors.grey, fontSize: 13))
+                    else
+                      ...upcomingItems.map((b) => InkWell(
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => BillDetailScreen(item: b))),
+                          child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                  color: b.isIncome
+                                      ? Colors.green.withAlpha(20)
+                                      : Colors.orange.withAlpha(20),
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(b.description,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis),
+                                    Text(
+                                        'Next: ${DateFormat('MMM dd').format(db.getNextDueDate(b))} • AED ${formatMoney(b.amount)}',
+                                        style: TextStyle(
+                                            color: b.isIncome
+                                                ? Colors.green
+                                                : Colors.orange,
+                                            fontSize: 12)),
+                                    if (b.paymentCount != null)
+                                      Text(
+                                          '${b.paymentsMade}/${b.paymentCount} Paid',
+                                          style: TextStyle(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withAlpha(150),
+                                              fontSize: 11)),
+                                    if (b.isIncome && b.paymentCount == null)
+                                      Align(
+                                          alignment: Alignment.centerRight,
+                                          child: b.autoRecord
+                                              ? const Text('⚡ Auto-recording',
+                                                  style: TextStyle(
+                                                      fontSize: 10,
+                                                      color: Colors.grey,
+                                                      fontStyle:
+                                                          FontStyle.italic))
+                                              : TextButton.icon(
+                                                  style: TextButton.styleFrom(
+                                                      padding: EdgeInsets.zero,
+                                                      minimumSize:
+                                                          const Size(0, 20),
+                                                      tapTargetSize:
+                                                          MaterialTapTargetSize
+                                                              .shrinkWrap),
+                                                  onPressed: () {
+                                                    db.togglePaidStatus(b);
+                                                    ScaffoldMessenger
+                                                            .of(context)
+                                                        .showSnackBar(SnackBar(
+                                                            content: const Text(
+                                                                'Income confirmed'),
+                                                            action: SnackBarAction(
+                                                                label: 'Undo',
+                                                                onPressed: () =>
+                                                                    db.togglePaidStatus(
+                                                                        b))));
+                                                  },
+                                                  icon: const Icon(
+                                                      Icons.check_circle,
+                                                      size: 14,
+                                                      color: Colors.green),
+                                                  label: const Text('Confirm',
+                                                      style: TextStyle(
+                                                          fontSize: 11,
+                                                          color:
+                                                              Colors.green)))),
+                                  ])))),
+                    const Divider(),
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Total:',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text('AED ${formatMoney(db.totalUnpaidBills())}',
+                              style: const TextStyle(
+                                  color: Colors.orange,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13))
+                        ]),
+                  ])),
+              const SizedBox(width: 16),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Recent',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold)),
+                          IconButton(
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              icon: const Icon(Icons.arrow_forward, size: 16),
+                              onPressed: () => widget.onTabChange(1)),
+                        ]),
+                    const SizedBox(height: 8),
+                    if (recent.isEmpty)
+                      const Text('No expenses yet.',
+                          style: TextStyle(color: Colors.grey, fontSize: 13))
+                    else
+                      ...recent.map((e) => Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                              color: Colors.red.withAlpha(20),
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(e.note.isEmpty ? e.category : e.note,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis),
+                                Text('AED ${formatMoney(e.amount)}',
+                                    style: const TextStyle(
+                                        color: Colors.red, fontSize: 12)),
+                              ]))),
+                    const Divider(),
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Total:',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text('AED ${formatMoney(totalSpent)}',
+                              style: const TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13))
+                        ]),
+                  ])),
+            ]),
+            const SizedBox(height: 100),
+          ],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddMenu(context, netCash),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).colorScheme.surface.withAlpha(180),
+                border: Border.all(
+                    color: Theme.of(context).colorScheme.primary.withAlpha(100),
+                    width: 2),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withAlpha(50),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4))
+                ]),
+            child: Icon(Icons.add,
+                color: Theme.of(context).colorScheme.primary, size: 30)),
+      ),
+    );
+  }
+
+  Widget _summaryCard(
+      BuildContext context, String label, String value, Color color) {
+    return Expanded(
+        child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+                color: color.withAlpha(20),
+                borderRadius: BorderRadius.circular(16)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: TextStyle(
+                      color: color, fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(value,
+                      style: TextStyle(
+                          color: color,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold))),
+            ])));
+  }
+}

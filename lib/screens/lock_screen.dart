@@ -1,0 +1,282 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:local_auth/local_auth.dart';
+import '../services/auth_provider.dart';
+
+class LockScreen extends StatefulWidget {
+  const LockScreen({super.key});
+
+  @override
+  State<LockScreen> createState() => _LockScreenState();
+}
+
+class _LockScreenState extends State<LockScreen> {
+  final LocalAuthentication auth = LocalAuthentication();
+  String _pin = '';
+  String _error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _authenticateBiometrics();
+  }
+
+  Future<void> _authenticateBiometrics() async {
+    try {
+      final bool didAuthenticate = await auth.authenticate(
+        localizedReason: 'Unlock Pocket App',
+        options: const AuthenticationOptions(stickyAuth: true),
+      );
+      if (didAuthenticate && mounted) {
+        context.read<AuthProvider>().unlockWithBiometrics();
+      }
+    } catch (e) {}
+  }
+
+  void _onKeyPress(String val) {
+    final authProvider = context.read<AuthProvider>();
+
+    if (_pin.length < authProvider.pinLength) {
+      setState(() {
+        _pin += val;
+        _error = '';
+      });
+
+      // NEW: Auto-verify when they hit the exact PIN length
+      if (_pin.length == authProvider.pinLength) {
+        _verifyPin();
+      }
+    }
+  }
+
+  void _onBackspace() {
+    if (_pin.isNotEmpty) {
+      setState(() {
+        _pin = _pin.substring(0, _pin.length - 1);
+        _error = '';
+      });
+    }
+  }
+
+  void _verifyPin() {
+    final success = context.read<AuthProvider>().loginWithPin(_pin);
+    if (!success) {
+      setState(() {
+        _error = 'Incorrect PIN';
+        _pin = '';
+      });
+    }
+  }
+
+  // --- FORGOT PIN FLOW ---
+  void _showForgotPinDialog() {
+    final authProvider = context.read<AuthProvider>();
+    final answerCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset PIN'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Answer your security question to reset your PIN:'),
+              const SizedBox(height: 12),
+              Text(authProvider.securityQuestion,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: answerCtrl,
+                decoration: const InputDecoration(
+                    labelText: 'Your Answer', border: OutlineInputBorder()),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              if (authProvider.verifySecurityAnswer(answerCtrl.text)) {
+                Navigator.pop(context);
+                _showSetNewPinDialog();
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Incorrect answer!'),
+                    backgroundColor: Colors.red));
+              }
+            },
+            child: const Text('Verify'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSetNewPinDialog() {
+    final newPinCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Set New PIN'),
+        content: TextField(
+          controller: newPinCtrl,
+          keyboardType: TextInputType.number,
+          obscureText: true,
+          maxLength: 6,
+          decoration: const InputDecoration(
+              labelText: 'New 4-6 digit PIN', border: OutlineInputBorder()),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () {
+              if (newPinCtrl.text.length >= 4) {
+                context.read<AuthProvider>().resetPin(newPinCtrl.text);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Save PIN'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      Icon(Icons.lock_outline,
+                          size: 60,
+                          color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(height: 16),
+                      const Text('Enter PIN',
+                          style: TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      Text(_error,
+                          style: const TextStyle(
+                              color: Colors.red, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 32),
+
+                      // FIXED: Generates dots based on the actual PIN length
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:
+                            List.generate(authProvider.pinLength, (index) {
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: index < _pin.length
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Colors.transparent,
+                              border: Border.all(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  width: 2),
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const Spacer(),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          children: [
+                            for (var row in [
+                              ['1', '2', '3'],
+                              ['4', '5', '6'],
+                              ['7', '8', '9']
+                            ])
+                              Row(
+                                children: row.map((n) => _buildKey(n)).toList(),
+                              ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: IconButton(
+                                    icon:
+                                        const Icon(Icons.fingerprint, size: 32),
+                                    onPressed: _authenticateBiometrics,
+                                  ),
+                                ),
+                                _buildKey('0'),
+                                Expanded(
+                                  child: _pin.isNotEmpty
+                                      ? IconButton(
+                                          icon: const Icon(
+                                              Icons.backspace_outlined,
+                                              size: 28),
+                                          onPressed: _onBackspace,
+                                        )
+                                      : const SizedBox(), // Empty space if nothing to backspace
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+                      TextButton(
+                        onPressed: _showForgotPinDialog,
+                        child: const Text('Forgot PIN?'),
+                      ),
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKey(String val) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: InkWell(
+          onTap: () => _onKeyPress(val),
+          borderRadius: BorderRadius.circular(50),
+          child: Container(
+            height: 70,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest
+                  .withAlpha(50),
+            ),
+            child: Text(val,
+                style:
+                    const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          ),
+        ),
+      ),
+    );
+  }
+}
