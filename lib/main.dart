@@ -23,6 +23,10 @@ void main() async {
   await db.init();
 
   final auth = AuthProvider();
+  await auth.init();
+
+  final settings = SettingsProvider();
+  await settings.init();
 
   // Listens for the unlock, then triggers the pending shortcut
   auth.addListener(() {
@@ -72,7 +76,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: db),
-        ChangeNotifierProvider(create: (_) => SettingsProvider()),
+        ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: auth),
       ],
       child: const PocketApp(),

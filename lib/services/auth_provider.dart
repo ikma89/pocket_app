@@ -28,11 +28,7 @@ class AuthProvider extends ChangeNotifier {
   String get securityQuestion => _securityQuestion;
   int get pinLength => _pinLength;
 
-  AuthProvider() {
-    _init();
-  }
-
-  Future<void> _init() async {
+  Future<void> init() async {
     _box = await Hive.openBox('auth_settings');
     _isSetup = _box.get('isSetup', defaultValue: false);
     _isLockEnabled = _box.get('isLockEnabled', defaultValue: true);

@@ -14,11 +14,7 @@ class SettingsProvider extends ChangeNotifier {
   double get textScale => _textScale;
   bool get isHapticsEnabled => _isHapticsEnabled;
 
-  SettingsProvider() {
-    _init();
-  }
-
-  Future<void> _init() async {
+  Future<void> init() async {
     _box = await Hive.openBox('app_settings');
     _loadSettings();
   }
