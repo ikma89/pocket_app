@@ -26,7 +26,38 @@ class ManageWalletsScreen extends StatelessWidget {
               trailing: w.id != 'main'
                   ? IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => db.deleteWallet(w.id))
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (dialogContext) => AlertDialog(
+                            title: Text('Delete "${w.name}"?'),
+                            content: const Text(
+                                'What should happen to this wallet\'s expenses, income and recurring items?'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialogContext),
+                                child: const Text('Cancel'),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  db.deleteWallet(w.id, moveDataToMain: true);
+                                  Navigator.pop(dialogContext);
+                                },
+                                child: const Text('Move to Main'),
+                              ),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.red),
+                                onPressed: () {
+                                  db.deleteWallet(w.id, moveDataToMain: false);
+                                  Navigator.pop(dialogContext);
+                                },
+                                child: const Text('Delete data too'),
+                              ),
+                            ],
+                          ),
+                        );
+                      })
                   : const Text('Default',
                       style: TextStyle(color: Colors.grey, fontSize: 12)),
             ),

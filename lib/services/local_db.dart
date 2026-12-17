@@ -18,6 +18,7 @@ class LocalDb extends ChangeNotifier {
   late Box<String> _categories;
   late Box<Wallet> _wallets;
   late Box<int> _categoryIcons;
+  late Box _state;
   String _activeWalletId = 'main';
 
   String get activeWalletId => _activeWalletId;
@@ -44,6 +45,7 @@ class LocalDb extends ChangeNotifier {
     _categories = await Hive.openBox<String>('custom_categories');
     _wallets = await Hive.openBox<Wallet>('wallets');
     _categoryIcons = await Hive.openBox<int>('category_icons');
+    _state = await Hive.openBox('local_db_state');
 
     if (_categories.isEmpty) {
       final defaults = [
@@ -66,12 +68,18 @@ class LocalDb extends ChangeNotifier {
       await _wallets.put('main', Wallet(id: 'main', name: 'Main Account'));
     }
 
+    _activeWalletId = _state.get('activeWalletId', defaultValue: 'main');
+    if (!_wallets.containsKey(_activeWalletId)) {
+      _activeWalletId = 'main';
+    }
+
     await syncAutoPayments();
   }
 
   // --- WALLETS ---
   List<Wallet> get wallets => _wallets.values.toList();
   void setActiveWallet(String id) {
+    _state.put('activeWalletId', id);
     _activeWalletId = id;
     notifyListeners();
   }
@@ -82,8 +90,34 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> deleteWallet(String id) async {
+  Future<void> deleteWallet(String id, {required bool moveDataToMain}) async {
     if (id == 'main') return;
+
+    for (var e in _expenses.values.where((e) => e.walletId == id).toList()) {
+      if (moveDataToMain) {
+        e.walletId = 'main';
+        await _expenses.put(e.id, e);
+      } else {
+        await _expenses.delete(e.id);
+      }
+    }
+    for (var i in _incomes.values.where((i) => i.walletId == id).toList()) {
+      if (moveDataToMain) {
+        i.walletId = 'main';
+        await _incomes.put(i.id, i);
+      } else {
+        await _incomes.delete(i.id);
+      }
+    }
+    for (var r in _recurring.values.where((r) => r.walletId == id).toList()) {
+      if (moveDataToMain) {
+        r.walletId = 'main';
+        await _recurring.put(r.id, r);
+      } else {
+        await _recurring.delete(r.id);
+      }
+    }
+
     await _wallets.delete(id);
     if (_activeWalletId == id) setActiveWallet('main');
     notifyListeners();

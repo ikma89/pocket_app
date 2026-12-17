@@ -33,6 +33,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     final db = context.read<LocalDb>();
     db.addExpense(Expense(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
+      walletId: db.activeWalletId,
       amount: amount,
       category: _category,
       note: _noteCtrl.text.trim(),
