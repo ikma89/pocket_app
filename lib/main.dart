@@ -25,6 +25,27 @@ void main() async {
   final auth = AuthProvider();
   await auth.init();
 
+  // Auto-lock: if the app stays in the background for over a minute,
+// require the PIN again when it comes back.
+  DateTime? backgroundedAt;
+  final lifecycleListener = AppLifecycleListener(
+    onStateChange: (state) {
+      if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden) {
+        backgroundedAt = DateTime.now();
+      } else if (state == AppLifecycleState.resumed) {
+        if (backgroundedAt != null &&
+            DateTime.now().difference(backgroundedAt!) >
+                const Duration(minutes: 1)) {
+          auth.lockApp();
+        }
+        backgroundedAt = null;
+      }
+    },
+  );
+// Referenced so the listener is not garbage-collected.
+  lifecycleListener.hashCode;
+
   final settings = SettingsProvider();
   await settings.init();
 

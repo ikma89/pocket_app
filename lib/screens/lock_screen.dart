@@ -35,6 +35,14 @@ class _LockScreenState extends State<LockScreen> {
 
   void _onKeyPress(String val) {
     final authProvider = context.read<AuthProvider>();
+    final remaining = authProvider.lockoutRemaining;
+    if (remaining > Duration.zero) {
+      setState(() {
+        _error = 'Too many attempts. Try again in ${remaining.inSeconds}s';
+        _pin = '';
+      });
+      return;
+    }
 
     if (_pin.length < authProvider.pinLength) {
       setState(() {
@@ -59,10 +67,14 @@ class _LockScreenState extends State<LockScreen> {
   }
 
   void _verifyPin() {
-    final success = context.read<AuthProvider>().loginWithPin(_pin);
+    final authProvider = context.read<AuthProvider>();
+    final success = authProvider.loginWithPin(_pin);
     if (!success) {
+      final remaining = authProvider.lockoutRemaining;
       setState(() {
-        _error = 'Incorrect PIN';
+        _error = remaining > Duration.zero
+            ? 'Too many attempts. Try again in ${remaining.inSeconds}s'
+            : 'Incorrect PIN';
         _pin = '';
       });
     }
@@ -222,14 +234,12 @@ class _LockScreenState extends State<LockScreen> {
                                 ),
                                 _buildKey('0'),
                                 Expanded(
-                                  child: _pin.isNotEmpty
-                                      ? IconButton(
-                                          icon: const Icon(
-                                              Icons.backspace_outlined,
-                                              size: 28),
-                                          onPressed: _onBackspace,
-                                        )
-                                      : const SizedBox(), // Empty space if nothing to backspace
+                                  child: IconButton(
+                                    icon: const Icon(Icons.backspace_outlined,
+                                        size: 28),
+                                    onPressed:
+                                        _pin.isNotEmpty ? _onBackspace : null,
+                                  ),
                                 ),
                               ],
                             ),

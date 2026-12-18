@@ -13,6 +13,8 @@ class AuthProvider extends ChangeNotifier {
   String _userName = '';
   String _securityQuestion = '';
   int _pinLength = 4;
+  int _failedAttempts = 0;
+  DateTime? _lockoutUntil;
 
   String? _pendingShortcut;
   String? get pendingShortcut => _pendingShortcut;
@@ -27,6 +29,11 @@ class AuthProvider extends ChangeNotifier {
   String get userName => _userName;
   String get securityQuestion => _securityQuestion;
   int get pinLength => _pinLength;
+  Duration get lockoutRemaining {
+    if (_lockoutUntil == null) return Duration.zero;
+    final remaining = _lockoutUntil!.difference(DateTime.now());
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
 
   Future<void> init() async {
     _box = await Hive.openBox('auth_settings');
@@ -35,6 +42,11 @@ class AuthProvider extends ChangeNotifier {
     _userName = _box.get('userName', defaultValue: '');
     _securityQuestion = _box.get('securityQuestion', defaultValue: '');
     _pinLength = _box.get('pinLength', defaultValue: 4);
+    _failedAttempts = _box.get('failedAttempts', defaultValue: 0);
+    final lockoutMs = _box.get('lockoutUntilMs');
+    _lockoutUntil = lockoutMs == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(lockoutMs);
 
     // If setup is false OR lock is disabled, stay unlocked
     _isUnlocked = !_isSetup || !_isLockEnabled;
@@ -71,16 +83,37 @@ class AuthProvider extends ChangeNotifier {
   }
 
   bool loginWithPin(String pin) {
+    if (lockoutRemaining > Duration.zero) {
+      return false;
+    }
     final savedHash = _box.get('pinHash');
     if (savedHash == _hashPin(pin)) {
+      _failedAttempts = 0;
+      _lockoutUntil = null;
+      _box.put('failedAttempts', 0);
+      _box.delete('lockoutUntilMs');
       _isUnlocked = true;
       notifyListeners();
       return true;
     }
+    _failedAttempts++;
+    _box.put('failedAttempts', _failedAttempts);
+    if (_failedAttempts >= 5) {
+      // 30s, then doubling with each further failure, capped at 15 minutes.
+      var seconds = 30 << (_failedAttempts - 5);
+      if (seconds > 900) seconds = 900;
+      _lockoutUntil = DateTime.now().add(Duration(seconds: seconds));
+      _box.put('lockoutUntilMs', _lockoutUntil!.millisecondsSinceEpoch);
+    }
+    notifyListeners();
     return false;
   }
 
   void unlockWithBiometrics() {
+    _failedAttempts = 0;
+    _lockoutUntil = null;
+    _box.put('failedAttempts', 0);
+    _box.delete('lockoutUntilMs');
     _isUnlocked = true;
     notifyListeners();
   }
@@ -103,14 +136,33 @@ class AuthProvider extends ChangeNotifier {
   }
 
   bool verifySecurityAnswer(String answer) {
+    if (lockoutRemaining > Duration.zero) {
+      return false;
+    }
     final savedHash = _box.get('securityAnswerHash');
-    return savedHash == _hashPin(answer.toLowerCase().trim());
+    if (savedHash == _hashPin(answer.toLowerCase().trim())) {
+      return true;
+    }
+    _failedAttempts++;
+    _box.put('failedAttempts', _failedAttempts);
+    if (_failedAttempts >= 5) {
+      var seconds = 30 << (_failedAttempts - 5);
+      if (seconds > 900) seconds = 900;
+      _lockoutUntil = DateTime.now().add(Duration(seconds: seconds));
+      _box.put('lockoutUntilMs', _lockoutUntil!.millisecondsSinceEpoch);
+    }
+    notifyListeners();
+    return false;
   }
 
   Future<void> resetPin(String newPin) async {
     await _box.put('pinHash', _hashPin(newPin));
     _pinLength = newPin.length;
     await _box.put('pinLength', _pinLength);
+    _failedAttempts = 0;
+    _lockoutUntil = null;
+    await _box.put('failedAttempts', 0);
+    await _box.delete('lockoutUntilMs');
     _isUnlocked = true;
     notifyListeners();
   }
