@@ -92,7 +92,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                     builder: (context) => AlertDialog(
                       title: const Text('Delete Category?'),
                       content: Text(
-                          'Are you sure you want to delete "$cat"? Expenses using this category will remain, but won\'t have a category.'),
+                          'Are you sure you want to delete "$cat"? Expenses and budgets using this category will move to "Other".'),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(context),

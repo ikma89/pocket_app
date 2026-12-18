@@ -142,11 +142,37 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> deleteCategory(String cat) async {
+    // Expenses need somewhere to go: recreate "Other" if it was deleted.
+    if (cat != 'Other' && !categories.contains('Other')) {
+      await _categories.add('Other');
+    }
+
+    // Move linked expenses to Other so none are orphaned.
+    for (var e in _expenses.values.where((e) => e.category == cat).toList()) {
+      e.category = 'Other';
+      await _expenses.put(e.id, e);
+    }
+
+    // Move linked budgets to Other, unless Other already has a budget
+    // for the same wallet and month (the existing one wins).
+    for (var b in _budgets.values.where((b) => b.category == cat).toList()) {
+      await _budgets.delete('${b.walletId}_${b.category}_${b.year}_${b.month}');
+      if (cat != 'Other') {
+        b.category = 'Other';
+        final key = '${b.walletId}_${b.category}_${b.year}_${b.month}';
+        if (!_budgets.containsKey(key)) {
+          await _budgets.put(key, b);
+        }
+      }
+    }
+
+    await _categoryIcons.delete(cat);
+
     final index = _categories.values.toList().indexOf(cat);
     if (index != -1) {
       await _categories.deleteAt(index);
-      notifyListeners();
     }
+    notifyListeners();
   }
 
   // NEW: Rename Category and update all linked data
