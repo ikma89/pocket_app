@@ -21,13 +21,14 @@ class BudgetAdapter extends TypeAdapter<Budget> {
       monthlyLimit: fields[1] as double,
       year: fields[2] as int,
       month: fields[3] as int,
+      walletId: fields[4] == null ? 'main' : fields[4] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, Budget obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.category)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class BudgetAdapter extends TypeAdapter<Budget> {
       ..writeByte(2)
       ..write(obj.year)
       ..writeByte(3)
-      ..write(obj.month);
+      ..write(obj.month)
+      ..writeByte(4)
+      ..write(obj.walletId);
   }
 
   @override

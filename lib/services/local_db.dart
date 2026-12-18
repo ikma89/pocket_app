@@ -118,7 +118,17 @@ class LocalDb extends ChangeNotifier {
       }
     }
 
-    await _wallets.delete(id);
+    for (var b in _budgets.values.where((b) => b.walletId == id).toList()) {
+      await _budgets.delete('${b.walletId}_${b.category}_${b.year}_${b.month}');
+      if (moveDataToMain) {
+        b.walletId = 'main';
+        final key = '${b.walletId}_${b.category}_${b.year}_${b.month}';
+        if (!_budgets.containsKey(key)) {
+          await _budgets.put(key, b);
+        }
+      }
+    }
+
     if (_activeWalletId == id) setActiveWallet('main');
     notifyListeners();
   }
@@ -166,9 +176,11 @@ class LocalDb extends ChangeNotifier {
     // 4. Update all budgets
     for (var b in _budgets.values.toList()) {
       if (b.category == oldName) {
-        await _budgets.delete('${b.category}_${b.year}_${b.month}');
+        await _budgets
+            .delete('${b.walletId}_${b.category}_${b.year}_${b.month}');
         b.category = newName;
-        await _budgets.put('${b.category}_${b.year}_${b.month}', b);
+        await _budgets.put(
+            '${b.walletId}_${b.category}_${b.year}_${b.month}', b);
       }
     }
 
@@ -468,15 +480,21 @@ class LocalDb extends ChangeNotifier {
 
   Budget? getBudgetForMonth(String cat, DateTime date) => _budgets.values
       .where((b) =>
-          b.category == cat && b.year == date.year && b.month == date.month)
+          b.walletId == _activeWalletId &&
+          b.category == cat &&
+          b.year == date.year &&
+          b.month == date.month)
       .firstOrNull;
   List<Budget> getBudgetsForMonth(DateTime date) => _budgets.values
-      .where((b) => b.year == date.year && b.month == date.month)
+      .where((b) =>
+          b.walletId == _activeWalletId &&
+          b.year == date.year &&
+          b.month == date.month)
       .toList();
   double getTotalBudgetForMonth(DateTime date) =>
       getBudgetsForMonth(date).fold(0.0, (s, b) => s + b.monthlyLimit);
   Future<void> setBudget(Budget b) async {
-    await _budgets.put('${b.category}_${b.year}_${b.month}', b);
+    await _budgets.put('${b.walletId}_${b.category}_${b.year}_${b.month}', b);
     notifyListeners();
   }
 
@@ -638,7 +656,8 @@ class LocalDb extends ChangeNotifier {
                 'category': b.category,
                 'monthlyLimit': b.monthlyLimit,
                 'year': b.year,
-                'month': b.month
+                'month': b.month,
+                'walletId': b.walletId
               })
           .toList(),
       'recurring': _recurring.values
@@ -736,13 +755,15 @@ class LocalDb extends ChangeNotifier {
     }
     if (data['budgets'] != null) {
       for (var b in data['budgets']) {
+        final walletId = b['walletId'] ?? 'main';
         await _budgets.put(
-            '${b['category']}_${b['year']}_${b['month']}',
+            '${walletId}_${b['category']}_${b['year']}_${b['month']}',
             Budget(
                 category: b['category'],
                 monthlyLimit: (b['monthlyLimit'] as num).toDouble(),
                 year: b['year'],
-                month: b['month']));
+                month: b['month'],
+                walletId: walletId));
       }
     }
     if (data['recurring'] != null) {

@@ -16,10 +16,14 @@ class Budget extends HiveObject {
   @HiveField(3)
   int month;
 
+  @HiveField(4, defaultValue: 'main')
+  String walletId;
+
   Budget({
     required this.category,
     required this.monthlyLimit,
     required this.year,
     required this.month,
+    this.walletId = 'main',
   });
 }

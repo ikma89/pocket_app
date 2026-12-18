@@ -72,6 +72,7 @@ class BudgetScreen extends StatelessWidget {
                   monthlyLimit: amt,
                   year: now.year,
                   month: now.month,
+                  walletId: db.activeWalletId,
                 ));
               }
               Navigator.pop(context);
