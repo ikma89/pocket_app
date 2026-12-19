@@ -4,6 +4,7 @@ import '../services/settings_provider.dart';
 import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
 import '../utils/bank_alert_parser.dart';
+import 'package:app_settings/app_settings.dart';
 import '../services/local_db.dart';
 import '../utils/pdf_service.dart';
 import '../utils/csv_exporter.dart';
@@ -152,6 +153,42 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 );
               },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.battery_saver, color: Colors.green),
+                  title: const Text('Battery: No Restrictions'),
+                  subtitle:
+                      const Text('So Android does not stop bank alert capture'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => AppSettings.openAppSettings(
+                      type: AppSettingsType.batteryOptimization),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.power_settings_new,
+                      color: Colors.deepOrange),
+                  title: const Text('Autostart / App Info'),
+                  subtitle: const Text(
+                      'Enable Autostart for Pocket if your phone shows it'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => AppSettings.openAppSettings(),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications, color: Colors.blue),
+                  title: const Text('Notification Settings'),
+                  subtitle: const Text(
+                      'Allow Pocket notifications and check alert access'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => AppSettings.openAppSettings(
+                      type: AppSettingsType.notification),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),

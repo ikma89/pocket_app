@@ -17,6 +17,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.4.1"
+  app_settings:
+    dependency: "direct main"
+    description:
+      name: app_settings
+      sha256: "8490664b4539bd083334b6fdc240af301ee3a28d77d7c97a0ed03c930c69441a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.1.0"
   archive:
     dependency: transitive
     description:
@@ -347,6 +355,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_notification_listener_plus:
+    dependency: "direct main"
+    description:
+      name: flutter_notification_listener_plus
+      sha256: "61f0fe142c6c382d93c9797929bbcebb175f4f518823ab627d8972be37077e41"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:

@@ -33,6 +33,8 @@ dependencies:
   quick_actions: ^1.0.6
   crypto: ^3.0.3
   notification_listener: ^1.0.2+1
+  flutter_notification_listener_plus: ^1.4.0
+  app_settings: ^9.1.0
 
 dev_dependencies:
   flutter_test:
