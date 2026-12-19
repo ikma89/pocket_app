@@ -5,6 +5,7 @@ import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
 import '../utils/bank_alert_parser.dart';
 import 'package:app_settings/app_settings.dart';
+import '../widgets/bank_review_dialog.dart';
 import '../services/local_db.dart';
 import '../utils/pdf_service.dart';
 import '../utils/csv_exporter.dart';
@@ -83,76 +84,7 @@ class SettingsScreen extends StatelessWidget {
                   ? '${bankAlerts.alerts.length} raw alert(s) captured'
                   : '${bankAlerts.pending.length} transaction(s) waiting for review'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () async {
-                final granted = await bankAlerts.isPermissionGranted();
-                if (!granted) {
-                  await bankAlerts.requestPermission();
-                  return;
-                }
-                if (!context.mounted) return;
-                final db = context.read<LocalDb>();
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('Review Bank Transactions'),
-                    content: SizedBox(
-                      width: double.maxFinite,
-                      child: bankAlerts.pending.isEmpty
-                          ? Text(bankAlerts.alerts.isEmpty
-                              ? 'No alerts captured yet. Make a transaction and check again.'
-                              : 'No transactions waiting. ${bankAlerts.alerts.length} raw alert(s) captured.')
-                          : ListView(
-                              shrinkWrap: true,
-                              children: bankAlerts.pending
-                                  .map((p) => ListTile(
-                                        title: Text(
-                                            '${p['isIncome'] == true ? '+' : '-'} AED ${(p['amount'] as num).toStringAsFixed(2)}'),
-                                        subtitle: Text(
-                                            '${p['merchant']} • ${p['isTransfer'] == true ? 'Transfer — dismiss if between your own accounts' : p['isIncome'] == true ? 'Income' : guessCategory(p['merchant'] as String, db.categories)}'),
-                                        trailing: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            IconButton(
-                                              icon: const Icon(Icons.close,
-                                                  color: Colors.red),
-                                              tooltip: 'Dismiss',
-                                              onPressed: () {
-                                                bankAlerts
-                                                    .dismiss(p['id'] as String);
-                                                Navigator.pop(context);
-                                              },
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(Icons.check,
-                                                  color: Colors.green),
-                                              tooltip: 'Add to Pocket',
-                                              onPressed: () async {
-                                                await bankAlerts.confirm(
-                                                    db,
-                                                    p['id'] as String,
-                                                    guessCategory(
-                                                        p['merchant'] as String,
-                                                        db.categories));
-                                                if (context.mounted) {
-                                                  Navigator.pop(context);
-                                                }
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      ))
-                                  .toList(),
-                            ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Close'),
-                      ),
-                    ],
-                  ),
-                );
-              },
+              onTap: () => showBankReviewDialog(context),
             ),
           ),
           const SizedBox(height: 16),

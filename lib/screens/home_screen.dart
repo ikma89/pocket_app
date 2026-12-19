@@ -5,6 +5,8 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
 import '../services/local_db.dart';
 import '../services/auth_provider.dart';
+import '../services/bank_notification_service.dart';
+import '../widgets/bank_review_dialog.dart';
 import '../widgets/budget_ring.dart';
 import '../widgets/savings_card.dart';
 import '../widgets/spending_pie_chart.dart';
@@ -343,6 +345,33 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Consumer<BankNotificationService>(
+              builder: (context, bankAlerts, _) {
+                if (bankAlerts.pending.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Card(
+                  color: Colors.teal.shade700,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  child: ListTile(
+                    leading: const Icon(Icons.notifications_active,
+                        color: Colors.white),
+                    title: Text(
+                      '${bankAlerts.pending.length} bank transaction(s) waiting',
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text(
+                      'Tap to review and add to Pocket',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios,
+                        color: Colors.white, size: 16),
+                    onTap: () => showBankReviewDialog(context),
+                  ),
+                );
+              },
+            ),
             if (_isListening)
               Container(
                   margin: const EdgeInsets.only(bottom: 16),
