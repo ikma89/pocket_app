@@ -125,6 +125,12 @@ class BankNotificationService extends ChangeNotifier {
         title: 'Pocket bank alerts',
         description: 'Watching for bank transactions to review',
       );
+    } else {
+      // Notification may have been swiped away; bring it back.
+      await NotificationsListener.promoteToForeground(
+        'Pocket bank alerts',
+        description: 'Watching for bank transactions to review',
+      );
     }
   }
 
