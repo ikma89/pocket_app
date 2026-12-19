@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_notification_listener_plus/flutter_notification_listener_plus.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../models/expense.dart';
 import '../models/income.dart';
@@ -106,20 +107,31 @@ class BankNotificationService extends ChangeNotifier {
     NotificationsListener.initialize(
         callbackHandle: bankAlertBackgroundCallback);
     NotificationsListener.receivePort?.listen((_) => _mergeInbox());
-    if (await isPermissionGranted()) {
-      final running = await NotificationsListener.isRunning ?? false;
-      if (!running) {
-        await NotificationsListener.startService(
-          foreground: true,
-          title: 'Pocket bank alerts',
-          description: 'Watching for bank transactions to review',
-        );
-      }
-    }
+    await ensureServiceRunning();
   }
 
   /// Call when the app returns to the foreground.
-  Future<void> refreshInbox() => _mergeInbox();
+  /// Start the watcher service if it is not running.
+  /// Called at app start and every time Pocket returns to the screen,
+  /// so a killed service restarts itself.
+  Future<void> ensureServiceRunning() async {
+    if (!Platform.isAndroid) return;
+    if (!await isPermissionGranted()) return;
+    await Permission.notification.request();
+    final running = await NotificationsListener.isRunning ?? false;
+    if (!running) {
+      await NotificationsListener.startService(
+        foreground: true,
+        title: 'Pocket bank alerts',
+        description: 'Watching for bank transactions to review',
+      );
+    }
+  }
+
+  Future<void> refreshInbox() async {
+    await ensureServiceRunning();
+    await _mergeInbox();
+  }
 
   /// Move alerts captured in the background into Hive, parse them,
   /// and queue transactions for review.
