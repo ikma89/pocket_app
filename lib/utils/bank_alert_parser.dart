@@ -49,6 +49,11 @@ class BankAlertParser {
 // Generic patterns for other UAE banks (wording varies; review step
 // protects against misreads).
 // Al Hilal transfer out:
+// "Transfer of 1.00 AED to NAME from account ending with 1234"
+  static final _transferToPattern = RegExp(
+    r'Transfer of ([\d,]+\.\d{2})\s*AED to (.+?) from account ending with (\d{4})',
+    caseSensitive: false,
+  );
 // "Transfer of 100.00 AED made from your account ending with 1234. New balance: ..."
   static final _transferOutPattern = RegExp(
     r'Transfer of ([\d,]+\.\d{2})\s*AED made from your account ending with (\d{4})',
@@ -188,6 +193,16 @@ class BankAlertParser {
       );
     }
 
+    final transferTo = _transferToPattern.firstMatch(text);
+    if (transferTo != null) {
+      return ParsedBankAlert(
+        amount: _amount(transferTo.group(1)!),
+        merchant: 'Transfer to ${_cleanMerchant(transferTo.group(2)!)}',
+        isIncome: false,
+        accountLast4: transferTo.group(3)!,
+        isTransfer: true,
+      );
+    }
     final transferOut = _transferOutPattern.firstMatch(text);
     if (transferOut != null) {
       return ParsedBankAlert(

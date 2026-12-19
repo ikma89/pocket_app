@@ -114,7 +114,9 @@ class BankNotificationService extends ChangeNotifier {
   /// Start the watcher service if it is not running.
   /// Called at app start and every time Pocket returns to the screen,
   /// so a killed service restarts itself.
-  Future<void> ensureServiceRunning() async {
+  Future<void> ensureServiceRunning({bool forcePromote = false}) async {
+    NotificationsListener.initialize(
+        callbackHandle: bankAlertBackgroundCallback);
     if (!Platform.isAndroid) return;
     if (!await isPermissionGranted()) return;
     await Permission.notification.request();
@@ -125,7 +127,7 @@ class BankNotificationService extends ChangeNotifier {
         title: 'Pocket bank alerts',
         description: 'Watching for bank transactions to review',
       );
-    } else {
+    } else if (forcePromote) {
       // Notification may have been swiped away; bring it back.
       await NotificationsListener.promoteToForeground(
         'Pocket bank alerts',
