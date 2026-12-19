@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
-import '../services/auth_provider.dart'; // NEW
+import '../services/auth_provider.dart';
+import '../services/bank_notification_service.dart';
 import '../services/local_db.dart';
 import '../utils/pdf_service.dart';
 import '../utils/csv_exporter.dart';
@@ -18,6 +19,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final auth = context.watch<AuthProvider>(); // NEW
+    final bankAlerts = context.watch<BankNotificationService>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -68,6 +70,61 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- REPORTS & DATA ---
+          // --- BANK ALERTS ---
+          _sectionTitle('Bank Alerts'),
+          Card(
+            child: ListTile(
+              leading:
+                  const Icon(Icons.notifications_active, color: Colors.teal),
+              title: const Text('Bank Notification Capture'),
+              subtitle:
+                  Text('${bankAlerts.alerts.length} raw alert(s) captured'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () async {
+                final granted = await bankAlerts.isPermissionGranted();
+                if (!granted) {
+                  await bankAlerts.requestPermission();
+                  return;
+                }
+                if (!context.mounted) return;
+                showDialog(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: const Text('Captured Bank Alerts'),
+                    content: SizedBox(
+                      width: double.maxFinite,
+                      child: bankAlerts.alerts.isEmpty
+                          ? const Text(
+                              'No alerts captured yet. Make a transaction and check again.')
+                          : ListView(
+                              shrinkWrap: true,
+                              children: bankAlerts.alerts
+                                  .map((a) => ListTile(
+                                        title: Text(a['title'] as String),
+                                        subtitle: Text(a['content'] as String),
+                                      ))
+                                  .toList(),
+                            ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () async {
+                          await bankAlerts.clear();
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                        child: const Text('Clear'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
           _sectionTitle('Reports & Data'),
           Card(
             child: Column(
