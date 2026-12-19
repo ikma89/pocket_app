@@ -225,7 +225,7 @@ class LocalDb extends ChangeNotifier {
   Future<void> adjustBalance(double targetNetCash, DateTime date) async {
     double currentIncome = getTotalIncomeForMonth(date);
     double currentExpenses = getTotalExpensesForMonth(date);
-    double currentBills = totalPaidBills();
+    double currentBills = totalPaidBills(date);
     double currentNetCash = currentIncome - currentBills - currentExpenses;
     double difference = targetNetCash - currentNetCash;
 
@@ -346,22 +346,61 @@ class LocalDb extends ChangeNotifier {
   List<RecurringItem> allRecurringItems() =>
       _recurring.values.where((i) => i.walletId == _activeWalletId).toList();
 
-  double calculateMonthlyValue(RecurringItem item) {
-    if (item.frequency == 'Daily') return item.amount * 30;
-    if (item.frequency == 'Weekly') return item.amount * 4;
-    if (item.frequency == 'Yearly') return item.amount / 12;
-    return item.amount;
+  // Actual value of a recurring item in a given month.
+  double valueForMonth(RecurringItem item, DateTime date) {
+    final monthStart = DateTime(date.year, date.month, 1);
+    final monthEnd = DateTime(date.year, date.month + 1, 0);
+    if (item.startDate != null) {
+      final start = DateTime(
+          item.startDate!.year, item.startDate!.month, item.startDate!.day);
+      if (monthEnd.isBefore(start)) return 0;
+    }
+    if (item.endDate != null) {
+      final end =
+          DateTime(item.endDate!.year, item.endDate!.month, item.endDate!.day);
+      if (monthStart.isAfter(end)) return 0;
+    }
+    switch (item.frequency) {
+      case 'Daily':
+        return item.amount * monthEnd.day;
+      case 'Weekly':
+        final weekday = item.startDate?.weekday ?? DateTime.monday;
+        var count = 0;
+        for (var d = 1; d <= monthEnd.day; d++) {
+          if (DateTime(date.year, date.month, d).weekday == weekday) count++;
+        }
+        return item.amount * count;
+      case 'Yearly':
+        final dueMonth = item.startDate?.month ?? 1;
+        return date.month == dueMonth ? item.amount : 0;
+      default: // Monthly
+        return item.amount;
+    }
+  }
+
+// Whether an item counts as settled in a given month: past months are
+// settled, the current month follows the paid flag, future months are not.
+  bool _countsAsPaid(RecurringItem item, DateTime date) {
+    final now = DateTime.now();
+    final viewed = date.year * 12 + date.month;
+    final current = now.year * 12 + now.month;
+    if (viewed < current) return true;
+    if (viewed > current) return false;
+    return item.isPaid;
   }
 
   double getRecurringIncomeForMonth(DateTime date) => allRecurringItems()
-      .where((i) => i.isIncome)
-      .fold(0.0, (sum, i) => i.isPaid ? sum + calculateMonthlyValue(i) : sum);
-  double totalPaidBills() => allRecurringItems()
-      .where((i) => !i.isIncome && i.isPaid)
-      .fold(0.0, (sum, i) => sum + calculateMonthlyValue(i));
-  double totalUnpaidBills() => allRecurringItems()
-      .where((i) => !i.isIncome && !i.isPaid)
-      .fold(0.0, (sum, i) => sum + calculateMonthlyValue(i));
+      .where((i) => i.isIncome && _countsAsPaid(i, date))
+      .fold(0.0, (sum, i) => sum + valueForMonth(i, date));
+  double totalPaidBills(DateTime date) => allRecurringItems()
+      .where((i) => !i.isIncome && _countsAsPaid(i, date))
+      .fold(0.0, (sum, i) => sum + valueForMonth(i, date));
+  double totalUnpaidBills() {
+    final now = DateTime.now();
+    return allRecurringItems()
+        .where((i) => !i.isIncome && !i.isPaid)
+        .fold(0.0, (sum, i) => sum + valueForMonth(i, now));
+  }
 
   Future<void> addRecurringItem(RecurringItem item) async {
     await _recurring.put(item.id, item);
@@ -544,14 +583,33 @@ class LocalDb extends ChangeNotifier {
 
   List<RecurringItem> getRecurringItemsForDay(DateTime day) =>
       allRecurringItems().where((item) {
-        if (item.endDate != null && day.isAfter(item.endDate!)) return false;
-        if (item.frequency == 'Daily') return true;
-        if (item.frequency == 'Weekly') return item.triggerDay == day.weekday;
-        if (item.frequency == 'Monthly' || item.frequency == 'Yearly')
-          return item.triggerDay == day.day;
-        return false;
+        final date = DateTime(day.year, day.month, day.day);
+        if (item.startDate != null) {
+          final start = DateTime(
+              item.startDate!.year, item.startDate!.month, item.startDate!.day);
+          if (date.isBefore(start)) return false;
+        }
+        if (item.endDate != null) {
+          final end = DateTime(
+              item.endDate!.year, item.endDate!.month, item.endDate!.day);
+          if (date.isAfter(end)) return false;
+        }
+        final lastDay = DateTime(day.year, day.month + 1, 0).day;
+        final dueDay = item.triggerDay > lastDay ? lastDay : item.triggerDay;
+        switch (item.frequency) {
+          case 'Daily':
+            return true;
+          case 'Weekly':
+            return item.startDate != null &&
+                date.weekday == item.startDate!.weekday;
+          case 'Yearly':
+            return item.startDate != null &&
+                date.month == item.startDate!.month &&
+                date.day == dueDay;
+          default: // Monthly
+            return date.day == dueDay;
+        }
       }).toList();
-
   List<RecurringItem> getUpcomingItems() {
     final today =
         DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);

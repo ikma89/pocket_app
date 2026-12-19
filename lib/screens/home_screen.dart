@@ -256,7 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final recent = db.getExpensesForMonth(_selectedMonth).take(5).toList();
     final upcomingItems = db.getUpcomingItems().take(5).toList();
     final actualIncome = db.getTotalIncomeForMonth(_selectedMonth);
-    final netCash = actualIncome - db.totalPaidBills() - totalSpent;
+    final netCash =
+        actualIncome - db.totalPaidBills(_selectedMonth) - totalSpent;
 
     final currentWallet = db.wallets.firstWhere(
         (w) => w.id == db.activeWalletId,
@@ -450,7 +451,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Bills Paid'),
-                        Text('AED ${formatMoney(db.totalPaidBills())}',
+                        Text(
+                            'AED ${formatMoney(db.totalPaidBills(_selectedMonth))}',
                             style: const TextStyle(
                                 color: Colors.red, fontWeight: FontWeight.bold))
                       ]),
