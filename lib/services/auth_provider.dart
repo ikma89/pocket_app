@@ -54,9 +54,37 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String _hashPin(String pin) {
-    final bytes = utf8.encode(pin);
-    return sha256.convert(bytes).toString();
+  // Salted, iterated hashing (PBKDF2-style). Stored format:
+// v2$iterations$saltBase64$hashBase64
+  String _hashSecret(String secret) {
+    final random = Random.secure();
+    final salt = List<int>.generate(16, (_) => random.nextInt(256));
+    const iterations = 60000;
+    final hash = _slowHash(secret, salt, iterations);
+    return 'v2\$$iterations\$${base64Encode(salt)}\$${base64Encode(hash)}';
+  }
+
+  List<int> _slowHash(String secret, List<int> salt, int iterations) {
+    List<int> bytes = utf8.encode(secret);
+    for (var i = 0; i < iterations; i++) {
+      bytes = sha256.convert([...salt, ...bytes]).bytes;
+    }
+    return bytes;
+  }
+
+  bool _verifySecret(String secret, String? stored) {
+    if (stored == null) return false;
+    if (!stored.startsWith('v2\$')) {
+      // Legacy format: plain SHA-256 hex.
+      return stored == sha256.convert(utf8.encode(secret)).toString();
+    }
+    final parts = stored.split('\$');
+    if (parts.length != 4) return false;
+    final iterations = int.tryParse(parts[1]);
+    if (iterations == null) return false;
+    final salt = base64Decode(parts[2]);
+    final hash = _slowHash(secret, salt, iterations);
+    return base64Encode(hash) == parts[3];
   }
 
   Future<void> register({
@@ -66,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
     await _box.put('isSetup', true);
     await _box.put('isLockEnabled', true);
     await _box.put('userName', name);
-    await _box.put('pinHash', _hashPin(pin));
+    await _box.put('pinHash', _hashSecret(pin));
     // Clean up any security question stored by older versions.
     await _box.delete('securityQuestion');
     await _box.delete('securityAnswerHash');
@@ -85,8 +113,12 @@ class AuthProvider extends ChangeNotifier {
     if (lockoutRemaining > Duration.zero) {
       return false;
     }
-    final savedHash = _box.get('pinHash');
-    if (savedHash == _hashPin(pin)) {
+    final savedHash = _box.get('pinHash') as String?;
+    if (_verifySecret(pin, savedHash)) {
+      // Migrate legacy hashes to the salted format on successful unlock.
+      if (savedHash != null && !savedHash.startsWith('v2\$')) {
+        _box.put('pinHash', _hashSecret(pin));
+      }
       _failedAttempts = 0;
       _lockoutUntil = null;
       _box.put('failedAttempts', 0);
@@ -145,7 +177,7 @@ class AuthProvider extends ChangeNotifier {
         List.generate(12, (_) => alphabet[random.nextInt(alphabet.length)]);
     final code =
         '${chars.sublist(0, 4).join()}-${chars.sublist(4, 8).join()}-${chars.sublist(8, 12).join()}';
-    await _box.put('recoveryCodeHash', _hashPin(chars.join()));
+    await _box.put('recoveryCodeHash', _hashSecret(chars.join()));
     notifyListeners();
     return code;
   }
@@ -155,8 +187,8 @@ class AuthProvider extends ChangeNotifier {
       return false;
     }
     final normalized = code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
-    final savedHash = _box.get('recoveryCodeHash');
-    if (savedHash != null && savedHash == _hashPin(normalized)) {
+    final savedHash = _box.get('recoveryCodeHash') as String?;
+    if (_verifySecret(normalized, savedHash)) {
       return true;
     }
     _failedAttempts++;
@@ -172,7 +204,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> resetPin(String newPin) async {
-    await _box.put('pinHash', _hashPin(newPin));
+    await _box.put('pinHash', _hashSecret(newPin));
     _pinLength = newPin.length;
     await _box.put('pinLength', _pinLength);
     _failedAttempts = 0;
