@@ -77,8 +77,9 @@ class SettingsScreen extends StatelessWidget {
               leading:
                   const Icon(Icons.notifications_active, color: Colors.teal),
               title: const Text('Bank Notification Capture'),
-              subtitle:
-                  Text('${bankAlerts.alerts.length} raw alert(s) captured'),
+              subtitle: Text(bankAlerts.pending.isEmpty
+                  ? '${bankAlerts.alerts.length} raw alert(s) captured'
+                  : '${bankAlerts.pending.length} transaction(s) waiting for review'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () async {
                 final granted = await bankAlerts.isPermissionGranted();
@@ -87,33 +88,56 @@ class SettingsScreen extends StatelessWidget {
                   return;
                 }
                 if (!context.mounted) return;
+                final db = context.read<LocalDb>();
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: const Text('Captured Bank Alerts'),
+                    title: const Text('Review Bank Transactions'),
                     content: SizedBox(
                       width: double.maxFinite,
-                      child: bankAlerts.alerts.isEmpty
-                          ? const Text(
-                              'No alerts captured yet. Make a transaction and check again.')
+                      child: bankAlerts.pending.isEmpty
+                          ? Text(bankAlerts.alerts.isEmpty
+                              ? 'No alerts captured yet. Make a transaction and check again.'
+                              : 'No transactions waiting. ${bankAlerts.alerts.length} raw alert(s) captured.')
                           : ListView(
                               shrinkWrap: true,
-                              children: bankAlerts.alerts
-                                  .map((a) => ListTile(
-                                        title: Text(a['title'] as String),
-                                        subtitle: Text(a['content'] as String),
+                              children: bankAlerts.pending
+                                  .map((p) => ListTile(
+                                        title: Text(
+                                            '${p['isIncome'] == true ? '+' : '-'} AED ${(p['amount'] as num).toStringAsFixed(2)}'),
+                                        subtitle: Text(p['merchant'] as String),
+                                        trailing: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(Icons.close,
+                                                  color: Colors.red),
+                                              tooltip: 'Dismiss',
+                                              onPressed: () {
+                                                bankAlerts
+                                                    .dismiss(p['id'] as String);
+                                                Navigator.pop(context);
+                                              },
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(Icons.check,
+                                                  color: Colors.green),
+                                              tooltip: 'Add to Pocket',
+                                              onPressed: () async {
+                                                await bankAlerts.confirm(db,
+                                                    p['id'] as String, 'Other');
+                                                if (context.mounted) {
+                                                  Navigator.pop(context);
+                                                }
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                       ))
                                   .toList(),
                             ),
                     ),
                     actions: [
-                      TextButton(
-                        onPressed: () async {
-                          await bankAlerts.clear();
-                          if (context.mounted) Navigator.pop(context);
-                        },
-                        child: const Text('Clear'),
-                      ),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: const Text('Close'),
