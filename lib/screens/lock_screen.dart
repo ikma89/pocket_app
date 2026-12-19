@@ -82,43 +82,82 @@ class _LockScreenState extends State<LockScreen> {
 
   // --- FORGOT PIN FLOW ---
   void _showForgotPinDialog() {
-    final authProvider = context.read<AuthProvider>();
-    final answerCtrl = TextEditingController();
-
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset PIN'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Answer your security question to reset your PIN:'),
-              const SizedBox(height: 12),
-              Text(authProvider.securityQuestion,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: answerCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Your Answer', border: OutlineInputBorder()),
-              ),
-            ],
-          ),
+        title: const Text('Forgot PIN?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.fingerprint),
+              title: const Text('Use fingerprint'),
+              subtitle: const Text('Verify it is you, then set a new PIN'),
+              onTap: () {
+                Navigator.pop(context);
+                _resetWithBiometrics();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.key_outlined),
+              title: const Text('Enter recovery code'),
+              subtitle: const Text('The code you saved when setting up'),
+              onTap: () {
+                Navigator.pop(context);
+                _showRecoveryCodeDialog();
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _resetWithBiometrics() async {
+    try {
+      final bool didAuthenticate = await auth.authenticate(
+        localizedReason: 'Verify to reset your PIN',
+        options: const AuthenticationOptions(stickyAuth: true),
+      );
+      if (didAuthenticate && mounted) {
+        _showSetNewPinDialog();
+      }
+    } catch (e) {}
+  }
+
+  void _showRecoveryCodeDialog() {
+    final codeCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Enter Recovery Code'),
+        content: TextField(
+          controller: codeCtrl,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(
+              labelText: 'XXXX-XXXX-XXXX', border: OutlineInputBorder()),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Cancel')),
           FilledButton(
-            onPressed: () {
-              if (authProvider.verifySecurityAnswer(answerCtrl.text)) {
+            onPressed: () async {
+              final authProvider = context.read<AuthProvider>();
+              if (authProvider.verifyRecoveryCode(codeCtrl.text)) {
+                // The code is one-time: replace it immediately.
+                final newCode = await authProvider.generateRecoveryCode();
+                if (!context.mounted) return;
                 Navigator.pop(context);
-                _showSetNewPinDialog();
+                _showSetNewPinDialog(newRecoveryCode: newCode);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Incorrect answer!'),
+                    content: Text('Incorrect code!'),
                     backgroundColor: Colors.red));
               }
             },
@@ -129,19 +168,36 @@ class _LockScreenState extends State<LockScreen> {
     );
   }
 
-  void _showSetNewPinDialog() {
+  void _showSetNewPinDialog({String? newRecoveryCode}) {
     final newPinCtrl = TextEditingController();
     showDialog(
       context: context,
+      barrierDismissible: newRecoveryCode == null,
       builder: (context) => AlertDialog(
         title: const Text('Set New PIN'),
-        content: TextField(
-          controller: newPinCtrl,
-          keyboardType: TextInputType.number,
-          obscureText: true,
-          maxLength: 6,
-          decoration: const InputDecoration(
-              labelText: 'New 4-6 digit PIN', border: OutlineInputBorder()),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: newPinCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                  labelText: 'New 4-6 digit PIN', border: OutlineInputBorder()),
+            ),
+            if (newRecoveryCode != null) ...[
+              const SizedBox(height: 16),
+              const Text(
+                  'Your old recovery code is used up. Save this new one:'),
+              const SizedBox(height: 8),
+              SelectableText(newRecoveryCode,
+                  style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2)),
+            ],
+          ],
         ),
         actions: [
           FilledButton(

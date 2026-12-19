@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -11,7 +12,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isLockEnabled = true; // NEW: Allows disabling the lock from Settings
 
   String _userName = '';
-  String _securityQuestion = '';
+
   int _pinLength = 4;
   int _failedAttempts = 0;
   DateTime? _lockoutUntil;
@@ -27,7 +28,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isUnlocked => _isUnlocked;
   bool get isLockEnabled => _isLockEnabled; // NEW
   String get userName => _userName;
-  String get securityQuestion => _securityQuestion;
+
   int get pinLength => _pinLength;
   Duration get lockoutRemaining {
     if (_lockoutUntil == null) return Duration.zero;
@@ -40,7 +41,7 @@ class AuthProvider extends ChangeNotifier {
     _isSetup = _box.get('isSetup', defaultValue: false);
     _isLockEnabled = _box.get('isLockEnabled', defaultValue: true);
     _userName = _box.get('userName', defaultValue: '');
-    _securityQuestion = _box.get('securityQuestion', defaultValue: '');
+
     _pinLength = _box.get('pinLength', defaultValue: 4);
     _failedAttempts = _box.get('failedAttempts', defaultValue: 0);
     final lockoutMs = _box.get('lockoutUntilMs');
@@ -61,21 +62,19 @@ class AuthProvider extends ChangeNotifier {
   Future<void> register({
     required String name,
     required String pin,
-    required String question,
-    required String answer,
   }) async {
     await _box.put('isSetup', true);
     await _box.put('isLockEnabled', true);
     await _box.put('userName', name);
     await _box.put('pinHash', _hashPin(pin));
-    await _box.put('securityQuestion', question);
-    await _box.put('securityAnswerHash', _hashPin(answer.toLowerCase().trim()));
+    // Clean up any security question stored by older versions.
+    await _box.delete('securityQuestion');
+    await _box.delete('securityAnswerHash');
 
     _isSetup = true;
     _isLockEnabled = true;
     _isUnlocked = true;
     _userName = name;
-    _securityQuestion = question;
     _pinLength = pin.length;
     await _box.put('pinLength', _pinLength);
 
@@ -135,12 +134,29 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool verifySecurityAnswer(String answer) {
+  bool get hasRecoveryCode => _box.containsKey('recoveryCodeHash');
+
+// Generates a new one-time recovery code, stores only its hash,
+// and returns the code to show the user exactly once.
+  Future<String> generateRecoveryCode() async {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    final random = Random.secure();
+    final chars =
+        List.generate(12, (_) => alphabet[random.nextInt(alphabet.length)]);
+    final code =
+        '${chars.sublist(0, 4).join()}-${chars.sublist(4, 8).join()}-${chars.sublist(8, 12).join()}';
+    await _box.put('recoveryCodeHash', _hashPin(chars.join()));
+    notifyListeners();
+    return code;
+  }
+
+  bool verifyRecoveryCode(String code) {
     if (lockoutRemaining > Duration.zero) {
       return false;
     }
-    final savedHash = _box.get('securityAnswerHash');
-    if (savedHash == _hashPin(answer.toLowerCase().trim())) {
+    final normalized = code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final savedHash = _box.get('recoveryCodeHash');
+    if (savedHash != null && savedHash == _hashPin(normalized)) {
       return true;
     }
     _failedAttempts++;

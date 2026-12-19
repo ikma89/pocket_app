@@ -167,6 +167,44 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
                 const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.key_outlined),
+                  title: const Text('Recovery Code'),
+                  subtitle: Text(auth.hasRecoveryCode
+                      ? 'Generate a new code (the old one stops working)'
+                      : 'Not set up yet — tap to create one'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () async {
+                    final code = await auth.generateRecoveryCode();
+                    if (!context.mounted) return;
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Your Recovery Code'),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SelectableText(code,
+                                style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 2)),
+                            const SizedBox(height: 12),
+                            const Text(
+                                'Write this down somewhere safe. It is shown only once, and it can reset your PIN if you forget it. Anyone with this code can unlock the app.'),
+                          ],
+                        ),
+                        actions: [
+                          FilledButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('I saved it'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.vibration),
                   title: const Text('Haptic Feedback'),
