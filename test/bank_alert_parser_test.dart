@@ -31,4 +31,19 @@ void main() {
     );
     expect(p, isNull);
   });
+  test('guesses categories from merchant names', () {
+    const cats = ['Food', 'Transport', 'Utilities', 'Shopping', 'Other'];
+    expect(guessCategory('TALABAT COM', cats), 'Food');
+    expect(guessCategory('Noon Food LLC', cats), 'Food');
+    expect(guessCategory('CARREFOUR DALMA MALL', cats), 'Food');
+    expect(guessCategory('DU Monthly Plan', cats), 'Utilities');
+    expect(guessCategory('AMAZON AE', cats), 'Shopping');
+    expect(guessCategory('Perfect Way Vending Ma', cats), 'Food');
+    expect(guessCategory('Some Unknown Place', cats), 'Other');
+  });
+
+  test('renamed categories fall back safely', () {
+    const cats = ['Eating Out', 'Other'];
+    expect(guessCategory('TALABAT COM', cats), 'Other');
+  });
 }

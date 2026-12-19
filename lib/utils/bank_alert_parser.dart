@@ -92,3 +92,102 @@ class BankAlertParser {
     return m.trim();
   }
 }
+
+/// Guesses an expense category from a merchant name.
+/// Only returns a category that actually exists in [categories];
+/// falls back to 'Other'.
+String guessCategory(String merchant, List<String> categories) {
+  final m = merchant.toLowerCase();
+  const rules = <String, List<String>>{
+    'Food': [
+      'talabat',
+      'noon food',
+      'deliveroo',
+      'zomato',
+      'carrefour',
+      'lulu',
+      'spinneys',
+      'waitrose',
+      'choithrams',
+      'restaurant',
+      'cafe',
+      'coffee',
+      'bakery',
+      'vending',
+      'mcdonald',
+      'kfc',
+      'burger',
+      'pizza',
+      'sushi',
+      'grill',
+      'kitchen',
+    ],
+    'Transport': [
+      'careem',
+      'uber',
+      'taxi',
+      'salik',
+      'adnoc',
+      'enoc',
+      'eppco',
+      'petrol',
+      'fuel',
+      'parking',
+      'metro',
+      'nol',
+    ],
+    'Utilities': [
+      'du ',
+      'du monthly',
+      'etisalat',
+      'e&',
+      'dewa',
+      'addc',
+      'sewa',
+      'fewa',
+      'internet',
+      'mobile plan',
+    ],
+    'Shopping': [
+      'amazon',
+      'noon',
+      'namshi',
+      'ikea',
+      'mall',
+      'store',
+      'shop',
+      'apple.com',
+      'google play',
+    ],
+    'Health': [
+      'pharmacy',
+      'clinic',
+      'hospital',
+      'medical',
+      'dental',
+    ],
+    'Entertainment': [
+      'cinema',
+      'vox',
+      'reel',
+      'netflix',
+      'spotify',
+      'youtube',
+      'steam',
+      'playstation',
+      'xbox',
+    ],
+    'Subscriptions': [
+      'subscription',
+      'membership',
+      'icloud',
+      'microsoft',
+      'adobe',
+    ],
+  };
+  for (final entry in rules.entries) {
+    if (!categories.contains(entry.key)) continue;
+    if (entry.value.any((k) => m.contains(k))) return entry.key;
+  }
+  return categories.contains('Other') ? 'Other' : categories.first;
+}

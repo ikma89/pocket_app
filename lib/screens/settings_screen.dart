@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
+import '../utils/bank_alert_parser.dart';
 import '../services/local_db.dart';
 import '../utils/pdf_service.dart';
 import '../utils/csv_exporter.dart';
@@ -105,7 +106,8 @@ class SettingsScreen extends StatelessWidget {
                                   .map((p) => ListTile(
                                         title: Text(
                                             '${p['isIncome'] == true ? '+' : '-'} AED ${(p['amount'] as num).toStringAsFixed(2)}'),
-                                        subtitle: Text(p['merchant'] as String),
+                                        subtitle: Text(
+                                            '${p['merchant']} • ${p['isIncome'] == true ? 'Income' : guessCategory(p['merchant'] as String, db.categories)}'),
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -124,8 +126,12 @@ class SettingsScreen extends StatelessWidget {
                                                   color: Colors.green),
                                               tooltip: 'Add to Pocket',
                                               onPressed: () async {
-                                                await bankAlerts.confirm(db,
-                                                    p['id'] as String, 'Other');
+                                                await bankAlerts.confirm(
+                                                    db,
+                                                    p['id'] as String,
+                                                    guessCategory(
+                                                        p['merchant'] as String,
+                                                        db.categories));
                                                 if (context.mounted) {
                                                   Navigator.pop(context);
                                                 }
