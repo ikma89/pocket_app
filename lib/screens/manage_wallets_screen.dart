@@ -23,6 +23,39 @@ class ManageWalletsScreen extends StatelessWidget {
                   const Icon(Icons.account_balance_wallet, color: Colors.blue),
               title: Text(w.name,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text(w.accountLast4.isEmpty
+                  ? 'Tap to link a bank account'
+                  : 'Linked account ending ${w.accountLast4}'),
+              onTap: () {
+                final ctrl = TextEditingController(text: w.accountLast4);
+                showDialog(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: Text('Link ${w.name}'),
+                    content: TextField(
+                      controller: ctrl,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      decoration: const InputDecoration(
+                        labelText: 'Bank account last 4 digits',
+                        hintText: 'e.g. 1234',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cancel')),
+                      FilledButton(
+                          onPressed: () {
+                            db.setWalletAccountLast4(w.id, ctrl.text.trim());
+                            Navigator.pop(context);
+                          },
+                          child: const Text('Save')),
+                    ],
+                  ),
+                );
+              },
               trailing: w.id != 'main'
                   ? IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),

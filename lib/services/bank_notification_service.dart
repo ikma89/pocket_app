@@ -15,6 +15,18 @@ class BankNotificationService extends ChangeNotifier {
   static const _boxName = 'bank_alerts_raw';
   static const bankPackages = <String>{
     'ae.ahb.digital', // Al Hilal Bank
+    'com.emiratesnbd.android', // Emirates NBD (ENBD X)
+    'me.livx.android', // Liv
+    'com.vipera.ts.starter.MashreqAE', // Mashreq
+    'com.fab.personalbanking', // FAB
+    'com.adcb.nexgen', // ADCB
+    'com.adib.mobile', // ADIB
+    'com.dib.app', // Dubai Islamic Bank
+    'com.emiratesislamic.android', // Emirates Islamic
+    'com.rak', // RAKBANK
+    'com.cbd.mobile', // Commercial Bank of Dubai
+    'ae.hsbc.hsbcuae', // HSBC UAE
+    'io.wio.retail', // Wio Personal
   };
 
   Box? _box;
@@ -60,6 +72,10 @@ class BankNotificationService extends ChangeNotifier {
     final items = pending.reversed.toList();
     final item = items.firstWhere((e) => e['id'] == id);
     final date = DateTime.parse(item['time'] as String);
+    final last4 = (item['accountLast4'] as String?) ?? '';
+    final linked =
+        db.wallets.where((w) => w.accountLast4 == last4 && last4.isNotEmpty);
+    final walletId = linked.isNotEmpty ? linked.first.id : db.activeWalletId;
     if (item['isIncome'] == true) {
       await db.addIncome(Income(
         id: id,
@@ -122,6 +138,9 @@ class BankNotificationService extends ChangeNotifier {
           'amount': parsed.amount,
           'merchant': parsed.merchant,
           'isIncome': parsed.isIncome,
+          'isIncome': parsed.isIncome,
+          'accountLast4': parsed.accountLast4,
+          'time': entry['time'],
           'time': entry['time'],
         });
         _savePending(items);

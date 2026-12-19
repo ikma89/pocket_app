@@ -90,6 +90,14 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setWalletAccountLast4(String walletId, String last4) async {
+    final w = _wallets.get(walletId);
+    if (w == null) return;
+    w.accountLast4 = last4;
+    await w.save();
+    notifyListeners();
+  }
+
   Future<void> deleteWallet(String id, {required bool moveDataToMain}) async {
     if (id == 'main') return;
 
@@ -784,8 +792,13 @@ class LocalDb extends ChangeNotifier {
               })
           .toList(),
       'categories': _categories.values.toList(),
-      'wallets':
-          _wallets.values.map((w) => {'id': w.id, 'name': w.name}).toList(),
+      'wallets': _wallets.values
+          .map((w) => {
+                'id': w.id,
+                'name': w.name,
+                'accountLast4': w.accountLast4,
+              })
+          .toList(),
     };
   }
 
@@ -806,7 +819,12 @@ class LocalDb extends ChangeNotifier {
     }
     if (data['wallets'] != null) {
       for (var w in data['wallets']) {
-        await _wallets.put(w['id'], Wallet(id: w['id'], name: w['name']));
+        await _wallets.put(
+            w['id'],
+            Wallet(
+                id: w['id'],
+                name: w['name'],
+                accountLast4: w['accountLast4'] ?? ''));
       }
     }
     if (data['expenses'] != null) {

@@ -46,4 +46,22 @@ void main() {
     const cats = ['Eating Out', 'Other'];
     expect(guessCategory('TALABAT COM', cats), 'Other');
   });
+  test('extracts account last 4', () {
+    final p = BankAlertParser.parse(
+      'Al Hilal Transaction Notification',
+      '65.63 AED debited from account ending with 1234 at MERCHANT Dubai AE. Balance: 1000.00 AED.',
+    );
+    expect(p!.accountLast4, '1234');
+  });
+
+  test('generic pattern catches other banks wording', () {
+    final p = BankAlertParser.parse(
+      'Transaction Alert',
+      'AED 120.50 spent at CARREFOUR using card ending 5678. Balance AED 2,000.00',
+    );
+    expect(p, isNotNull);
+    expect(p!.amount, 120.50);
+    expect(p.accountLast4, '5678');
+    expect(p.isIncome, false);
+  });
 }
