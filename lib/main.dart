@@ -37,6 +37,7 @@ void main() async {
           state == AppLifecycleState.hidden) {
         backgroundedAt = DateTime.now();
       } else if (state == AppLifecycleState.resumed) {
+        bankAlerts.refreshInbox();
         if (backgroundedAt != null &&
             DateTime.now().difference(backgroundedAt!) >
                 const Duration(minutes: 1)) {

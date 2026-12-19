@@ -92,6 +92,15 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.notifications_active,
+                      color: Colors.teal),
+                  title: const Text('Notification Access'),
+                  subtitle: const Text('Allow Pocket to read bank app alerts'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => bankAlerts.requestPermission(),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.battery_saver, color: Colors.green),
                   title: const Text('Battery: No Restrictions'),
                   subtitle:
