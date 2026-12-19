@@ -64,4 +64,26 @@ void main() {
     expect(p.accountLast4, '5678');
     expect(p.isIncome, false);
   });
+  test('parses Al Hilal transfer out', () {
+    final p = BankAlertParser.parse(
+      'Al Hilal Transaction Notification',
+      'Transfer of 100.00 AED made from your account ending with 1234. New balance: 1,000.00 AED.',
+    );
+    expect(p, isNotNull);
+    expect(p!.amount, 100.00);
+    expect(p.isIncome, false);
+    expect(p.isTransfer, true);
+    expect(p.accountLast4, '1234');
+  });
+
+  test('parses Al Hilal transfer in', () {
+    final p = BankAlertParser.parse(
+      'A new transaction',
+      'Transfer, From: SOME NAME of 100.00 AED was credited to your account',
+    );
+    expect(p, isNotNull);
+    expect(p!.amount, 100.00);
+    expect(p.isIncome, true);
+    expect(p.isTransfer, true);
+  });
 }

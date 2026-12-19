@@ -9,11 +9,15 @@ class ParsedBankAlert {
   /// Last 4 digits of the account/card in the alert, '' if not found.
   final String accountLast4;
 
+  /// True when the alert is a transfer (possibly between own accounts).
+  final bool isTransfer;
+
   const ParsedBankAlert({
     required this.amount,
     required this.merchant,
     required this.isIncome,
     this.accountLast4 = '',
+    this.isTransfer = false,
   });
 }
 
@@ -44,6 +48,19 @@ class BankAlertParser {
 
 // Generic patterns for other UAE banks (wording varies; review step
 // protects against misreads).
+// Al Hilal transfer out:
+// "Transfer of 100.00 AED made from your account ending with 1234. New balance: ..."
+  static final _transferOutPattern = RegExp(
+    r'Transfer of ([\d,]+\.\d{2})\s*AED made from your account ending with (\d{4})',
+    caseSensitive: false,
+  );
+
+// Al Hilal transfer in:
+// "Transfer, From: NAME of 100.00 AED was credited to your account"
+  static final _transferInPattern = RegExp(
+    r'Transfer, From: (.+?) of ([\d,]+\.\d{2})\s*AED was credited to your account',
+    caseSensitive: false,
+  );
   static final _genericDebit = RegExp(
     r'(?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)?\s*(?:debited|spent|paid|purchase)[^.]*(?:at|to|from)\s+(.+?)(?:\.| Balance|$)',
     caseSensitive: false,
@@ -96,6 +113,27 @@ class BankAlertParser {
       );
     }
 
+    final transferOut = _transferOutPattern.firstMatch(text);
+    if (transferOut != null) {
+      return ParsedBankAlert(
+        amount: _amount(transferOut.group(1)!),
+        merchant: 'Transfer out',
+        isIncome: false,
+        accountLast4: transferOut.group(2)!,
+        isTransfer: true,
+      );
+    }
+
+    final transferIn = _transferInPattern.firstMatch(text);
+    if (transferIn != null) {
+      return ParsedBankAlert(
+        amount: _amount(transferIn.group(2)!),
+        merchant: 'Transfer from ${transferIn.group(1)!.trim()}',
+        isIncome: true,
+        accountLast4: last4,
+        isTransfer: true,
+      );
+    }
     final genericDebit = _genericDebit.firstMatch(text);
     if (genericDebit != null) {
       return ParsedBankAlert(

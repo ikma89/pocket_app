@@ -140,6 +140,7 @@ class BankNotificationService extends ChangeNotifier {
           'isIncome': parsed.isIncome,
           'isIncome': parsed.isIncome,
           'accountLast4': parsed.accountLast4,
+          'isTransfer': parsed.isTransfer,
           'time': entry['time'],
           'time': entry['time'],
         });

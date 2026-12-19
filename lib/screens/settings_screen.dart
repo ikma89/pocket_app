@@ -107,7 +107,7 @@ class SettingsScreen extends StatelessWidget {
                                         title: Text(
                                             '${p['isIncome'] == true ? '+' : '-'} AED ${(p['amount'] as num).toStringAsFixed(2)}'),
                                         subtitle: Text(
-                                            '${p['merchant']} • ${p['isIncome'] == true ? 'Income' : guessCategory(p['merchant'] as String, db.categories)}'),
+                                            '${p['merchant']} • ${p['isTransfer'] == true ? 'Transfer — dismiss if between your own accounts' : p['isIncome'] == true ? 'Income' : guessCategory(p['merchant'] as String, db.categories)}'),
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
