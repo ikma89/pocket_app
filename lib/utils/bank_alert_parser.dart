@@ -61,6 +61,63 @@ class BankAlertParser {
     r'Transfer, From: (.+?) of ([\d,]+\.\d{2})\s*AED was credited to your account',
     caseSensitive: false,
   );
+  // Common phrasings across UAE banks.
+  static final _purchasePattern = RegExp(
+    r'(?:POS )?[Pp]urchase of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? at (.+?)(?:\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _chargedPattern = RegExp(
+    r'card ending (?:with )?(\d{4}) was charged (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? at (.+?)(?:\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _paymentToPattern = RegExp(
+    r'Payment of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? to (.+?)(?: successful| completed|\.|$)',
+    caseSensitive: false,
+  );
+  static final _salaryPattern = RegExp(
+    r'Salary of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? (?:has been )?credited',
+    caseSensitive: false,
+  );
+  static final _refundPattern = RegExp(
+    r'Refund of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? from (.+?)(?:\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _atmPattern = RegExp(
+    r'ATM (?:cash )?withdrawal of (?:AED\s*)?([\d,]+\.\d{2})',
+    caseSensitive: false,
+  );
+  static final _transactionAtPattern = RegExp(
+    r'(?:Online )?[Tt]ransaction of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? at (.+?)(?: using| on card|\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _deductedPattern = RegExp(
+    r'(?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? deducted from your account(?: for (.+?))?(?:\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _directDebitPattern = RegExp(
+    r'(?:Direct debit|Standing order payment) of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? to (.+?)(?:\.| Balance|$)',
+    caseSensitive: false,
+  );
+  static final _aaniSentPattern = RegExp(
+    r'Aani payment sent (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? to (.+?)(?:\.|$)',
+    caseSensitive: false,
+  );
+  static final _receivedPattern = RegExp(
+    r'(?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? (?:received from|deposited (?:into|to) your account)',
+    caseSensitive: false,
+  );
+  static final _aaniReceivedPattern = RegExp(
+    r'Aani payment received (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? from (.+?)(?:\.|$)',
+    caseSensitive: false,
+  );
+  static final _cashbackPattern = RegExp(
+    r'(?:Cashback|Profit|Interest) of (?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)? credited',
+    caseSensitive: false,
+  );
+  static final _reversalPattern = RegExp(
+    r'Reversal of (?:AED\s*)?([\d,]+\.\d{2})',
+    caseSensitive: false,
+  );
   static final _genericDebit = RegExp(
     r'(?:AED\s*)?([\d,]+\.\d{2})\s*(?:AED)?\s*(?:debited|spent|paid|purchase)[^.]*(?:at|to|from)\s+(.+?)(?:\.| Balance|$)',
     caseSensitive: false,
@@ -74,12 +131,30 @@ class BankAlertParser {
     final text = '$title $content'.replaceAll(RegExp(r'\s+'), ' ').trim();
     final lower = text.toLowerCase();
 
-    // Never treat security messages as transactions.
-    if (lower.contains('otp') ||
-        lower.contains('verification code') ||
-        lower.contains('do not share')) {
-      return null;
-    }
+    // Never treat security messages, holds, declines, reminders,
+// or promos as transactions.
+    const ignorePhrases = [
+      'otp',
+      'verification code',
+      'do not share',
+      'authorization hold',
+      'pre-authorization',
+      'preauthorization',
+      'declined',
+      'payment due',
+      'minimum amount due',
+      'statement is ready',
+      'balance is below',
+      'spend and win',
+      'chance to win',
+      'limited offer',
+      'special offer',
+      'exclusive offer',
+      'get % off',
+      '% discount',
+      'cashback offer',
+    ];
+    if (ignorePhrases.any(lower.contains)) return null;
 
     final last4 = _last4Pattern.firstMatch(text)?.group(1) ?? '';
 
@@ -132,6 +207,135 @@ class BankAlertParser {
         isIncome: true,
         accountLast4: last4,
         isTransfer: true,
+      );
+    }
+    // Common phrasings across UAE banks.
+    final purchase = _purchasePattern.firstMatch(text);
+    if (purchase != null) {
+      return ParsedBankAlert(
+        amount: _amount(purchase.group(1)!),
+        merchant: _cleanMerchant(purchase.group(2)!),
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final charged = _chargedPattern.firstMatch(text);
+    if (charged != null) {
+      return ParsedBankAlert(
+        amount: _amount(charged.group(2)!),
+        merchant: _cleanMerchant(charged.group(3)!),
+        isIncome: false,
+        accountLast4: charged.group(1)!,
+      );
+    }
+    final paymentTo = _paymentToPattern.firstMatch(text);
+    if (paymentTo != null) {
+      return ParsedBankAlert(
+        amount: _amount(paymentTo.group(1)!),
+        merchant: _cleanMerchant(paymentTo.group(2)!),
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final transactionAt = _transactionAtPattern.firstMatch(text);
+    if (transactionAt != null) {
+      return ParsedBankAlert(
+        amount: _amount(transactionAt.group(1)!),
+        merchant: _cleanMerchant(transactionAt.group(2)!),
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final deducted = _deductedPattern.firstMatch(text);
+    if (deducted != null) {
+      return ParsedBankAlert(
+        amount: _amount(deducted.group(1)!),
+        merchant: _cleanMerchant(deducted.group(2) ?? 'Bank deduction'),
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final directDebit = _directDebitPattern.firstMatch(text);
+    if (directDebit != null) {
+      return ParsedBankAlert(
+        amount: _amount(directDebit.group(1)!),
+        merchant: _cleanMerchant(directDebit.group(2)!),
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final atm = _atmPattern.firstMatch(text);
+    if (atm != null) {
+      return ParsedBankAlert(
+        amount: _amount(atm.group(1)!),
+        merchant: 'ATM withdrawal',
+        isIncome: false,
+        accountLast4: last4,
+      );
+    }
+    final aaniSent = _aaniSentPattern.firstMatch(text);
+    if (aaniSent != null) {
+      return ParsedBankAlert(
+        amount: _amount(aaniSent.group(1)!),
+        merchant: 'Aani to ${_cleanMerchant(aaniSent.group(2)!)}',
+        isIncome: false,
+        accountLast4: last4,
+        isTransfer: true,
+      );
+    }
+    final salary = _salaryPattern.firstMatch(text);
+    if (salary != null) {
+      return ParsedBankAlert(
+        amount: _amount(salary.group(1)!),
+        merchant: 'Salary',
+        isIncome: true,
+        accountLast4: last4,
+      );
+    }
+    final refund = _refundPattern.firstMatch(text);
+    if (refund != null) {
+      return ParsedBankAlert(
+        amount: _amount(refund.group(1)!),
+        merchant: 'Refund from ${_cleanMerchant(refund.group(2)!)}',
+        isIncome: true,
+        accountLast4: last4,
+      );
+    }
+    final aaniReceived = _aaniReceivedPattern.firstMatch(text);
+    if (aaniReceived != null) {
+      return ParsedBankAlert(
+        amount: _amount(aaniReceived.group(1)!),
+        merchant: 'Aani from ${_cleanMerchant(aaniReceived.group(2)!)}',
+        isIncome: true,
+        accountLast4: last4,
+        isTransfer: true,
+      );
+    }
+    final received = _receivedPattern.firstMatch(text);
+    if (received != null) {
+      return ParsedBankAlert(
+        amount: _amount(received.group(1)!),
+        merchant: 'Bank credit',
+        isIncome: true,
+        accountLast4: last4,
+      );
+    }
+    final cashback = _cashbackPattern.firstMatch(text);
+    if (cashback != null) {
+      return ParsedBankAlert(
+        amount: _amount(cashback.group(1)!),
+        merchant: 'Cashback / profit',
+        isIncome: true,
+        accountLast4: last4,
+      );
+    }
+    final reversal = _reversalPattern.firstMatch(text);
+    if (reversal != null) {
+      return ParsedBankAlert(
+        amount: _amount(reversal.group(1)!),
+        merchant: 'Reversal',
+        isIncome: true,
+        accountLast4: last4,
       );
     }
     final genericDebit = _genericDebit.firstMatch(text);

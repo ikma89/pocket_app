@@ -86,4 +86,49 @@ void main() {
     expect(p.isIncome, true);
     expect(p.isTransfer, true);
   });
+  test('common bank phrasings parse', () {
+    expect(
+        BankAlertParser.parse('Alert',
+                'Purchase of AED 75.00 at SPINNEYS. Balance AED 500.00')!
+            .amount,
+        75.00);
+    expect(
+        BankAlertParser.parse('Alert',
+                'Your card ending 1234 was charged AED 40.00 at CAREEM.')!
+            .merchant,
+        'CAREEM');
+    expect(
+        BankAlertParser.parse(
+                'Alert', 'Salary of AED 10,000.00 credited to your account')!
+            .isIncome,
+        true);
+    expect(
+        BankAlertParser.parse('Alert', 'Refund of AED 25.00 from AMAZON AE.')!
+            .isIncome,
+        true);
+    expect(
+        BankAlertParser.parse(
+                'Alert', 'ATM withdrawal of AED 500.00 from your account')!
+            .merchant,
+        'ATM withdrawal');
+  });
+
+  test('holds, declines, reminders and promos are ignored', () {
+    expect(
+        BankAlertParser.parse(
+            'Alert', 'Authorization hold AED 100.00 at HOTEL'),
+        isNull);
+    expect(
+        BankAlertParser.parse(
+            'Alert', 'Transaction declined AED 100.00 at STORE'),
+        isNull);
+    expect(
+        BankAlertParser.parse(
+            'Alert', 'Credit card payment due AED 1,000.00 by 25 Dec'),
+        isNull);
+    expect(
+        BankAlertParser.parse(
+            'Alert', 'Spend AED 500 and win a chance to win prizes'),
+        isNull);
+  });
 }
