@@ -185,6 +185,7 @@ class LocalDb extends ChangeNotifier {
       }
     }
 
+    await _wallets.delete(id);
     if (_activeWalletId == id) setActiveWallet('main');
     notifyListeners();
   }
