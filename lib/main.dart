@@ -158,7 +158,9 @@ class PocketApp extends StatelessWidget {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: scheme.surface,
+        color: preset == 'dirham'
+            ? scheme.surface.withValues(alpha: dark ? 0.82 : 0.88)
+            : scheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),

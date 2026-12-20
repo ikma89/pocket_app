@@ -438,7 +438,10 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surface
+                        .withValues(alpha: 0.78),
                     borderRadius: BorderRadius.circular(20)),
                 child: Column(children: [
                   // RESTORED: Undo button next to Actual Income Logged
@@ -798,7 +801,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: scheme.surface,
+          color: scheme.surface.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
