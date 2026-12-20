@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../services/local_db.dart';
 import '../utils/formatters.dart';
+import '../utils/category_style.dart';
 
 class SpendingPieChart extends StatefulWidget {
   final LocalDb db;
@@ -36,23 +37,9 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
       return const SizedBox.shrink(); // Hide chart if no expenses
     }
 
-    // 2. Define a color palette for the categories
-    final colors = [
-      Colors.red.shade400,
-      Colors.blue.shade400,
-      Colors.orange.shade400,
-      Colors.teal.shade400,
-      Colors.purple.shade400,
-      Colors.green.shade400,
-      Colors.pink.shade400,
-      Colors.indigo.shade400,
-      Colors.lime.shade600,
-      Colors.grey.shade400,
-    ];
-
     int colorIndex = 0;
     final sections = categoryData.entries.map((entry) {
-      final color = colors[colorIndex % colors.length];
+      final color = categoryColor(entry.key);
       colorIndex++;
 
       final isTouched = colorIndex - 1 == touchedIndex;
@@ -108,7 +95,7 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
             final idx = entry.key;
             final cat = entry.value.key;
             final amount = entry.value.value;
-            final color = colors[idx % colors.length];
+            final color = categoryColor(cat);
 
             return Row(
               mainAxisSize: MainAxisSize.min,

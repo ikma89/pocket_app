@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/expense.dart';
 import '../utils/formatters.dart'; // Added
+import '../utils/category_style.dart';
 
 class ExpenseTile extends StatelessWidget {
   final Expense expense;
@@ -15,9 +16,10 @@ class ExpenseTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        backgroundColor:
+            categoryColor(expense.category).withValues(alpha: 0.15),
         child: Icon(_getIconForCategory(expense.category),
-            color: Theme.of(context).colorScheme.primary),
+            color: categoryColor(expense.category)),
       ),
       title: Text(expense.note.isEmpty ? expense.category : expense.note,
           style: const TextStyle(fontWeight: FontWeight.w600)),
