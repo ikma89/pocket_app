@@ -15,6 +15,7 @@ import 'manage_categories_screen.dart';
 import 'manage_wallets_screen.dart';
 import 'budget_screen.dart';
 import 'about_screen.dart';
+import 'rent_cheques_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -380,6 +381,18 @@ class SettingsScreen extends StatelessWidget {
                     );
                     if (picked != null) db.setSalaryDay(picked);
                   },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.home_work_outlined),
+                  title: const Text('Rent Cheques'),
+                  subtitle: const Text('Track yearly rent cheques'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const RentChequesScreen()),
+                  ),
                 ),
               ],
             ),

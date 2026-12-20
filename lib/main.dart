@@ -10,6 +10,7 @@ import 'services/notification_service.dart';
 import 'services/settings_provider.dart';
 import 'services/auth_provider.dart';
 import 'services/bank_notification_service.dart';
+import 'services/rent_cheques.dart';
 import 'services/widget_service.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/register_screen.dart';
@@ -33,6 +34,8 @@ void main() async {
   await auth.init();
   final bankAlerts = BankNotificationService();
   await bankAlerts.start();
+  final rentCheques = RentChequesService();
+  await rentCheques.init();
 
   // Auto-lock: if the app stays in the background for over a minute,
 // require the PIN again when it comes back.
@@ -124,6 +127,7 @@ void main() async {
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider.value(value: bankAlerts),
+        ChangeNotifierProvider.value(value: rentCheques),
       ],
       child: const PocketApp(),
     ),
