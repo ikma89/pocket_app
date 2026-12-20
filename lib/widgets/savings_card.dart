@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/savings_goal.dart';
 import '../services/local_db.dart';
 import '../utils/formatters.dart';
+import '../utils/strings.dart';
 
 class SavingsCard extends StatelessWidget {
   final SavingsGoal goal;
@@ -102,7 +103,7 @@ class SavingsCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => _showAddDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Add Savings'),
+                label: Text(S.of(context, 'addSavings')),
               ),
             ),
           ],
