@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:local_auth/local_auth.dart';
 import '../services/auth_provider.dart';
@@ -196,6 +197,20 @@ class _LockScreenState extends State<LockScreen> {
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2)),
+              TextButton.icon(
+                icon: const Icon(Icons.copy, size: 18),
+                label: const Text('Copy new code'),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: newRecoveryCode));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text(
+                              'New recovery code copied. Paste it somewhere safe.')),
+                    );
+                  }
+                },
+              ),
             ],
           ],
         ),

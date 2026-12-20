@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 import '../services/auth_provider.dart';
@@ -296,6 +297,21 @@ class SettingsScreen extends StatelessWidget {
                           ],
                         ),
                         actions: [
+                          TextButton.icon(
+                            icon: const Icon(Icons.copy, size: 18),
+                            label: const Text('Copy'),
+                            onPressed: () async {
+                              await Clipboard.setData(
+                                  ClipboardData(text: code));
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text(
+                                          'Recovery code copied. Paste it somewhere safe.')),
+                                );
+                              }
+                            },
+                          ),
                           FilledButton(
                             onPressed: () => Navigator.pop(context),
                             child: const Text('I saved it'),
