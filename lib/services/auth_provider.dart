@@ -203,6 +203,19 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
+  /// Factory reset: remove profile, PIN and recovery code.
+  /// App returns to first-time setup.
+  Future<void> factoryReset() async {
+    await _box.clear();
+    _isSetup = false;
+    _isUnlocked = false;
+    _userName = '';
+    _pinLength = 4;
+    _failedAttempts = 0;
+    _lockoutUntil = null;
+    notifyListeners();
+  }
+
   Future<void> resetPin(String newPin) async {
     await _box.put('pinHash', _hashSecret(newPin));
     _pinLength = newPin.length;

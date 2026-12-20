@@ -19,6 +19,42 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
+  Future<bool> _confirmWithPin(BuildContext context) async {
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Enter your PIN to confirm'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          obscureText: true,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'PIN'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirm', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return false;
+    final correct =
+        await context.read<AuthProvider>().loginWithPin(ctrl.text.trim());
+    if (!correct && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Wrong PIN. Reset cancelled.')),
+      );
+    }
+    return correct;
+  }
+
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final auth = context.watch<AuthProvider>(); // NEW
@@ -377,6 +413,108 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- ABOUT ---
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.restart_alt, color: Colors.orange),
+                  title: const Text('Reset Numbers Only'),
+                  subtitle: const Text(
+                      'Delete expenses, income, budgets, goals and bills. Wallets and categories stay.'),
+                  onTap: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Reset numbers?'),
+                        content: const Text(
+                            'All expenses, income, budgets, goals, recurring items and reminders will be deleted. Wallets, categories and your PIN stay. This cannot be undone.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Reset',
+                                style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true &&
+                        context.mounted &&
+                        await _confirmWithPin(context) &&
+                        context.mounted) {
+                      await context.read<LocalDb>().resetNumbers();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Numbers reset.')),
+                        );
+                      }
+                    }
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.warning_amber, color: Colors.red),
+                  title: const Text('Factory Reset'),
+                  subtitle: const Text(
+                      'Delete everything, including custom categories, wallets and PIN. Like a fresh install.'),
+                  onTap: () async {
+                    final first = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Factory reset?'),
+                        content: const Text(
+                            'EVERYTHING will be deleted: all numbers, custom categories, extra wallets, your PIN and recovery code. The app returns to first-time setup. This cannot be undone.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Continue',
+                                style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (first != true || !context.mounted) return;
+                    final second = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Are you absolutely sure?'),
+                        content: const Text(
+                            'Last chance. There is no undo and no backup unless you made one.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Delete everything',
+                                style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (second == true &&
+                        context.mounted &&
+                        await _confirmWithPin(context) &&
+                        context.mounted) {
+                      await context.read<LocalDb>().resetAllData();
+                      if (context.mounted) {
+                        await context.read<AuthProvider>().factoryReset();
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.info_outline, color: Colors.blue),

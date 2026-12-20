@@ -78,6 +78,45 @@ class LocalDb extends ChangeNotifier {
   }
 
   // --- WALLETS ---
+  /// Delete all numbers: expenses, income, budgets, goals,
+  /// recurring items and reminders. Wallets and categories stay.
+  Future<void> resetNumbers() async {
+    await _expenses.clear();
+    await _incomes.clear();
+    await _budgets.clear();
+    await _goals.clear();
+    await _recurring.clear();
+    await _reminders.clear();
+    notifyListeners();
+  }
+
+  /// Factory reset of app data: numbers, custom categories,
+  /// extra wallets and category icons. Defaults are recreated.
+  Future<void> resetAllData() async {
+    await resetNumbers();
+    await _categories.clear();
+    await _categoryIcons.clear();
+    await _wallets.clear();
+    const defaults = [
+      'Savings',
+      'Food',
+      'Transport',
+      'Rent / Housing',
+      'Utilities',
+      'Shopping',
+      'Health',
+      'Entertainment',
+      'Subscriptions',
+      'Other'
+    ];
+    for (final c in defaults) {
+      await _categories.add(c);
+    }
+    await _wallets.put('main', Wallet(id: 'main', name: 'Main Account'));
+    setActiveWallet('main');
+    notifyListeners();
+  }
+
   List<Wallet> get wallets => _wallets.values.toList();
   void setActiveWallet(String id) {
     _state.put('activeWalletId', id);
