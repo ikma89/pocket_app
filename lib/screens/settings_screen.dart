@@ -406,19 +406,6 @@ class SettingsScreen extends StatelessWidget {
                   value: settings.shakeToHide,
                   onChanged: (val) => settings.setShakeToHide(val),
                 ),
-
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.home_work_outlined),
-                  title: const Text('Rent Cheques'),
-                  subtitle: const Text('Track yearly rent cheques'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const RentChequesScreen()),
-                  ),
-                ),
               ],
             ),
           ),
