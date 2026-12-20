@@ -389,39 +389,43 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // --- APP COLOR ---
-          _sectionTitle('App Color Theme'),
+          // --- APP THEME ---
+          _sectionTitle('App Theme'),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                alignment: WrapAlignment.center,
-                children: [
-                  _colorCircle(
-                      context, settings, const Color(0xFFC9A227)), // Gold
-                  _colorCircle(
-                      context, settings, const Color(0xFF2D6A4F)), // Green
-                  _colorCircle(
-                      context, settings, const Color(0xFF1976D2)), // Blue
-                  _colorCircle(
-                      context, settings, const Color(0xFF9C27B0)), // Purple
-                  _colorCircle(
-                      context, settings, const Color(0xFFE64A19)), // Orange
-                  _colorCircle(
-                      context, settings, const Color(0xFFD32F2F)), // Red
-                  _colorCircle(
-                      context, settings, const Color(0xFF00838F)), // Teal
-                  _colorCircle(
-                      context, settings, const Color(0xFFC2185B)), // Pink
-                  _colorCircle(context, settings,
-                      const Color(0xFF3F51B5)), // Deep Indigo
-                ],
-              ),
+            child: Column(
+              children: [
+                RadioListTile<String>(
+                  secondary:
+                      const Icon(Icons.auto_awesome, color: Color(0xFFC9A227)),
+                  title: const Text('Dirham'),
+                  subtitle: const Text('Navy & gold with background'),
+                  value: 'dirham',
+                  groupValue: settings.themePreset,
+                  onChanged: (val) => settings.setThemePreset(val!),
+                ),
+                const Divider(height: 1),
+                RadioListTile<String>(
+                  secondary: const Icon(Icons.circle_outlined,
+                      color: Color(0xFF0F766E)),
+                  title: const Text('Minimal'),
+                  subtitle: const Text('Plain black & white, teal accent'),
+                  value: 'minimal',
+                  groupValue: settings.themePreset,
+                  onChanged: (val) => settings.setThemePreset(val!),
+                ),
+                const Divider(height: 1),
+                RadioListTile<String>(
+                  secondary: const Icon(Icons.wb_sunny_outlined,
+                      color: Color(0xFFB08968)),
+                  title: const Text('Sand'),
+                  subtitle: const Text('Warm desert tones'),
+                  value: 'sand',
+                  groupValue: settings.themePreset,
+                  onChanged: (val) => settings.setThemePreset(val!),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 20),
 
           // --- FONT SIZE ---
           _sectionTitle('Font Size'),

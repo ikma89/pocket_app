@@ -10,12 +10,14 @@ class SettingsProvider extends ChangeNotifier {
   double _textScale = 1.0;
   bool _isHapticsEnabled = true;
   bool _shakeToHide = false;
+  String _themePreset = 'dirham'; // dirham | minimal | sand
 
   ThemeMode get themeMode => _themeMode;
   Color get seedColor => _seedColor;
   double get textScale => _textScale;
   bool get isHapticsEnabled => _isHapticsEnabled;
   bool get shakeToHide => _shakeToHide;
+  String get themePreset => _themePreset;
 
   Future<void> init() async {
     _box = await Hive.openBox('app_settings');
@@ -28,6 +30,7 @@ class SettingsProvider extends ChangeNotifier {
     _textScale = _box.get('textScale', defaultValue: 1.0);
     _isHapticsEnabled = _box.get('isHapticsEnabled', defaultValue: true);
     _shakeToHide = _box.get('shakeToHide', defaultValue: false);
+    _themePreset = _box.get('themePreset', defaultValue: 'dirham');
     notifyListeners();
   }
 
@@ -64,6 +67,20 @@ class SettingsProvider extends ChangeNotifier {
 
   void toggleAmountsHidden() {
     amountsHidden = !amountsHidden;
+    notifyListeners();
+  }
+
+  void setThemePreset(String preset) {
+    _themePreset = preset;
+    _box.put('themePreset', preset);
+    // Accent color follows the preset.
+    final seed = switch (preset) {
+      'minimal' => const Color(0xFF0F766E), // teal
+      'sand' => const Color(0xFFB08968), // sand brown-gold
+      _ => const Color(0xFFC9A227), // dirham gold
+    };
+    _seedColor = seed;
+    _box.put('seedColor', seed.toARGB32());
     notifyListeners();
   }
 }

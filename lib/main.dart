@@ -130,7 +130,7 @@ void main() async {
 class PocketApp extends StatelessWidget {
   const PocketApp({super.key});
 
-  ThemeData _pocketTheme(Color seed, Brightness brightness) {
+  ThemeData _pocketTheme(Color seed, Brightness brightness, String preset) {
     final dark = brightness == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
       seedColor: seed,
@@ -141,7 +141,11 @@ class PocketApp extends StatelessWidget {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: Colors.transparent,
+      scaffoldBackgroundColor: switch (preset) {
+        'minimal' => dark ? const Color(0xFF000000) : const Color(0xFFF6F7F9),
+        'sand' => dark ? const Color(0xFF1A140E) : const Color(0xFFFAF3E8),
+        _ => Colors.transparent, // dirham: background image shows through
+      },
       fontFamily: GoogleFonts.inter().fontFamily,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -199,8 +203,10 @@ class PocketApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       themeMode: settings.themeMode,
-      theme: _pocketTheme(settings.seedColor, Brightness.light),
-      darkTheme: _pocketTheme(settings.seedColor, Brightness.dark),
+      theme: _pocketTheme(
+          settings.seedColor, Brightness.light, settings.themePreset),
+      darkTheme: _pocketTheme(
+          settings.seedColor, Brightness.dark, settings.themePreset),
       builder: (context, child) {
         final dark = Theme.of(context).brightness == Brightness.dark;
         return MediaQuery(
@@ -208,14 +214,15 @@ class PocketApp extends StatelessWidget {
               .copyWith(textScaler: TextScaler.linear(settings.textScale)),
           child: Stack(
             children: [
-              Positioned.fill(
-                child: Image.asset(
-                  dark
-                      ? 'assets/images/bg_dark.jpg'
-                      : 'assets/images/bg_light.jpg',
-                  fit: BoxFit.cover,
+              if (settings.themePreset == 'dirham')
+                Positioned.fill(
+                  child: Image.asset(
+                    dark
+                        ? 'assets/images/bg_dark.jpg'
+                        : 'assets/images/bg_light.jpg',
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
               child!,
             ],
           ),
