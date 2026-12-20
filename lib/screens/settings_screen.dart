@@ -29,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Enter your PIN to confirm'),
+        title: Text(S.of(context, 'enterYourPinToConfirm')),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
@@ -40,11 +40,11 @@ class SettingsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(S.of(context, 'cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm', style: TextStyle(color: Colors.red)),
+            child: Text(S.of(context, 'confirm'), style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -54,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
         await context.read<AuthProvider>().loginWithPin(ctrl.text.trim());
     if (!correct && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Wrong PIN. Reset cancelled.')),
+        SnackBar(content: Text(S.of(context, 'wrongPinResetCancelled'))),
       );
     }
     return correct;
@@ -66,7 +66,7 @@ class SettingsScreen extends StatelessWidget {
     final bankAlerts = context.watch<BankNotificationService>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(S.of(context, 'settings'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -79,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.pie_chart, color: Colors.orange),
                   title: Text(S.tr(settings.isArabic, 'manageBudgets')),
                   subtitle:
-                      const Text('Set monthly limits for your categories'),
+                      Text(S.of(context, 'setMonthlyLimitsForYourCategories')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Navigator.push(context,
                       MaterialPageRoute(builder: (_) => const BudgetScreen())),
@@ -89,7 +89,7 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.category, color: Colors.blue),
                   title: Text(S.tr(settings.isArabic, 'manageCategories')),
                   subtitle:
-                      const Text('Add, edit, or delete expense categories'),
+                      Text(S.of(context, 'addEditOrDeleteExpenseCategories')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Navigator.push(
                       context,
@@ -101,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.account_balance_wallet,
                       color: Colors.purple),
                   title: Text(S.tr(settings.isArabic, 'manageWallets')),
-                  subtitle: const Text('Cash, Bank, Credit Card, etc.'),
+                  subtitle: Text(S.of(context, 'cashBankCreditCardEtc')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Navigator.push(
                       context,
@@ -120,7 +120,7 @@ class SettingsScreen extends StatelessWidget {
                     final picked = await showDialog<int>(
                       context: context,
                       builder: (ctx) => SimpleDialog(
-                        title: const Text('Salary day'),
+                        title: Text(S.of(context, 'salaryDay')),
                         children: [
                           for (var d = 1; d <= 31; d++)
                             SimpleDialogOption(
@@ -137,7 +137,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.home_work_outlined),
                   title: Text(S.tr(settings.isArabic, 'rentCheques')),
-                  subtitle: const Text('Track yearly rent cheques'),
+                  subtitle: Text(S.of(context, 'trackYearlyRentCheques')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
@@ -149,7 +149,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.volunteer_activism_outlined),
                   title: Text(S.tr(settings.isArabic, 'zakat')),
-                  subtitle: const Text('2.5% above nisab'),
+                  subtitle: Text(S.of(context, '25AboveNisab')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
@@ -160,7 +160,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.send_outlined),
                   title: Text(S.tr(settings.isArabic, 'sentAbroad')),
-                  subtitle: const Text('Remittance tracking'),
+                  subtitle: Text(S.of(context, 'remittanceTracking')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
@@ -185,12 +185,12 @@ class SettingsScreen extends StatelessWidget {
 
           // --- REPORTS & DATA ---
           // --- BANK ALERTS ---
-          _sectionTitle('Bank Alerts'),
+          _sectionTitle(S.of(context, 'bankAlerts')),
           Card(
             child: ListTile(
               leading:
                   const Icon(Icons.notifications_active, color: Colors.teal),
-              title: const Text('Bank Notification Capture'),
+              title: Text(S.of(context, 'bankNotificationCapture')),
               subtitle: Text(bankAlerts.pending.isEmpty
                   ? '${bankAlerts.alerts.length} raw alert(s) captured'
                   : '${bankAlerts.pending.length} transaction(s) waiting for review'),
@@ -205,17 +205,17 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.notifications_active,
                       color: Colors.teal),
-                  title: const Text('Notification Access'),
-                  subtitle: const Text('Allow Pocket to read bank app alerts'),
+                  title: Text(S.of(context, 'notificationAccess')),
+                  subtitle: Text(S.of(context, 'allowPocketToReadBankAppAlerts')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => bankAlerts.requestPermission(),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.battery_saver, color: Colors.green),
-                  title: const Text('Battery: No Restrictions'),
+                  title: Text(S.of(context, 'batteryNoRestrictions')),
                   subtitle:
-                      const Text('So Android does not stop bank alert capture'),
+                      Text(S.of(context, 'soAndroidDoesNotStopBankAlertCapture')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(
                       type: AppSettingsType.batteryOptimization),
@@ -224,7 +224,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.power_settings_new,
                       color: Colors.deepOrange),
-                  title: const Text('Autostart / App Info'),
+                  title: Text(S.of(context, 'autostartAppInfo')),
                   subtitle: const Text(
                       'Enable Autostart for Pocket if your phone shows it'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -233,7 +233,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.notifications, color: Colors.blue),
-                  title: const Text('Notification Settings'),
+                  title: Text(S.of(context, 'notificationSettings')),
                   subtitle: const Text(
                       'Allow Pocket notifications and check alert access'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -244,14 +244,14 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('Data & Reports'),
+          _sectionTitle(S.of(context, 'dataReports')),
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                  title: const Text('Export Monthly PDF'),
-                  subtitle: const Text('Generate a report for this month'),
+                  title: Text(S.of(context, 'exportMonthlyPdf')),
+                  subtitle: Text(S.of(context, 'generateAReportForThisMonth')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     PdfService.generateMonthlyReport(
@@ -261,9 +261,9 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.table_chart, color: Colors.green),
-                  title: const Text('Export Data (CSV/Excel)'),
+                  title: Text(S.of(context, 'exportDataCsvExcel')),
                   subtitle:
-                      const Text('Backup all transactions to a spreadsheet'),
+                      Text(S.of(context, 'backupAllTransactionsToASpreadsheet')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     CsvExporter.exportData(context.read<LocalDb>());
@@ -272,7 +272,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.cloud_upload, color: Colors.blue),
-                  title: const Text('Backup App Data (JSON)'),
+                  title: Text(S.of(context, 'backupAppDataJson')),
                   subtitle: const Text(
                       'Save a complete backup file to restore later'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -284,7 +284,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading:
                       const Icon(Icons.folder_outlined, color: Colors.teal),
-                  title: const Text('Save Backup to Files'),
+                  title: Text(S.of(context, 'saveBackupToFiles')),
                   subtitle: const Text(
                       'Choose a folder on your phone to save the backup'),
                   onTap: () async {
@@ -292,7 +292,7 @@ class SettingsScreen extends StatelessWidget {
                         context.read<LocalDb>());
                     if (saved && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Backup saved.')),
+                        SnackBar(content: Text(S.of(context, 'backupSaved'))),
                       );
                     }
                   },
@@ -301,25 +301,25 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading:
                       const Icon(Icons.cloud_download, color: Colors.orange),
-                  title: const Text('Restore App Data (JSON)'),
-                  subtitle: const Text('Load data from a previous backup file'),
+                  title: Text(S.of(context, 'restoreAppDataJson')),
+                  subtitle: Text(S.of(context, 'loadDataFromAPreviousBackupFile')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () async {
                     final confirm = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Restore Data?'),
+                        title: Text(S.of(context, 'restoreData')),
                         content: const Text(
                             'Warning: This will overwrite all current data in the app with the data from the backup file.'),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancel')),
+                              child: Text(S.of(context, 'cancel'))),
                           FilledButton(
                             style: FilledButton.styleFrom(
                                 backgroundColor: Colors.red),
                             onPressed: () => Navigator.pop(context, true),
-                            child: const Text('Restore'),
+                            child: Text(S.of(context, 'restore')),
                           ),
                         ],
                       ),
@@ -330,8 +330,8 @@ class SettingsScreen extends StatelessWidget {
                           context.read<LocalDb>(), context);
                       if (success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('✅ Data restored successfully!'),
+                          SnackBar(
+                              content: Text(S.of(context, 'dataRestoredSuccessfully')),
                               backgroundColor: Colors.green),
                         );
                       }
@@ -344,16 +344,16 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- PREFERENCES ---
-          _sectionTitle('Security & Preferences'),
+          _sectionTitle(S.of(context, 'securityPreferences')),
           Card(
             child: Column(
               children: [
                 // NEW: App Lock Enable/Disable Toggle
                 SwitchListTile(
                   secondary: const Icon(Icons.lock_outline),
-                  title: const Text('App Lock (PIN)'),
+                  title: Text(S.of(context, 'appLockPin')),
                   subtitle:
-                      const Text('Ask for PIN/Biometrics when opening the app'),
+                      Text(S.of(context, 'askForPinBiometricsWhenOpeningTheApp')),
                   value: auth.isLockEnabled,
                   onChanged: (val) async {
                     await auth.setLockEnabled(val);
@@ -362,7 +362,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.key_outlined),
-                  title: const Text('Recovery Code'),
+                  title: Text(S.of(context, 'recoveryCode')),
                   subtitle: Text(auth.hasRecoveryCode
                       ? 'Generate a new code (the old one stops working)'
                       : 'Not set up yet — tap to create one'),
@@ -373,7 +373,7 @@ class SettingsScreen extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Your Recovery Code'),
+                        title: Text(S.of(context, 'yourRecoveryCode')),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -390,7 +390,7 @@ class SettingsScreen extends StatelessWidget {
                         actions: [
                           TextButton.icon(
                             icon: const Icon(Icons.copy, size: 18),
-                            label: const Text('Copy'),
+                            label: Text(S.of(context, 'copy')),
                             onPressed: () async {
                               await Clipboard.setData(
                                   ClipboardData(text: code));
@@ -405,7 +405,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           FilledButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('I saved it'),
+                            child: Text(S.of(context, 'iSavedIt')),
                           ),
                         ],
                       ),
@@ -415,18 +415,18 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.vibration),
-                  title: const Text('Haptic Feedback'),
+                  title: Text(S.of(context, 'hapticFeedback')),
                   subtitle:
-                      const Text('Vibrate on actions (save, delete, etc.)'),
+                      Text(S.of(context, 'vibrateOnActionsSaveDeleteEtc')),
                   value: settings.isHapticsEnabled,
                   onChanged: (val) => settings.setHaptics(val),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.visibility_off_outlined),
-                  title: const Text('Shake to Hide Amounts'),
+                  title: Text(S.of(context, 'shakeToHideAmounts')),
                   subtitle:
-                      const Text('Shake the phone to hide/show all amounts'),
+                      Text(S.of(context, 'shakeThePhoneToHideShowAllAmounts')),
                   value: settings.shakeToHide,
                   onChanged: (val) => settings.setShakeToHide(val),
                 ),
@@ -437,24 +437,24 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- THEME MODE ---
-          _sectionTitle('Theme Mode'),
+          _sectionTitle(S.of(context, 'themeMode')),
           Card(
             child: Column(
               children: [
                 RadioListTile<ThemeMode>(
-                  title: const Text('System Default'),
+                  title: Text(S.of(context, 'systemDefault')),
                   value: ThemeMode.system,
                   groupValue: settings.themeMode,
                   onChanged: (val) => settings.setThemeMode(val!),
                 ),
                 RadioListTile<ThemeMode>(
-                  title: const Text('Light Mode'),
+                  title: Text(S.of(context, 'lightMode')),
                   value: ThemeMode.light,
                   groupValue: settings.themeMode,
                   onChanged: (val) => settings.setThemeMode(val!),
                 ),
                 RadioListTile<ThemeMode>(
-                  title: const Text('Dark Mode'),
+                  title: Text(S.of(context, 'darkMode')),
                   value: ThemeMode.dark,
                   groupValue: settings.themeMode,
                   onChanged: (val) => settings.setThemeMode(val!),
@@ -465,15 +465,15 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- APP THEME ---
-          _sectionTitle('App Theme'),
+          _sectionTitle(S.of(context, 'appTheme')),
           Card(
             child: Column(
               children: [
                 RadioListTile<String>(
                   secondary:
                       const Icon(Icons.auto_awesome, color: Color(0xFFC9A227)),
-                  title: const Text('Dirham'),
-                  subtitle: const Text('Navy & gold with background'),
+                  title: Text(S.of(context, 'dirham')),
+                  subtitle: Text(S.of(context, 'navyGoldWithBackground')),
                   value: 'dirham',
                   groupValue: settings.themePreset,
                   onChanged: (val) => settings.setThemePreset(val!),
@@ -482,8 +482,8 @@ class SettingsScreen extends StatelessWidget {
                 RadioListTile<String>(
                   secondary: const Icon(Icons.circle_outlined,
                       color: Color(0xFF0F766E)),
-                  title: const Text('Minimal'),
-                  subtitle: const Text('Plain black & white, teal accent'),
+                  title: Text(S.of(context, 'minimal')),
+                  subtitle: Text(S.of(context, 'plainBlackWhiteTealAccent')),
                   value: 'minimal',
                   groupValue: settings.themePreset,
                   onChanged: (val) => settings.setThemePreset(val!),
@@ -492,8 +492,8 @@ class SettingsScreen extends StatelessWidget {
                 RadioListTile<String>(
                   secondary: const Icon(Icons.wb_sunny_outlined,
                       color: Color(0xFFB08968)),
-                  title: const Text('Sand'),
-                  subtitle: const Text('Warm desert tones'),
+                  title: Text(S.of(context, 'sand')),
+                  subtitle: Text(S.of(context, 'warmDesertTones')),
                   value: 'sand',
                   groupValue: settings.themePreset,
                   onChanged: (val) => settings.setThemePreset(val!),
@@ -503,7 +503,7 @@ class SettingsScreen extends StatelessWidget {
           ),
 
           // --- FONT SIZE ---
-          _sectionTitle('Font Size'),
+          _sectionTitle(S.of(context, 'fontSize')),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -512,14 +512,14 @@ class SettingsScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Small', style: TextStyle(fontSize: 12)),
-                      Text('Normal',
+                      Text(S.of(context, 'small'), style: TextStyle(fontSize: 12)),
+                      Text(S.of(context, 'normal'),
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: settings.textScale == 1.0
                                   ? FontWeight.bold
                                   : null)),
-                      const Text('Large', style: TextStyle(fontSize: 20)),
+                      Text(S.of(context, 'large'), style: TextStyle(fontSize: 20)),
                     ],
                   ),
                   Slider(
@@ -542,24 +542,24 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.restart_alt, color: Colors.orange),
-                  title: const Text('Reset Numbers Only'),
+                  title: Text(S.of(context, 'resetNumbersOnly')),
                   subtitle: const Text(
                       'Delete expenses, income, budgets, goals and bills. Wallets and categories stay.'),
                   onTap: () async {
                     final ok = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Reset numbers?'),
+                        title: Text(S.of(context, 'resetNumbers')),
                         content: const Text(
                             'All expenses, income, budgets, goals, recurring items and reminders will be deleted. Wallets, categories and your PIN stay. This cannot be undone.'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
+                            child: Text(S.of(context, 'cancel')),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Reset',
+                            child: Text(S.of(context, 'reset'),
                                 style: TextStyle(color: Colors.red)),
                           ),
                         ],
@@ -572,7 +572,7 @@ class SettingsScreen extends StatelessWidget {
                       await context.read<LocalDb>().resetNumbers();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Numbers reset.')),
+                          SnackBar(content: Text(S.of(context, 'numbersReset'))),
                         );
                       }
                     }
@@ -581,24 +581,24 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.warning_amber, color: Colors.red),
-                  title: const Text('Factory Reset'),
+                  title: Text(S.of(context, 'factoryReset')),
                   subtitle: const Text(
                       'Delete everything, including custom categories, wallets and PIN. Like a fresh install.'),
                   onTap: () async {
                     final first = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Factory reset?'),
+                        title: Text(S.of(context, 'factoryReset')),
                         content: const Text(
                             'EVERYTHING will be deleted: all numbers, custom categories, extra wallets, your PIN and recovery code. The app returns to first-time setup. This cannot be undone.'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
+                            child: Text(S.of(context, 'cancel')),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Continue',
+                            child: Text(S.of(context, 'continue'),
                                 style: TextStyle(color: Colors.red)),
                           ),
                         ],
@@ -608,17 +608,17 @@ class SettingsScreen extends StatelessWidget {
                     final second = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Are you absolutely sure?'),
+                        title: Text(S.of(context, 'areYouAbsolutelySure')),
                         content: const Text(
                             'Last chance. There is no undo and no backup unless you made one.'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
+                            child: Text(S.of(context, 'cancel')),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Delete everything',
+                            child: Text(S.of(context, 'deleteEverything'),
                                 style: TextStyle(color: Colors.red)),
                           ),
                         ],
@@ -641,8 +641,8 @@ class SettingsScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.info_outline, color: Colors.blue),
-              title: const Text('About Pocket'),
-              subtitle: const Text('App version and information'),
+              title: Text(S.of(context, 'aboutPocket')),
+              subtitle: Text(S.of(context, 'appVersionAndInformation')),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const AboutScreen())),
