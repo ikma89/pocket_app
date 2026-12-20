@@ -144,9 +144,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(16.0),
-                  child: Text('Select Wallet',
+                  child: Text(S.of(context, 'selectWallet'),
                       style:
                           TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 ),
@@ -275,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Hi, ${auth.userName}',
+            Text('${S.of(context, 'Hi')}, ${auth.userName}',
                 style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -417,7 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : null,
                               style: FilledButton.styleFrom(
                                   backgroundColor: Colors.green),
-                              child: const Text('DONE',
+                              child: Text(S.of(context, 'done'),
                                   style:
                                       TextStyle(fontWeight: FontWeight.bold))))
                     ]),
@@ -475,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   actions: [
                                     TextButton(
                                         onPressed: () => Navigator.pop(context),
-                                        child: const Text('Cancel')),
+                                        child: Text(S.of(context, 'cancel'))),
                                     FilledButton(
                                       style: FilledButton.styleFrom(
                                           backgroundColor: Colors.red),
@@ -520,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Net Cash',
+                        Text(S.of(context, 'netCash'),
                             style: TextStyle(fontWeight: FontWeight.bold)),
                         Text('AED ${formatMoney(netCash)}',
                             style: TextStyle(
@@ -554,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
             ],
             if (db.getBudgetsForMonth(_selectedMonth).isNotEmpty) ...[
-              Text('Budgets',
+              Text(S.of(context, 'budgets'),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -580,7 +580,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
             ],
             if (goals.isNotEmpty) ...[
-              Text('Savings Goals',
+              Text(S.of(context, 'savingsGoals'),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -603,7 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Upcoming',
+                          Text(S.of(context, 'upcoming'),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -620,7 +620,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ]),
                     const SizedBox(height: 8),
                     if (upcomingItems.isEmpty)
-                      const Text('Nothing due!',
+                      Text(S.of(context, 'nothingDue'),
                           style: TextStyle(color: Colors.grey, fontSize: 13))
                     else
                       ...upcomingItems.map((b) => InkWell(
@@ -696,7 +696,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       Icons.check_circle,
                                                       size: 14,
                                                       color: Colors.green),
-                                                  label: const Text('Confirm',
+                                                  label: Text(
+                                                      S.of(context, 'confirm'),
                                                       style: TextStyle(
                                                           fontSize: 11,
                                                           color:
@@ -706,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total:',
+                          Text(S.of(context, 'total'),
                               style: TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 13)),
                           Text('AED ${formatMoney(db.totalUnpaidBills())}',
@@ -724,7 +725,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Recent',
+                          Text(S.of(context, 'recent'),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -737,7 +738,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ]),
                     const SizedBox(height: 8),
                     if (recent.isEmpty)
-                      const Text('No expenses yet.',
+                      Text(S.of(context, 'noExpensesYet'),
                           style: TextStyle(color: Colors.grey, fontSize: 13))
                     else
                       ...recent.map((e) => Container(
@@ -763,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total:',
+                          Text(S.of(context, 'total'),
                               style: TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 13)),
                           Text('AED ${formatMoney(totalSpent)}',

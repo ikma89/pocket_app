@@ -3,6 +3,9 @@ import 'package:fl_chart/fl_chart.dart';
 import '../services/local_db.dart';
 import '../utils/formatters.dart';
 import '../utils/category_style.dart';
+import 'package:provider/provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class SpendingPieChart extends StatefulWidget {
   final LocalDb db;
@@ -106,7 +109,8 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
                     decoration:
                         BoxDecoration(color: color, shape: BoxShape.circle)),
                 const SizedBox(width: 4),
-                Text('$cat (AED ${formatMoney(amount)})',
+                Text(
+                    '${S.category(context.watch<SettingsProvider>().isArabic, cat)} (AED ${formatMoney(amount)})',
                     style: const TextStyle(fontSize: 12)),
               ],
             );

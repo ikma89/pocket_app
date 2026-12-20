@@ -27,16 +27,19 @@ class S {
     'spendingBreakdown': 'Spending Breakdown',
     '25AboveNisab': "2.5% above nisab",
     'aboutPocket': "About Pocket",
-    'addEditOrDeleteExpenseCategories': "Add, edit, or delete expense categories",
+    'addEditOrDeleteExpenseCategories':
+        "Add, edit, or delete expense categories",
     'allowPocketToReadBankAppAlerts': "Allow Pocket to read bank app alerts",
     'appLockPin': "App Lock (PIN)",
     'appTheme': "App Theme",
     'appVersionAndInformation': "App version and information",
     'areYouAbsolutelySure': "Are you absolutely sure?",
-    'askForPinBiometricsWhenOpeningTheApp': "Ask for PIN/Biometrics when opening the app",
+    'askForPinBiometricsWhenOpeningTheApp':
+        "Ask for PIN/Biometrics when opening the app",
     'autostartAppInfo': "Autostart / App Info",
     'backupAppDataJson': "Backup App Data (JSON)",
-    'backupAllTransactionsToASpreadsheet': "Backup all transactions to a spreadsheet",
+    'backupAllTransactionsToASpreadsheet':
+        "Backup all transactions to a spreadsheet",
     'backupSaved': "Backup saved.",
     'bankNotificationCapture': "Bank Notification Capture",
     'batteryNoRestrictions': "Battery: No Restrictions",
@@ -78,11 +81,14 @@ class S {
     'sand': "Sand",
     'saveBackupToFiles': "Save Backup to Files",
     'securityPreferences': "Security & Preferences",
-    'setMonthlyLimitsForYourCategories': "Set monthly limits for your categories",
-    'shakeThePhoneToHideShowAllAmounts': "Shake the phone to hide/show all amounts",
+    'setMonthlyLimitsForYourCategories':
+        "Set monthly limits for your categories",
+    'shakeThePhoneToHideShowAllAmounts':
+        "Shake the phone to hide/show all amounts",
     'shakeToHideAmounts': "Shake to Hide Amounts",
     'small': "Small",
-    'soAndroidDoesNotStopBankAlertCapture': "So Android does not stop bank alert capture",
+    'soAndroidDoesNotStopBankAlertCapture':
+        "So Android does not stop bank alert capture",
     'systemDefault': "System Default",
     'themeMode': "Theme Mode",
     'trackYearlyRentCheques': "Track yearly rent cheques",
@@ -111,9 +117,12 @@ class S {
     'total': "Total:",
     'upcoming': "Upcoming",
     'voiceExpense': "Voice Expense",
-    'enableAutostartForPocketIfYourPhoneShowsIt': "Enable Autostart for Pocket if your phone shows it",
-    'allowPocketNotificationsAndCheckAlertAccess': "Allow Pocket notifications and check alert access",
-    'saveACompleteBackupFileToRestoreLater': "Save a complete backup file to restore later",
+    'enableAutostartForPocketIfYourPhoneShowsIt':
+        "Enable Autostart for Pocket if your phone shows it",
+    'allowPocketNotificationsAndCheckAlertAccess':
+        "Allow Pocket notifications and check alert access",
+    'saveACompleteBackupFileToRestoreLater':
+        "Save a complete backup file to restore later",
   };
 
   static const _ar = <String, String>{
@@ -129,6 +138,7 @@ class S {
     'bankAlerts': 'تنبيهات البنك',
     'language': 'اللغة',
     'home': 'الرئيسية',
+    'hi': 'مرحباً',
     'expenses': 'المصروفات',
     'savings': 'المدخرات',
     'calendar': 'التقويم',
@@ -139,12 +149,14 @@ class S {
     '25AboveNisab': "2.5٪ فوق النصاب",
     'aboutPocket': "حول بوكيت",
     'addEditOrDeleteExpenseCategories': "أضف أو عدّل أو احذف فئات المصروفات",
-    'allowPocketToReadBankAppAlerts': "اسمح لبوكيت بقراءة تنبيهات تطبيقات البنوك",
+    'allowPocketToReadBankAppAlerts':
+        "اسمح لبوكيت بقراءة تنبيهات تطبيقات البنوك",
     'appLockPin': "قفل التطبيق (الرقم السري)",
     'appTheme': "مظهر التطبيق",
     'appVersionAndInformation': "إصدار التطبيق والمعلومات",
     'areYouAbsolutelySure': "هل أنت متأكد تماماً؟",
-    'askForPinBiometricsWhenOpeningTheApp': "اطلب الرقم السري أو البصمة عند فتح التطبيق",
+    'askForPinBiometricsWhenOpeningTheApp':
+        "اطلب الرقم السري أو البصمة عند فتح التطبيق",
     'autostartAppInfo': "التشغيل التلقائي / معلومات التطبيق",
     'backupAppDataJson': "نسخ بيانات التطبيق احتياطياً (JSON)",
     'backupAllTransactionsToASpreadsheet': "نسخ كل المعاملات إلى جدول بيانات",
@@ -170,7 +182,8 @@ class S {
     'iSavedIt': "حفظته",
     'large': "كبير",
     'lightMode': "الوضع الفاتح",
-    'loadDataFromAPreviousBackupFile': "تحميل البيانات من ملف نسخة احتياطية سابق",
+    'loadDataFromAPreviousBackupFile':
+        "تحميل البيانات من ملف نسخة احتياطية سابق",
     'minimal': "بسيط",
     'navyGoldWithBackground': "كحلي وذهبي مع خلفية",
     'normal': "عادي",
@@ -193,7 +206,8 @@ class S {
     'shakeThePhoneToHideShowAllAmounts': "هز الهاتف لإخفاء أو إظهار كل المبالغ",
     'shakeToHideAmounts': "الهز لإخفاء المبالغ",
     'small': "صغير",
-    'soAndroidDoesNotStopBankAlertCapture': "حتى لا يوقف أندرويد التقاط تنبيهات البنك",
+    'soAndroidDoesNotStopBankAlertCapture':
+        "حتى لا يوقف أندرويد التقاط تنبيهات البنك",
     'systemDefault': "افتراضي النظام",
     'themeMode': "وضع المظهر",
     'trackYearlyRentCheques': "تتبع شيكات الإيجار السنوية",
@@ -222,9 +236,12 @@ class S {
     'total': "المجموع:",
     'upcoming': "القادم",
     'voiceExpense': "مصروف صوتي",
-    'enableAutostartForPocketIfYourPhoneShowsIt': "فعّل التشغيل التلقائي لبوكيت إن ظهر في هاتفك",
-    'allowPocketNotificationsAndCheckAlertAccess': "اسمح بإشعارات بوكيت وتحقق من الوصول للتنبيهات",
-    'saveACompleteBackupFileToRestoreLater': "احفظ ملف نسخة احتياطية كاملاً للاستعادة لاحقاً",
+    'enableAutostartForPocketIfYourPhoneShowsIt':
+        "فعّل التشغيل التلقائي لبوكيت إن ظهر في هاتفك",
+    'allowPocketNotificationsAndCheckAlertAccess':
+        "اسمح بإشعارات بوكيت وتحقق من الوصول للتنبيهات",
+    'saveACompleteBackupFileToRestoreLater':
+        "احفظ ملف نسخة احتياطية كاملاً للاستعادة لاحقاً",
   };
 
   static String of(BuildContext context, String key) =>
@@ -232,4 +249,21 @@ class S {
 
   static String tr(bool arabic, String key) =>
       (arabic ? _ar[key] : null) ?? _en[key] ?? key;
+  static String category(bool arabic, String name) {
+    if (!arabic) return name;
+    const map = {
+      'Food': 'طعام',
+      'Transport': 'مواصلات',
+      'Rent / Housing': 'إيجار / سكن',
+      'Utilities': 'خدمات',
+      'Shopping': 'تسوق',
+      'Health': 'صحة',
+      'Entertainment': 'ترفيه',
+      'Subscriptions': 'اشتراكات',
+      'Savings': 'مدخرات',
+      'Remittance': 'تحويلات',
+      'Other': 'أخرى',
+    };
+    return map[name] ?? name;
+  }
 }
