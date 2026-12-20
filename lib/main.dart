@@ -124,12 +124,10 @@ class PocketApp extends StatelessWidget {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          dark ? const Color(0xFF000000) : const Color(0xFFF6F7F9),
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: GoogleFonts.inter().fontFamily,
       appBarTheme: AppBarTheme(
-        backgroundColor:
-            dark ? const Color(0xFF000000) : const Color(0xFFF6F7F9),
+        backgroundColor: Colors.transparent,
         foregroundColor: dark ? Colors.white : Colors.black,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -187,10 +185,23 @@ class PocketApp extends StatelessWidget {
       theme: _pocketTheme(settings.seedColor, Brightness.light),
       darkTheme: _pocketTheme(settings.seedColor, Brightness.dark),
       builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
         return MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(settings.textScale)),
-          child: child!,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  dark
+                      ? 'assets/images/bg_dark.jpg'
+                      : 'assets/images/bg_light.jpg',
+                  fit: BoxFit.cover,
+                ),
+              ),
+              child!,
+            ],
+          ),
         );
       },
       home: !auth.isSetup

@@ -46,7 +46,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/app_icon.png
+  - assets/app_icon.png
+  - assets/images/
 
 flutter_launcher_icons:
   android: "launcher_icon"
