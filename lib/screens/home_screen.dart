@@ -271,20 +271,24 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Hi, ${auth.userName}',
-                style: const TextStyle(fontSize: 13, color: Colors.white70)),
+                style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
             InkWell(
               onTap: () => _showWalletMenu(context, db),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.account_balance_wallet,
-                    size: 13, color: Colors.white70),
+                Icon(Icons.account_balance_wallet,
+                    size: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(currentWallet.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white70,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.bold)),
-                const Icon(Icons.arrow_drop_down,
-                    size: 16, color: Colors.white70),
+                Icon(Icons.arrow_drop_down,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ]),
             ),
             InkWell(
@@ -340,16 +344,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 MaterialPageRoute(builder: (_) => const SettingsScreen())),
           ),
         ],
-        flexibleSpace: Container(
-            decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-              Theme.of(context).colorScheme.primary.withAlpha(200),
-              Theme.of(context).colorScheme.primary
-            ]))),
-        foregroundColor: Colors.white,
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -440,11 +434,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withAlpha(50),
-                    borderRadius: BorderRadius.circular(16)),
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20)),
                 child: Column(children: [
                   // RESTORED: Undo button next to Actual Income Logged
                   Row(
@@ -798,26 +789,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _summaryCard(
       BuildContext context, String label, String value, Color color) {
+    final scheme = Theme.of(context).colorScheme;
     return Expanded(
-        child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-                color: color.withAlpha(20),
-                borderRadius: BorderRadius.circular(16)),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label,
-                  style: TextStyle(
-                      color: color, fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(value,
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold))),
-            ])));
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Text(label,
+                style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600)),
+          ]),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value,
+                style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold)),
+          ),
+        ]),
+      ),
+    );
   }
 }
