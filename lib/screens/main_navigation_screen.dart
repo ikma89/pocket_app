@@ -4,6 +4,9 @@ import 'home_screen.dart';
 import 'expenses_screen.dart';
 import 'savings_screen.dart';
 import 'calendar_screen.dart';
+import 'package:provider/provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -59,12 +62,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         currentIndex: _currentIndex,
         onTap: _onTabTapped,
         type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.receipt), label: 'Expenses'),
-          BottomNavigationBarItem(icon: Icon(Icons.savings), label: 'Savings'),
+        items: [
           BottomNavigationBarItem(
-              icon: Icon(Icons.calendar_month), label: 'Calendar'),
+              icon: const Icon(Icons.home),
+              label: S.tr(context.watch<SettingsProvider>().isArabic, 'home')),
+          BottomNavigationBarItem(
+              icon: const Icon(Icons.receipt),
+              label:
+                  S.tr(context.watch<SettingsProvider>().isArabic, 'expenses')),
+          BottomNavigationBarItem(
+              icon: const Icon(Icons.savings),
+              label:
+                  S.tr(context.watch<SettingsProvider>().isArabic, 'savings')),
+          BottomNavigationBarItem(
+              icon: const Icon(Icons.calendar_month),
+              label:
+                  S.tr(context.watch<SettingsProvider>().isArabic, 'calendar')),
         ],
       ),
     );

@@ -71,13 +71,13 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // --- CUSTOMIZATION ---
-          _sectionTitle('Money'),
+          _sectionTitle(S.tr(settings.isArabic, 'money')),
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.pie_chart, color: Colors.orange),
-                  title: const Text('Manage Budgets'),
+                  title: Text(S.tr(settings.isArabic, 'manageBudgets')),
                   subtitle:
                       const Text('Set monthly limits for your categories'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -87,7 +87,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.category, color: Colors.blue),
-                  title: const Text('Manage Budget Categories'),
+                  title: Text(S.tr(settings.isArabic, 'manageCategories')),
                   subtitle:
                       const Text('Add, edit, or delete expense categories'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -100,7 +100,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.account_balance_wallet,
                       color: Colors.purple),
-                  title: const Text('Manage Wallets'),
+                  title: Text(S.tr(settings.isArabic, 'manageWallets')),
                   subtitle: const Text('Cash, Bank, Credit Card, etc.'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Navigator.push(
@@ -111,7 +111,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.calendar_month_outlined),
-                  title: const Text('Salary Day'),
+                  title: Text(S.tr(settings.isArabic, 'salaryDay')),
                   subtitle: Text(
                       'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
                   trailing: const Icon(Icons.chevron_right),
@@ -136,7 +136,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.home_work_outlined),
-                  title: const Text('Rent Cheques'),
+                  title: Text(S.tr(settings.isArabic, 'rentCheques')),
                   subtitle: const Text('Track yearly rent cheques'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
@@ -148,7 +148,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.volunteer_activism_outlined),
-                  title: const Text('Zakat Calculator'),
+                  title: Text(S.tr(settings.isArabic, 'zakat')),
                   subtitle: const Text('2.5% above nisab'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
@@ -159,7 +159,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.send_outlined),
-                  title: const Text('Money Sent Abroad'),
+                  title: Text(S.tr(settings.isArabic, 'sentAbroad')),
                   subtitle: const Text('Remittance tracking'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
