@@ -16,6 +16,7 @@ import 'manage_wallets_screen.dart';
 import 'budget_screen.dart';
 import 'about_screen.dart';
 import 'rent_cheques_screen.dart';
+import 'zakat_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -392,6 +393,17 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                         builder: (_) => const RentChequesScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.volunteer_activism_outlined),
+                  title: const Text('Zakat Calculator'),
+                  subtitle: const Text('2.5% above nisab'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ZakatScreen()),
                   ),
                 ),
               ],
