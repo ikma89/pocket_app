@@ -23,6 +23,21 @@ class BackupService {
     );
   }
 
+  /// Save backup to a folder the user picks. Returns true if saved.
+  static Future<bool> saveBackupToFiles(LocalDb db) async {
+    final data = db.generateBackup();
+    final jsonString = jsonEncode(data);
+    final stamp = DateTime.now();
+    final name =
+        'Pocket_Backup_${stamp.year}-${stamp.month.toString().padLeft(2, '0')}-${stamp.day.toString().padLeft(2, '0')}.json';
+    final path = await FilePicker.platform.saveFile(
+      dialogTitle: 'Save Pocket backup',
+      fileName: name,
+      bytes: utf8.encode(jsonString),
+    );
+    return path != null;
+  }
+
   static Future<bool> importBackup(LocalDb db, BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(

@@ -209,6 +209,23 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading:
+                      const Icon(Icons.folder_outlined, color: Colors.teal),
+                  title: const Text('Save Backup to Files'),
+                  subtitle: const Text(
+                      'Choose a folder on your phone to save the backup'),
+                  onTap: () async {
+                    final saved = await BackupService.saveBackupToFiles(
+                        context.read<LocalDb>());
+                    if (saved && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Backup saved.')),
+                      );
+                    }
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading:
                       const Icon(Icons.cloud_download, color: Colors.orange),
                   title: const Text('Restore App Data (JSON)'),
                   subtitle: const Text('Load data from a previous backup file'),
