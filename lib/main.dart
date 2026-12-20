@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quick_actions/quick_actions.dart';
+import 'dart:async';
+import 'dart:math';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'services/local_db.dart';
 import 'services/notification_service.dart';
 import 'services/settings_provider.dart';
@@ -52,6 +55,20 @@ void main() async {
 
   final settings = SettingsProvider();
   await settings.init();
+
+// Shake to hide amounts (only when enabled in Settings).
+  DateTime lastShake = DateTime.fromMillisecondsSinceEpoch(0);
+  userAccelerometerEventStream().listen((event) {
+    if (!settings.shakeToHide) return;
+    final force =
+        sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
+    final now = DateTime.now();
+    if (force > 18 &&
+        now.difference(lastShake) > const Duration(milliseconds: 800)) {
+      lastShake = now;
+      settings.toggleAmountsHidden();
+    }
+  });
 
   // Listens for the unlock, then triggers the pending shortcut
   auth.addListener(() {

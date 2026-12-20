@@ -347,6 +347,15 @@ class SettingsScreen extends StatelessWidget {
                   value: settings.isHapticsEnabled,
                   onChanged: (val) => settings.setHaptics(val),
                 ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.visibility_off_outlined),
+                  title: const Text('Shake to Hide Amounts'),
+                  subtitle:
+                      const Text('Shake the phone to hide/show all amounts'),
+                  value: settings.shakeToHide,
+                  onChanged: (val) => settings.setShakeToHide(val),
+                ),
               ],
             ),
           ),

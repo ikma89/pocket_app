@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import '../utils/formatters.dart';
 
 class SettingsProvider extends ChangeNotifier {
   late Box _box;
@@ -8,11 +9,13 @@ class SettingsProvider extends ChangeNotifier {
   Color _seedColor = const Color(0xFFC9A227);
   double _textScale = 1.0;
   bool _isHapticsEnabled = true;
+  bool _shakeToHide = false;
 
   ThemeMode get themeMode => _themeMode;
   Color get seedColor => _seedColor;
   double get textScale => _textScale;
   bool get isHapticsEnabled => _isHapticsEnabled;
+  bool get shakeToHide => _shakeToHide;
 
   Future<void> init() async {
     _box = await Hive.openBox('app_settings');
@@ -24,6 +27,7 @@ class SettingsProvider extends ChangeNotifier {
     _seedColor = Color(_box.get('seedColor', defaultValue: 0xFFC9A227));
     _textScale = _box.get('textScale', defaultValue: 1.0);
     _isHapticsEnabled = _box.get('isHapticsEnabled', defaultValue: true);
+    _shakeToHide = _box.get('shakeToHide', defaultValue: false);
     notifyListeners();
   }
 
@@ -48,6 +52,18 @@ class SettingsProvider extends ChangeNotifier {
   void setHaptics(bool value) {
     _isHapticsEnabled = value;
     _box.put('isHapticsEnabled', value);
+    notifyListeners();
+  }
+
+  void setShakeToHide(bool value) {
+    _shakeToHide = value;
+    _box.put('shakeToHide', value);
+    if (!value) amountsHidden = false;
+    notifyListeners();
+  }
+
+  void toggleAmountsHidden() {
+    amountsHidden = !amountsHidden;
     notifyListeners();
   }
 }

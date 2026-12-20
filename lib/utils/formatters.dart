@@ -2,6 +2,10 @@ import 'package:intl/intl.dart';
 
 final NumberFormat _currencyFormatter = NumberFormat('#,##0.00', 'en_US');
 
+/// When true, all amounts show as •••• (shake to hide).
+bool amountsHidden = false;
+
 String formatMoney(double amount) {
+  if (amountsHidden) return '••••';
   return _currencyFormatter.format(amount);
 }

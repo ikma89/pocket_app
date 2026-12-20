@@ -5,6 +5,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
 import '../services/local_db.dart';
 import '../services/auth_provider.dart';
+import '../services/settings_provider.dart';
 import '../services/bank_notification_service.dart';
 import '../widgets/bank_review_dialog.dart';
 import '../widgets/budget_ring.dart';
@@ -250,6 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
     final auth = context.watch<AuthProvider>();
+    context.watch<SettingsProvider>();
     final monthName = DateFormat('MMM yyyy').format(_selectedMonth);
     final totalSpent = db.getTotalExpensesForMonth(_selectedMonth);
     final totalBudget = db.getTotalBudgetForMonth(_selectedMonth);
