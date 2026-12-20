@@ -391,6 +391,8 @@ class SettingsScreen extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 children: [
                   _colorCircle(
+                      context, settings, const Color(0xFFC9A227)), // Gold
+                  _colorCircle(
                       context, settings, const Color(0xFF2D6A4F)), // Green
                   _colorCircle(
                       context, settings, const Color(0xFF1976D2)), // Blue

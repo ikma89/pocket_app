@@ -5,7 +5,7 @@ class SettingsProvider extends ChangeNotifier {
   late Box _box;
 
   ThemeMode _themeMode = ThemeMode.system;
-  Color _seedColor = const Color(0xFF2D6A4F);
+  Color _seedColor = const Color(0xFFC9A227);
   double _textScale = 1.0;
   bool _isHapticsEnabled = true;
 
@@ -21,7 +21,7 @@ class SettingsProvider extends ChangeNotifier {
 
   void _loadSettings() {
     _themeMode = ThemeMode.values[_box.get('themeMode', defaultValue: 0)];
-    _seedColor = Color(_box.get('seedColor', defaultValue: 0xFF2D6A4F));
+    _seedColor = Color(_box.get('seedColor', defaultValue: 0xFFC9A227));
     _textScale = _box.get('textScale', defaultValue: 1.0);
     _isHapticsEnabled = _box.get('isHapticsEnabled', defaultValue: true);
     notifyListeners();
