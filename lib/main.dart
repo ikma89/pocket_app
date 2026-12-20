@@ -10,6 +10,7 @@ import 'services/notification_service.dart';
 import 'services/settings_provider.dart';
 import 'services/auth_provider.dart';
 import 'services/bank_notification_service.dart';
+import 'services/widget_service.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/lock_screen.dart';
@@ -25,6 +26,8 @@ void main() async {
 
   final db = LocalDb();
   await db.init();
+  updatePocketWidget(db);
+  db.addListener(() => updatePocketWidget(db));
 
   final auth = AuthProvider();
   await auth.init();

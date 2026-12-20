@@ -35,6 +35,7 @@ dependencies:
   flutter_notification_listener_plus: ^1.4.0
   app_settings: ^9.1.0
   sensors_plus: ^7.1.1
+  home_widget: ^0.11.0
 
 dev_dependencies:
   flutter_test:
