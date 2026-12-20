@@ -44,7 +44,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(S.of(context, 'confirm'), style: TextStyle(color: Colors.red)),
+            child: Text(S.of(context, 'confirm'),
+                style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -112,8 +113,9 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.calendar_month_outlined),
                   title: Text(S.tr(settings.isArabic, 'salaryDay')),
-                  subtitle: Text(
-                      'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
+                  subtitle: Text(settings.isArabic
+                      ? 'تبدأ دورة الراتب في اليوم ${context.watch<LocalDb>().salaryDay}'
+                      : 'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
                     final db = context.read<LocalDb>();
@@ -192,7 +194,9 @@ class SettingsScreen extends StatelessWidget {
                   const Icon(Icons.notifications_active, color: Colors.teal),
               title: Text(S.of(context, 'bankNotificationCapture')),
               subtitle: Text(bankAlerts.pending.isEmpty
-                  ? '${bankAlerts.alerts.length} raw alert(s) captured'
+                  ? settings.isArabic
+                      ? 'تم التقاط ${bankAlerts.alerts.length} تنبيه'
+                      : '${bankAlerts.alerts.length} raw alert(s) captured'
                   : '${bankAlerts.pending.length} transaction(s) waiting for review'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => showBankReviewDialog(context),
@@ -206,7 +210,8 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.notifications_active,
                       color: Colors.teal),
                   title: Text(S.of(context, 'notificationAccess')),
-                  subtitle: Text(S.of(context, 'allowPocketToReadBankAppAlerts')),
+                  subtitle:
+                      Text(S.of(context, 'allowPocketToReadBankAppAlerts')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => bankAlerts.requestPermission(),
                 ),
@@ -214,8 +219,8 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.battery_saver, color: Colors.green),
                   title: Text(S.of(context, 'batteryNoRestrictions')),
-                  subtitle:
-                      Text(S.of(context, 'soAndroidDoesNotStopBankAlertCapture')),
+                  subtitle: Text(
+                      S.of(context, 'soAndroidDoesNotStopBankAlertCapture')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(
                       type: AppSettingsType.batteryOptimization),
@@ -225,8 +230,8 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.power_settings_new,
                       color: Colors.deepOrange),
                   title: Text(S.of(context, 'autostartAppInfo')),
-                  subtitle: const Text(
-                      'Enable Autostart for Pocket if your phone shows it'),
+                  subtitle: Text(S.of(
+                      context, 'enableAutostartForPocketIfYourPhoneShowsIt')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(),
                 ),
@@ -234,8 +239,8 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.notifications, color: Colors.blue),
                   title: Text(S.of(context, 'notificationSettings')),
-                  subtitle: const Text(
-                      'Allow Pocket notifications and check alert access'),
+                  subtitle: Text(S.of(
+                      context, 'allowPocketNotificationsAndCheckAlertAccess')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(
                       type: AppSettingsType.notification),
@@ -262,8 +267,8 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.table_chart, color: Colors.green),
                   title: Text(S.of(context, 'exportDataCsvExcel')),
-                  subtitle:
-                      Text(S.of(context, 'backupAllTransactionsToASpreadsheet')),
+                  subtitle: Text(
+                      S.of(context, 'backupAllTransactionsToASpreadsheet')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     CsvExporter.exportData(context.read<LocalDb>());
@@ -273,8 +278,8 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.cloud_upload, color: Colors.blue),
                   title: Text(S.of(context, 'backupAppDataJson')),
-                  subtitle: const Text(
-                      'Save a complete backup file to restore later'),
+                  subtitle: Text(
+                      S.of(context, 'saveACompleteBackupFileToRestoreLater')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     BackupService.exportBackup(context.read<LocalDb>());
@@ -285,8 +290,11 @@ class SettingsScreen extends StatelessWidget {
                   leading:
                       const Icon(Icons.folder_outlined, color: Colors.teal),
                   title: Text(S.of(context, 'saveBackupToFiles')),
-                  subtitle: const Text(
-                      'Choose a folder on your phone to save the backup'),
+                  subtitle: Text(
+                    settings.isArabic
+                        ? 'اختر مجلداً في هاتفك لحفظ النسخة الاحتياطية'
+                        : 'Choose a folder on your phone to save the backup',
+                  ),
                   onTap: () async {
                     final saved = await BackupService.saveBackupToFiles(
                         context.read<LocalDb>());
@@ -302,7 +310,8 @@ class SettingsScreen extends StatelessWidget {
                   leading:
                       const Icon(Icons.cloud_download, color: Colors.orange),
                   title: Text(S.of(context, 'restoreAppDataJson')),
-                  subtitle: Text(S.of(context, 'loadDataFromAPreviousBackupFile')),
+                  subtitle:
+                      Text(S.of(context, 'loadDataFromAPreviousBackupFile')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () async {
                     final confirm = await showDialog<bool>(
@@ -331,7 +340,8 @@ class SettingsScreen extends StatelessWidget {
                       if (success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                              content: Text(S.of(context, 'dataRestoredSuccessfully')),
+                              content: Text(
+                                  S.of(context, 'dataRestoredSuccessfully')),
                               backgroundColor: Colors.green),
                         );
                       }
@@ -352,8 +362,8 @@ class SettingsScreen extends StatelessWidget {
                 SwitchListTile(
                   secondary: const Icon(Icons.lock_outline),
                   title: Text(S.of(context, 'appLockPin')),
-                  subtitle:
-                      Text(S.of(context, 'askForPinBiometricsWhenOpeningTheApp')),
+                  subtitle: Text(
+                      S.of(context, 'askForPinBiometricsWhenOpeningTheApp')),
                   value: auth.isLockEnabled,
                   onChanged: (val) async {
                     await auth.setLockEnabled(val);
@@ -364,7 +374,9 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.key_outlined),
                   title: Text(S.of(context, 'recoveryCode')),
                   subtitle: Text(auth.hasRecoveryCode
-                      ? 'Generate a new code (the old one stops working)'
+                      ? (settings.isArabic
+                          ? 'إنشاء رمز جديد (القديم سيتوقف عن العمل)'
+                          : 'Generate a new code (the old one stops working)')
                       : 'Not set up yet — tap to create one'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () async {
@@ -512,14 +524,16 @@ class SettingsScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(S.of(context, 'small'), style: TextStyle(fontSize: 12)),
+                      Text(S.of(context, 'small'),
+                          style: TextStyle(fontSize: 12)),
                       Text(S.of(context, 'normal'),
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: settings.textScale == 1.0
                                   ? FontWeight.bold
                                   : null)),
-                      Text(S.of(context, 'large'), style: TextStyle(fontSize: 20)),
+                      Text(S.of(context, 'large'),
+                          style: TextStyle(fontSize: 20)),
                     ],
                   ),
                   Slider(
@@ -543,8 +557,11 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.restart_alt, color: Colors.orange),
                   title: Text(S.of(context, 'resetNumbersOnly')),
-                  subtitle: const Text(
-                      'Delete expenses, income, budgets, goals and bills. Wallets and categories stay.'),
+                  subtitle: Text(
+                    settings.isArabic
+                        ? 'احذف المصروفات والدخل والميزانيات والأهداف والفواتير. تبقى المحافظ والفئات.'
+                        : 'Delete expenses, income, budgets, goals and bills. Wallets and categories stay.',
+                  ),
                   onTap: () async {
                     final ok = await showDialog<bool>(
                       context: context,
@@ -572,7 +589,8 @@ class SettingsScreen extends StatelessWidget {
                       await context.read<LocalDb>().resetNumbers();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(S.of(context, 'numbersReset'))),
+                          SnackBar(
+                              content: Text(S.of(context, 'numbersReset'))),
                         );
                       }
                     }
@@ -582,8 +600,9 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.warning_amber, color: Colors.red),
                   title: Text(S.of(context, 'factoryReset')),
-                  subtitle: const Text(
-                      'Delete everything, including custom categories, wallets and PIN. Like a fresh install.'),
+                  subtitle: Text(settings.isArabic
+                      ? 'احذف كل شيء، بما في ذلك الفئات المخصصة والمحافظ والرقم السري. كتثبيت جديد.'
+                      : 'Delete everything, including custom categories, wallets and PIN. Like a fresh install.'),
                   onTap: () async {
                     final first = await showDialog<bool>(
                       context: context,

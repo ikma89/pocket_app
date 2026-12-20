@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
         context: context,
         builder: (context) => AlertDialog(
-              title: const Text('Adjust Cash Balance'),
+              title: Text(S.of(context, 'adjustCashBalance')),
               content: TextField(
                   controller: ctrl,
                   keyboardType:
@@ -129,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Navigator.pop(context);
                       }
                     },
-                    child: const Text('Adjust')),
+                    child: Text(S.of(context, 'adjust'))),
               ],
             ));
   }
@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               backgroundColor: Colors.red.withAlpha(30),
                               child:
                                   const Icon(Icons.receipt, color: Colors.red)),
-                          title: const Text('Quick Expense'),
+                          title: Text(S.of(context, 'quickExpense')),
                           onTap: () {
                             Navigator.pop(context);
                             showModalBottomSheet(
@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           leading: CircleAvatar(
                               backgroundColor: Colors.red.withAlpha(30),
                               child: const Icon(Icons.mic, color: Colors.red)),
-                          title: const Text('Voice Expense'),
+                          title: Text(S.of(context, 'voiceExpense')),
                           onTap: () {
                             Navigator.pop(context);
                             _listen();
@@ -224,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               backgroundColor: Colors.green.withAlpha(30),
                               child: const Icon(Icons.arrow_downward,
                                   color: Colors.green)),
-                          title: const Text('Income'),
+                          title: Text(S.of(context, 'income')),
                           onTap: () {
                             Navigator.pop(context);
                             Navigator.push(
@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               backgroundColor: Colors.blue.withAlpha(30),
                               child: const Icon(Icons.balance,
                                   color: Colors.blue)),
-                          title: const Text('Adjust Balance'),
+                          title: Text(S.of(context, 'adjustBalance')),
                           onTap: () {
                             Navigator.pop(context);
                             _showAdjustBalanceDialog(
@@ -456,7 +456,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Actual Income Logged'),
+                      Text(S.of(context, 'actualIncomeLogged')),
                       Row(
                         children: [
                           Text('AED ${formatMoney(actualIncome)}',
@@ -469,7 +469,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: const Text('Reset Income?'),
+                                  title: Text(S.of(context, 'resetIncome')),
                                   content: Text(
                                       'This will remove all manual incomes for ${DateFormat('MMMM').format(_selectedMonth)} and undo any confirmed recurring incomes.'),
                                   actions: [
@@ -500,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Bills Paid'),
+                        Text(S.of(context, 'billsPaid')),
                         Text(
                             'AED ${formatMoney(db.totalPaidBills(_selectedMonth))}',
                             style: const TextStyle(
@@ -510,7 +510,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Daily Expenses'),
+                        Text(S.of(context, 'dailyExpenses')),
                         Text('AED ${formatMoney(totalSpent)}',
                             style: const TextStyle(
                                 color: Colors.orange,
