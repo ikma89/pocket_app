@@ -17,6 +17,7 @@ import 'budget_screen.dart';
 import 'about_screen.dart';
 import 'rent_cheques_screen.dart';
 import 'zakat_screen.dart';
+import 'remittances_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -152,6 +153,18 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const ZakatScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.send_outlined),
+                  title: const Text('Money Sent Abroad'),
+                  subtitle: const Text('Remittance tracking'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const RemittancesScreen()),
                   ),
                 ),
               ],
