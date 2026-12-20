@@ -213,6 +213,19 @@ class BankNotificationService extends ChangeNotifier {
     }
   }
 
+  /// Category the user chose for this merchant before, if any.
+  String? learnedCategory(String merchant) {
+    final map = _box.get('merchant_categories', defaultValue: {});
+    return (map as Map)[merchant.toLowerCase()] as String?;
+  }
+
+  Future<void> _learnCategory(String merchant, String category) async {
+    final map = Map<String, dynamic>.from(
+        _box.get('merchant_categories', defaultValue: {}));
+    map[merchant.toLowerCase()] = category;
+    await _box.put('merchant_categories', map);
+  }
+
   Future<void> confirm(LocalDb db, String id, String category) async {
     final queue = List<dynamic>.from(_box.get('pending', defaultValue: []));
     final index =
@@ -253,6 +266,9 @@ class BankNotificationService extends ChangeNotifier {
       ));
     }
     queue.removeAt(index);
+    if (!(item['isIncome'] as bool)) {
+      await _learnCategory(merchant, category);
+    }
     await _box.put('pending', queue);
     notifyListeners();
   }

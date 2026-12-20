@@ -14,6 +14,8 @@ Future<void> showBankReviewDialog(BuildContext context) async {
     await bankAlerts.requestPermission();
     return;
   }
+  // Category chosen in the dropdown, per pending item id.
+  final chosen = <String, String>{};
   showDialog(
     context: context,
     builder: (ctx) {
@@ -28,48 +30,75 @@ Future<void> showBankReviewDialog(BuildContext context) async {
               ? Text(alerts.alerts.isEmpty
                   ? 'No alerts captured yet. Make a purchase with your bank app and check back.'
                   : 'No transactions waiting. ${alerts.alerts.length} raw alert(s) captured.')
-              : ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: pending.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final p = pending[i];
-                    final amount = (p['amount'] as num).toDouble();
-                    final isIncome = p['isIncome'] as bool;
-                    final isTransfer = p['isTransfer'] as bool? ?? false;
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                        color: isIncome ? Colors.green : Colors.red,
-                      ),
-                      title: Text(
-                          '${isIncome ? '+' : '-'} AED ${formatMoney(amount)}'),
-                      subtitle: Text(isTransfer
-                          ? '${p['merchant']}\nTransfer — dismiss if between your own accounts'
-                          : isIncome
-                              ? '${p['merchant']}\nIncome'
-                              : '${p['merchant']}\n${guessCategory(p['merchant'] as String, db.categories)}'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.close, color: Colors.red),
-                            onPressed: () => alerts.dismiss(p['id'] as String),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.check, color: Colors.green),
-                            onPressed: () => alerts.confirm(
-                              db,
-                              p['id'] as String,
-                              guessCategory(
-                                  p['merchant'] as String, db.categories),
+              : StatefulBuilder(
+                  builder: (ctx, setLocal) => ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: pending.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (_, i) {
+                      final p = pending[i];
+                      final id = p['id'] as String;
+                      final amount = (p['amount'] as num).toDouble();
+                      final isIncome = p['isIncome'] as bool;
+                      final isTransfer = p['isTransfer'] as bool? ?? false;
+                      final merchant = p['merchant'] as String;
+                      // Learned choice first, then the guess.
+                      final learned = alerts.learnedCategory(merchant);
+                      final initial =
+                          (learned != null && db.categories.contains(learned))
+                              ? learned
+                              : guessCategory(merchant, db.categories);
+                      final selected = chosen[id] ?? initial;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                          color: isIncome ? Colors.green : Colors.red,
+                        ),
+                        title: Text(
+                            '${isIncome ? '+' : '-'} AED ${formatMoney(amount)}'),
+                        subtitle: isTransfer
+                            ? Text(
+                                '$merchant\nTransfer — dismiss if between your own accounts')
+                            : isIncome
+                                ? Text('$merchant\nIncome')
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(merchant),
+                                      DropdownButton<String>(
+                                        value: selected,
+                                        isDense: true,
+                                        items: db.categories
+                                            .map((c) => DropdownMenuItem(
+                                                value: c, child: Text(c)))
+                                            .toList(),
+                                        onChanged: (v) {
+                                          if (v != null) {
+                                            setLocal(() => chosen[id] = v);
+                                          }
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.close, color: Colors.red),
+                              onPressed: () => alerts.dismiss(id),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                            IconButton(
+                              icon:
+                                  const Icon(Icons.check, color: Colors.green),
+                              onPressed: () => alerts.confirm(db, id, selected),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
         ),
         actions: [
