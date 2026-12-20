@@ -131,4 +131,17 @@ void main() {
             'Alert', 'Spend AED 500 and win a chance to win prizes'),
         isNull);
   });
+  test('parses Al Hilal transfer-to alert as a transfer', () {
+    final result = BankAlertParser.parse(
+      'Al Hilal Bank',
+      'Transfer of 1.00 AED to Sara Ahmed from account ending with 1234. '
+          'New balance: 500.00 AED',
+    );
+    expect(result, isNotNull);
+    expect(result!.amount, 1.00);
+    expect(result.merchant, 'Transfer to Sara Ahmed');
+    expect(result.isIncome, isFalse);
+    expect(result.isTransfer, isTrue);
+    expect(result.accountLast4, '1234');
+  });
 }
