@@ -51,6 +51,13 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   }
 
   @override
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(

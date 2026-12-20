@@ -21,6 +21,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   @override
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
 

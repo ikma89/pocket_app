@@ -73,6 +73,13 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
   }
 
   @override
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    _sourceCtrl.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(

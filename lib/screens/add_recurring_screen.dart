@@ -100,6 +100,15 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
   }
 
   @override
+  @override
+  void dispose() {
+    _descCtrl.dispose();
+    _principalCtrl.dispose();
+    _interestCtrl.dispose();
+    _countCtrl.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     final principal = double.tryParse(_principalCtrl.text) ?? 0;
     final interest = double.tryParse(_interestCtrl.text) ?? 0;

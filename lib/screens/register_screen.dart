@@ -27,6 +27,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   @override
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _pinCtrl.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
