@@ -69,7 +69,7 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // --- CUSTOMIZATION ---
-          _sectionTitle('Customization'),
+          _sectionTitle('Money'),
           Card(
             child: Column(
               children: [
@@ -85,7 +85,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.category, color: Colors.blue),
-                  title: const Text('Manage Categories'),
+                  title: const Text('Manage Budget Categories'),
                   subtitle:
                       const Text('Add, edit, or delete expense categories'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -105,6 +105,54 @@ class SettingsScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                           builder: (_) => const ManageWalletsScreen())),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Salary Day'),
+                  subtitle: Text(
+                      'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final db = context.read<LocalDb>();
+                    final picked = await showDialog<int>(
+                      context: context,
+                      builder: (ctx) => SimpleDialog(
+                        title: const Text('Salary day'),
+                        children: [
+                          for (var d = 1; d <= 31; d++)
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(ctx, d),
+                              child: Text(d == 1 ? '1 (calendar month)' : '$d'),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (picked != null) db.setSalaryDay(picked);
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.home_work_outlined),
+                  title: const Text('Rent Cheques'),
+                  subtitle: const Text('Track yearly rent cheques'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const RentChequesScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.volunteer_activism_outlined),
+                  title: const Text('Zakat Calculator'),
+                  subtitle: const Text('2.5% above nisab'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ZakatScreen()),
+                  ),
                 ),
               ],
             ),
@@ -172,7 +220,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('Reports & Data'),
+          _sectionTitle('Data & Reports'),
           Card(
             child: Column(
               children: [
@@ -272,7 +320,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // --- PREFERENCES ---
-          _sectionTitle('Preferences'),
+          _sectionTitle('Security & Preferences'),
           Card(
             child: Column(
               children: [
@@ -358,31 +406,7 @@ class SettingsScreen extends StatelessWidget {
                   value: settings.shakeToHide,
                   onChanged: (val) => settings.setShakeToHide(val),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.calendar_month_outlined),
-                  title: const Text('Salary Day'),
-                  subtitle: Text(
-                      'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final db = context.read<LocalDb>();
-                    final picked = await showDialog<int>(
-                      context: context,
-                      builder: (ctx) => SimpleDialog(
-                        title: const Text('Salary day'),
-                        children: [
-                          for (var d = 1; d <= 31; d++)
-                            SimpleDialogOption(
-                              onPressed: () => Navigator.pop(ctx, d),
-                              child: Text(d == 1 ? '1 (calendar month)' : '$d'),
-                            ),
-                        ],
-                      ),
-                    );
-                    if (picked != null) db.setSalaryDay(picked);
-                  },
-                ),
+
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.home_work_outlined),
@@ -393,17 +417,6 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                         builder: (_) => const RentChequesScreen()),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.volunteer_activism_outlined),
-                  title: const Text('Zakat Calculator'),
-                  subtitle: const Text('2.5% above nisab'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ZakatScreen()),
                   ),
                 ),
               ],
