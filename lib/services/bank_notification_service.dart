@@ -226,7 +226,8 @@ class BankNotificationService extends ChangeNotifier {
     await _box.put('merchant_categories', map);
   }
 
-  Future<void> confirm(LocalDb db, String id, String category) async {
+  Future<void> confirm(LocalDb db, String id, String category,
+      {bool countNextCycle = false}) async {
     final queue = List<dynamic>.from(_box.get('pending', defaultValue: []));
     final index =
         queue.indexWhere((e) => (jsonDecode(e as String) as Map)['id'] == id);
@@ -254,6 +255,7 @@ class BankNotificationService extends ChangeNotifier {
         source: merchant,
         date: DateTime.now(),
         walletId: walletId,
+        countNextCycle: countNextCycle,
       ));
     } else {
       await db.addExpense(Expense(
@@ -263,6 +265,7 @@ class BankNotificationService extends ChangeNotifier {
         note: merchant,
         date: DateTime.now(),
         walletId: walletId,
+        countNextCycle: countNextCycle,
       ));
     }
     queue.removeAt(index);

@@ -23,13 +23,14 @@ class ExpenseAdapter extends TypeAdapter<Expense> {
       note: fields[3] as String,
       date: fields[4] as DateTime,
       walletId: fields[5] as String,
+      countNextCycle: fields[6] == null ? false : fields[6] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, Expense obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class ExpenseAdapter extends TypeAdapter<Expense> {
       ..writeByte(4)
       ..write(obj.date)
       ..writeByte(5)
-      ..write(obj.walletId);
+      ..write(obj.walletId)
+      ..writeByte(6)
+      ..write(obj.countNextCycle);
   }
 
   @override

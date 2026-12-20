@@ -270,6 +270,44 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+// --- SALARY CYCLE ---
+  int get salaryDay => _state.get('salaryDay', defaultValue: 1) as int;
+
+  Future<void> setSalaryDay(int day) async {
+    await _state.put('salaryDay', day.clamp(1, 31));
+    notifyListeners();
+  }
+
+  DateTime _cycleStartOf(int year, int month) {
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, salaryDay.clamp(1, lastDay));
+  }
+
+  /// Start of the salary cycle containing [date].
+  /// Salary day 26: 20 Dec belongs to cycle starting 26 Nov.
+  DateTime cycleStart(DateTime date) {
+    final thisMonth = _cycleStartOf(date.year, date.month);
+    if (!date.isBefore(thisMonth)) return thisMonth;
+    return _cycleStartOf(date.year, date.month - 1);
+  }
+
+  /// Exclusive end of that cycle.
+  DateTime cycleEnd(DateTime date) {
+    final s = cycleStart(date);
+    return _cycleStartOf(s.year, s.month + 1);
+  }
+
+  bool inCycle(DateTime d, DateTime date) =>
+      !d.isBefore(cycleStart(date)) && d.isBefore(cycleEnd(date));
+
+  /// Like [inCycle], but a transaction flagged countNextCycle
+  /// belongs to the cycle after its real date.
+  bool inCycleFlagged(DateTime d, bool countNextCycle, DateTime date) {
+    if (!countNextCycle) return inCycle(d, date);
+    final nextStart = cycleEnd(d);
+    return cycleStart(date) == nextStart;
+  }
+
   // --- CATEGORY ICONS ---
   int getCategoryIcon(String cat) =>
       _categoryIcons.get(cat, defaultValue: 0xe25b) ?? 0xe25b;
@@ -323,10 +361,10 @@ class LocalDb extends ChangeNotifier {
       _expenses.values.where((e) => e.walletId == _activeWalletId).toList();
 
   List<Expense> getExpensesForMonth(DateTime date) => allExpenses()
-      .where((e) => e.date.year == date.year && e.date.month == date.month)
+      .where((e) => inCycleFlagged(e.date, e.countNextCycle, date))
       .toList();
   List<Expense> _getMathExpensesForMonth(DateTime date) => _mathExpenses()
-      .where((e) => e.date.year == date.year && e.date.month == date.month)
+      .where((e) => inCycleFlagged(e.date, e.countNextCycle, date))
       .toList();
 
   double getTotalExpensesForMonth(DateTime date) =>
@@ -396,10 +434,10 @@ class LocalDb extends ChangeNotifier {
       _incomes.values.where((i) => i.walletId == _activeWalletId).toList();
 
   List<Income> getIncomesForMonth(DateTime date) => allIncomes()
-      .where((i) => i.date.year == date.year && i.date.month == date.month)
+      .where((i) => inCycleFlagged(i.date, i.countNextCycle, date))
       .toList();
   List<Income> _getMathIncomesForMonth(DateTime date) => _mathIncomes()
-      .where((i) => i.date.year == date.year && i.date.month == date.month)
+      .where((i) => inCycleFlagged(i.date, i.countNextCycle, date))
       .toList();
 
   double getTotalIncomeForMonth(DateTime date) =>
@@ -635,19 +673,27 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
-  Budget? getBudgetForMonth(String cat, DateTime date) => _budgets.values
-      .where((b) =>
-          b.walletId == _activeWalletId &&
-          b.category == cat &&
-          b.year == date.year &&
-          b.month == date.month)
-      .firstOrNull;
-  List<Budget> getBudgetsForMonth(DateTime date) => _budgets.values
-      .where((b) =>
-          b.walletId == _activeWalletId &&
-          b.year == date.year &&
-          b.month == date.month)
-      .toList();
+  Budget? getBudgetForMonth(String cat, DateTime date) {
+    final s = cycleStart(date);
+    return _budgets.values
+        .where((b) =>
+            b.walletId == _activeWalletId &&
+            b.category == cat &&
+            b.year == s.year &&
+            b.month == s.month)
+        .firstOrNull;
+  }
+
+  List<Budget> getBudgetsForMonth(DateTime date) {
+    final s = cycleStart(date);
+    return _budgets.values
+        .where((b) =>
+            b.walletId == _activeWalletId &&
+            b.year == s.year &&
+            b.month == s.month)
+        .toList();
+  }
+
   double getTotalBudgetForMonth(DateTime date) =>
       getBudgetsForMonth(date).fold(0.0, (s, b) => s + b.monthlyLimit);
   Future<void> setBudget(Budget b) async {
@@ -814,7 +860,8 @@ class LocalDb extends ChangeNotifier {
                 'category': e.category,
                 'note': e.note,
                 'date': e.date.toIso8601String(),
-                'walletId': e.walletId
+                'walletId': e.walletId,
+                'countNextCycle': e.countNextCycle
               })
           .toList(),
       'goals': _goals.values
@@ -865,7 +912,8 @@ class LocalDb extends ChangeNotifier {
                 'isRecurring': i.isRecurring,
                 'frequency': i.frequency,
                 'endDate': i.endDate?.toIso8601String(),
-                'walletId': i.walletId
+                'walletId': i.walletId,
+                'countNextCycle': i.countNextCycle
               })
           .toList(),
       'reminders': _reminders.values
@@ -921,7 +969,8 @@ class LocalDb extends ChangeNotifier {
                 category: e['category'],
                 note: e['note'],
                 date: DateTime.parse(e['date']),
-                walletId: e['walletId'] ?? 'main'));
+                walletId: e['walletId'] ?? 'main',
+                countNextCycle: e['countNextCycle'] ?? false));
       }
     }
     if (data['goals'] != null) {
@@ -997,7 +1046,8 @@ class LocalDb extends ChangeNotifier {
                 frequency: i['frequency'] ?? 'Monthly',
                 endDate:
                     i['endDate'] != null ? DateTime.parse(i['endDate']) : null,
-                walletId: i['walletId'] ?? 'main'));
+                walletId: i['walletId'] ?? 'main',
+                countNextCycle: i['countNextCycle'] ?? false));
       }
     }
     if (data['reminders'] != null) {

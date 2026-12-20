@@ -31,6 +31,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   String _category = 'Food';
   DateTime _date = DateTime.now();
+  bool _countNextCycle = false;
 
   @override
   void initState() {
@@ -40,6 +41,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       _noteCtrl.text = widget.expense!.note;
       _category = widget.expense!.category;
       _date = widget.expense!.date;
+      _countNextCycle = widget.expense!.countNextCycle;
     } else {
       if (widget.initialAmount != null && widget.initialAmount! > 0) {
         _amountCtrl.text = widget.initialAmount!.toStringAsFixed(2);
@@ -81,6 +83,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       note: _noteCtrl.text.trim(),
       date: _date,
       walletId: db.activeWalletId, // NEW: Saves to active wallet
+      countNextCycle: _countNextCycle,
     );
 
     if (widget.expense == null) {
@@ -178,7 +181,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     hintText: 'e.g. groceries at Costco'),
                 maxLines: 2,
               ),
-              const SizedBox(height: 32),
+              SwitchListTile(
+                title: const Text('Count toward next salary cycle',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                subtitle: const Text('For bills paid early for next cycle'),
+                value: _countNextCycle,
+                onChanged: (val) => setState(() => _countNextCycle = val),
+                contentPadding: EdgeInsets.zero,
+              ),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(

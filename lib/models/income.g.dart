@@ -25,13 +25,14 @@ class IncomeAdapter extends TypeAdapter<Income> {
       frequency: fields[5] as String,
       endDate: fields[6] as DateTime?,
       walletId: fields[7] as String,
+      countNextCycle: fields[8] == null ? false : fields[8] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, Income obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class IncomeAdapter extends TypeAdapter<Income> {
       ..writeByte(6)
       ..write(obj.endDate)
       ..writeByte(7)
-      ..write(obj.walletId);
+      ..write(obj.walletId)
+      ..writeByte(8)
+      ..write(obj.countNextCycle);
   }
 
   @override

@@ -252,7 +252,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final db = context.watch<LocalDb>();
     final auth = context.watch<AuthProvider>();
     context.watch<SettingsProvider>();
-    final monthName = DateFormat('MMM yyyy').format(_selectedMonth);
+    final monthName = db.salaryDay == 1
+        ? DateFormat('MMM yyyy').format(_selectedMonth)
+        : '${DateFormat('d MMM').format(db.cycleStart(_selectedMonth))} – ${DateFormat('d MMM').format(db.cycleEnd(_selectedMonth).subtract(const Duration(days: 1)))}';
     final totalSpent = db.getTotalExpensesForMonth(_selectedMonth);
     final totalBudget = db.getTotalBudgetForMonth(_selectedMonth);
     final remaining = (totalBudget - totalSpent).clamp(0.0, 999999999.0);

@@ -16,6 +16,7 @@ Future<void> showBankReviewDialog(BuildContext context) async {
   }
   // Category chosen in the dropdown, per pending item id.
   final chosen = <String, String>{};
+  final nextCycle = <String, bool>{};
   showDialog(
     context: context,
     builder: (ctx) {
@@ -61,7 +62,24 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                             ? Text(
                                 '$merchant\nTransfer — dismiss if between your own accounts')
                             : isIncome
-                                ? Text('$merchant\nIncome')
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('$merchant\nIncome'),
+                                      Row(
+                                        children: [
+                                          const Text('Next cycle',
+                                              style: TextStyle(fontSize: 12)),
+                                          Switch(
+                                            value: nextCycle[id] ?? false,
+                                            onChanged: (v) => setLocal(
+                                                () => nextCycle[id] = v),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
                                 : Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -92,7 +110,8 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                             IconButton(
                               icon:
                                   const Icon(Icons.check, color: Colors.green),
-                              onPressed: () => alerts.confirm(db, id, selected),
+                              onPressed: () => alerts.confirm(db, id, selected,
+                                  countNextCycle: nextCycle[id] ?? false),
                             ),
                           ],
                         ),

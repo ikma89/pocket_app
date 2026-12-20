@@ -19,6 +19,8 @@ class Income extends HiveObject {
   DateTime? endDate;
   @HiveField(7)
   String walletId; // NEW
+  @HiveField(8, defaultValue: false)
+  bool countNextCycle;
 
   Income(
       {required this.id,
@@ -28,5 +30,6 @@ class Income extends HiveObject {
       this.isRecurring = false,
       this.frequency = 'Monthly',
       this.endDate,
-      this.walletId = 'main'});
+      this.walletId = 'main',
+      this.countNextCycle = false});
 }

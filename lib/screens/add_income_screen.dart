@@ -22,6 +22,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
 
   DateTime _date = DateTime.now();
   bool _isRecurring = false;
+  bool _countNextCycle = false;
   String _frequency = 'Monthly';
   DateTime? _endDate;
 
@@ -33,6 +34,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
       _sourceCtrl.text = widget.income!.source;
       _date = widget.income!.date;
       _isRecurring = widget.income!.isRecurring;
+      _countNextCycle = widget.income!.countNextCycle;
       _frequency = widget.income!.frequency;
       _endDate = widget.income!.endDate;
     }
@@ -55,6 +57,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
       frequency: _frequency,
       endDate: _endDate,
       walletId: db.activeWalletId, // NEW: Saves to active wallet
+      countNextCycle: _countNextCycle,
     );
 
     if (widget.income == null) {
@@ -136,6 +139,16 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                 ),
               ),
               const SizedBox(height: 20),
+              SwitchListTile(
+                title: const Text('Count toward next salary cycle',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                subtitle: const Text(
+                    'For salary received early, before your salary day'),
+                value: _countNextCycle,
+                onChanged: (val) => setState(() => _countNextCycle = val),
+                contentPadding: EdgeInsets.zero,
+              ),
               SwitchListTile(
                 title: const Text('Is this recurring income?',
                     style:

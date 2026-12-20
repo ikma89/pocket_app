@@ -356,9 +356,35 @@ class SettingsScreen extends StatelessWidget {
                   value: settings.shakeToHide,
                   onChanged: (val) => settings.setShakeToHide(val),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Salary Day'),
+                  subtitle: Text(
+                      'Salary cycle starts on day ${context.watch<LocalDb>().salaryDay}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final db = context.read<LocalDb>();
+                    final picked = await showDialog<int>(
+                      context: context,
+                      builder: (ctx) => SimpleDialog(
+                        title: const Text('Salary day'),
+                        children: [
+                          for (var d = 1; d <= 31; d++)
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(ctx, d),
+                              child: Text(d == 1 ? '1 (calendar month)' : '$d'),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (picked != null) db.setSalaryDay(picked);
+                  },
+                ),
               ],
             ),
           ),
+
           const SizedBox(height: 20),
 
           // --- THEME MODE ---

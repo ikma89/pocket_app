@@ -66,12 +66,12 @@ class BudgetScreen extends StatelessWidget {
             onPressed: () {
               final amt = double.tryParse(ctrl.text);
               if (amt != null && amt >= 0) {
-                final now = DateTime.now();
+                final start = db.cycleStart(DateTime.now());
                 db.setBudget(Budget(
                   category: category,
                   monthlyLimit: amt,
-                  year: now.year,
-                  month: now.month,
+                  year: start.year,
+                  month: start.month,
                   walletId: db.activeWalletId,
                 ));
               }

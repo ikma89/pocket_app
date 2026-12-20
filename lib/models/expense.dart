@@ -15,6 +15,8 @@ class Expense extends HiveObject {
   DateTime date;
   @HiveField(5)
   String walletId; // NEW
+  @HiveField(6, defaultValue: false)
+  bool countNextCycle;
 
   Expense(
       {required this.id,
@@ -22,5 +24,6 @@ class Expense extends HiveObject {
       required this.category,
       required this.note,
       required this.date,
-      this.walletId = 'main'});
+      this.walletId = 'main',
+      this.countNextCycle = false});
 }
