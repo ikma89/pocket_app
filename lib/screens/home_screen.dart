@@ -544,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               SizedBox(
-                  height: 110,
+                  height: 150,
                   child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: db.categories.length,
