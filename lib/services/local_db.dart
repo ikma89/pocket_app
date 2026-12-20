@@ -124,6 +124,14 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> renameWallet(String id, String name) async {
+    final w = _wallets.get(id);
+    if (w == null || name.trim().isEmpty) return;
+    w.name = name.trim();
+    await w.save();
+    notifyListeners();
+  }
+
   Future<void> addWallet(String name) async {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     await _wallets.put(id, Wallet(id: id, name: name));

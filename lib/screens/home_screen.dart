@@ -273,6 +273,21 @@ class _HomeScreenState extends State<HomeScreen> {
             Text('Hi, ${auth.userName}',
                 style: const TextStyle(fontSize: 13, color: Colors.white70)),
             InkWell(
+              onTap: () => _showWalletMenu(context, db),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.account_balance_wallet,
+                    size: 13, color: Colors.white70),
+                const SizedBox(width: 4),
+                Text(currentWallet.name,
+                    style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.white70,
+                        fontWeight: FontWeight.bold)),
+                const Icon(Icons.arrow_drop_down,
+                    size: 16, color: Colors.white70),
+              ]),
+            ),
+            InkWell(
               onTap: () async {
                 final picked = await showDatePicker(
                     context: context,
