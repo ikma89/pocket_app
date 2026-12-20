@@ -4,23 +4,30 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/recurring_item.dart';
 
 class NotificationService {
-  static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  static final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
     tz.initializeTimeZones();
 
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const InitializationSettings settings = InitializationSettings(android: androidSettings);
+    const AndroidInitializationSettings androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const InitializationSettings settings =
+        InitializationSettings(android: androidSettings);
 
     try {
       await _plugin.initialize(settings);
-      await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestNotificationsPermission();
     } catch (e) {
       // Safely ignore notification initialization errors on Windows
     }
   }
 
-  static Future<void> scheduleNotification(int id, String title, String body, DateTime scheduledDate) async {
+  static Future<void> scheduleNotification(
+      int id, String title, String body, DateTime scheduledDate) async {
     if (scheduledDate.isBefore(DateTime.now())) return;
 
     try {
@@ -39,16 +46,37 @@ class NotificationService {
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         // ADDED THIS LINE:
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
       );
     } catch (e) {
       // Safely ignore scheduling errors on Windows
     }
   }
 
+  static Future<void> showNow(String title, String body) async {
+    try {
+      await _plugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        title,
+        body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'pocket_budget_alerts',
+            'Budget Alerts',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+      );
+    } catch (e) {
+      // Safely ignore on Windows
+    }
+  }
+
   static Future<void> scheduleRecurringItem(RecurringItem item) async {
     DateTime now = DateTime.now();
-    DateTime scheduledDate = DateTime(now.year, now.month, now.day, 9, 0); 
+    DateTime scheduledDate = DateTime(now.year, now.month, now.day, 9, 0);
 
     if (item.frequency == 'Daily') {
       if (scheduledDate.isBefore(now)) {
@@ -63,23 +91,24 @@ class NotificationService {
       }
     } else if (item.frequency == 'Monthly') {
       int lastDayOfMonth = DateTime(now.year, now.month + 1, 0).day;
-      int actualDay = item.triggerDay > lastDayOfMonth ? lastDayOfMonth : item.triggerDay;
-      
+      int actualDay =
+          item.triggerDay > lastDayOfMonth ? lastDayOfMonth : item.triggerDay;
+
       scheduledDate = DateTime(now.year, now.month, actualDay, 9, 0);
       if (scheduledDate.isBefore(now)) {
         int nextMonth = now.month == 12 ? 1 : now.month + 1;
         int nextYear = now.month == 12 ? now.year + 1 : now.year;
         lastDayOfMonth = DateTime(nextYear, nextMonth + 1, 0).day;
-        actualDay = item.triggerDay > lastDayOfMonth ? lastDayOfMonth : item.triggerDay;
+        actualDay =
+            item.triggerDay > lastDayOfMonth ? lastDayOfMonth : item.triggerDay;
         scheduledDate = DateTime(nextYear, nextMonth, actualDay, 9, 0);
       }
     }
 
     await scheduleNotification(
-      item.id.hashCode, 
-      item.isIncome ? 'Income Reminder' : 'Bill Reminder', 
-      '${item.description} (AED ${item.amount.toStringAsFixed(2)}) is due today.', 
-      scheduledDate
-    );
+        item.id.hashCode,
+        item.isIncome ? 'Income Reminder' : 'Bill Reminder',
+        '${item.description} (AED ${item.amount.toStringAsFixed(2)}) is due today.',
+        scheduledDate);
   }
 }

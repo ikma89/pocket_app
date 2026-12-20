@@ -7,6 +7,7 @@ import '../models/recurring_item.dart';
 import '../models/income.dart';
 import '../models/reminder.dart';
 import '../models/wallet.dart';
+import 'notification_service.dart';
 
 class LocalDb extends ChangeNotifier {
   late Box<Expense> _expenses;
@@ -288,8 +289,43 @@ class LocalDb extends ChangeNotifier {
           .fold(0.0, (sum, e) => sum + e.amount);
 
   Future<void> addExpense(Expense e) async {
+    // Spent in this category before adding, to detect crossing 80%/100%.
+    final spentBefore = _expenses.values
+        .where((x) =>
+            x.walletId == e.walletId &&
+            x.category == e.category &&
+            x.date.year == e.date.year &&
+            x.date.month == e.date.month)
+        .fold(0.0, (s, x) => s + x.amount);
     await _expenses.put(e.id, e);
     notifyListeners();
+    _checkBudgetAlert(e, spentBefore);
+  }
+
+  void _checkBudgetAlert(Expense e, double spentBefore) {
+    final budget = _budgets.values
+        .where((b) =>
+            b.walletId == e.walletId &&
+            b.category == e.category &&
+            b.year == e.date.year &&
+            b.month == e.date.month)
+        .firstOrNull;
+    if (budget == null || budget.monthlyLimit <= 0) return;
+    final limit = budget.monthlyLimit;
+    final spentAfter = spentBefore + e.amount;
+    if (spentBefore < limit && spentAfter >= limit) {
+      NotificationService.showNow(
+        'Budget reached: ${e.category}',
+        'You have spent AED ${spentAfter.toStringAsFixed(0)} of your '
+            'AED ${limit.toStringAsFixed(0)} ${e.category} budget.',
+      );
+    } else if (spentBefore < limit * 0.8 && spentAfter >= limit * 0.8) {
+      NotificationService.showNow(
+        'Budget warning: ${e.category}',
+        'You have used 80% of your AED ${limit.toStringAsFixed(0)} '
+            '${e.category} budget.',
+      );
+    }
   }
 
   Future<void> updateExpense(Expense e) async {
