@@ -56,6 +56,30 @@ class RentChequesScreen extends StatelessWidget {
                   onPressed: () => _setup(context),
                   child: const Text('Change setup'),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete rent cheques?'),
+                        content: const Text(
+                            'This removes the rent setup and all cheques.'),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Cancel')),
+                          FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Delete')),
+                        ],
+                      ),
+                    );
+                    if (ok == true) await svc.clear();
+                  },
+                  child: const Text('Delete rent setup',
+                      style: TextStyle(color: Colors.red)),
+                ),
               ],
             ),
     );
