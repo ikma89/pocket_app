@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.pocket_app"
+    namespace = "com.ikma89.pocket"
     compileSdk = 37
     ndkVersion = "28.2.13676358"
 
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.pocket_app"
+        applicationId = "com.ikma89.pocket"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

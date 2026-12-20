@@ -1,5 +1,5 @@
 name: pocket_app
-description: "A new Flutter project."
+description: "Pocket — a private, local-only personal finance app with wallets, budgets, goals, recurring bills, and automatic bank-alert capture for UAE banks."
 publish_to: 'none'
 version: 1.0.0+1
 

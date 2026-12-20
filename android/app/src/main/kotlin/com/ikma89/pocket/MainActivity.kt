@@ -1,4 +1,4 @@
-package com.example.pocket_app
+package com.ikma89.pocket
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
