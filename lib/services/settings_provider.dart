@@ -10,12 +10,22 @@ class SettingsProvider extends ChangeNotifier {
   double _textScale = 1.0;
   bool _isHapticsEnabled = true;
   bool _shakeToHide = false;
+  String _language = 'en';
   String _themePreset = 'dirham'; // dirham | minimal | sand
 
   ThemeMode get themeMode => _themeMode;
   Color get seedColor => _seedColor;
   double get textScale => _textScale;
   bool get isHapticsEnabled => _isHapticsEnabled;
+  String get language => _language;
+  bool get isArabic => _language == 'ar';
+
+  void setLanguage(String lang) {
+    _language = lang;
+    _box.put('language', lang);
+    notifyListeners();
+  }
+
   bool get shakeToHide => _shakeToHide;
   String get themePreset => _themePreset;
 
@@ -30,6 +40,7 @@ class SettingsProvider extends ChangeNotifier {
     _textScale = _box.get('textScale', defaultValue: 1.0);
     _isHapticsEnabled = _box.get('isHapticsEnabled', defaultValue: true);
     _shakeToHide = _box.get('shakeToHide', defaultValue: false);
+    _language = _box.get('language', defaultValue: 'en');
     _themePreset = _box.get('themePreset', defaultValue: 'dirham');
     notifyListeners();
   }

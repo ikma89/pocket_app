@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
@@ -166,6 +167,16 @@ class SettingsScreen extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (_) => const RemittancesScreen()),
                   ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(S.tr(settings.isArabic, 'language')),
+                  subtitle: Text(settings.isArabic ? 'العربية' : 'English'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    settings.setLanguage(settings.isArabic ? 'en' : 'ar');
+                  },
                 ),
               ],
             ),

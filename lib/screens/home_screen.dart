@@ -21,6 +21,7 @@ import 'budget_screen.dart';
 import 'recurring_screen.dart';
 import 'bill_detail_screen.dart';
 import 'settings_screen.dart';
+import '../utils/strings.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int) onTabChange;
@@ -422,14 +423,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ]),
                   ])),
             Row(children: [
-              _summaryCard(context, 'Spent', 'AED ${formatMoney(totalSpent)}',
+              _summaryCard(
+                  context,
+                  S.tr(context.watch<SettingsProvider>().isArabic, 'spent'),
+                  'AED ${formatMoney(totalSpent)}',
                   const Color(0xFFD62828)),
               const SizedBox(width: 12),
-              _summaryCard(context, 'Left in Budget',
-                  'AED ${formatMoney(remaining)}', const Color(0xFF2D6A4F)),
+              _summaryCard(
+                  context,
+                  S.tr(context.watch<SettingsProvider>().isArabic,
+                      'leftInBudget'),
+                  'AED ${formatMoney(remaining)}',
+                  const Color(0xFF2D6A4F)),
             ]),
             const SizedBox(height: 20),
-            Text('Cash Flow (This Month)',
+            Text(S.tr(context.watch<SettingsProvider>().isArabic, 'cashFlow'),
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -525,7 +533,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ])),
             const SizedBox(height: 20),
             if (totalSpent > 0) ...[
-              Text('Spending Breakdown',
+              Text(
+                  S.tr(context.watch<SettingsProvider>().isArabic,
+                      'spendingBreakdown'),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
