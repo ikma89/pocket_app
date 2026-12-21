@@ -176,8 +176,29 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(S.tr(settings.isArabic, 'language')),
                   subtitle: Text(settings.isArabic ? 'العربية' : 'English'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    settings.setLanguage(settings.isArabic ? 'en' : 'ar');
+                  onTap: () async {
+                    final toArabic = !settings.isArabic;
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(S.of(context, 'changeLanguage')),
+                        content: Text(S.of(context,
+                            toArabic ? 'changeToArabic' : 'changeToEnglish')),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(S.of(context, 'cancel')),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(S.of(context, 'change')),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      settings.setLanguage(toArabic ? 'ar' : 'en');
+                    }
                   },
                 ),
               ],
