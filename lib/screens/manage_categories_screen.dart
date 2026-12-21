@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/local_db.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class ManageCategoriesScreen extends StatelessWidget {
   const ManageCategoriesScreen({super.key});
@@ -32,9 +34,10 @@ class ManageCategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
+    context.watch<SettingsProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom Categories')),
+      appBar: AppBar(title: Text(S.of(context, 'customCategories'))),
       body: ListView.builder(
         // FIXED: Added bottom padding so the last item can scroll above the button
         padding:
@@ -51,14 +54,16 @@ class ManageCategoriesScreen extends StatelessWidget {
             child: ListTile(
               leading:
                   Icon(iconData, color: Theme.of(context).colorScheme.primary),
-              title: Text(cat,
+              title: Text(
+                  S.category(context.watch<SettingsProvider>().isArabic, cat),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               onTap: () {
                 // Show the Icon Picker Dialog
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: Text('Icon for "$cat"'),
+                    title: Text(
+                        '${S.of(context, 'iconFor')} "${S.category(context.watch<SettingsProvider>().isArabic, cat)}"'),
                     content: SizedBox(
                       width: 300,
                       height: 300,
@@ -90,13 +95,13 @@ class ManageCategoriesScreen extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text('Delete Category?'),
+                      title: Text(S.of(context, 'deleteCategory')),
                       content: Text(
-                          'Are you sure you want to delete "$cat"? Expenses and budgets using this category will move to "Other".'),
+                          '${S.of(context, 'deleteCategoryBody1')} "${S.category(context.watch<SettingsProvider>().isArabic, cat)}"? ${S.of(context, 'deleteCategoryBody2')}'),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Cancel')),
+                            child: Text(S.of(context, 'cancel'))),
                         FilledButton(
                           style: FilledButton.styleFrom(
                               backgroundColor: Colors.red),
@@ -104,7 +109,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                             db.deleteCategory(cat);
                             Navigator.pop(context);
                           },
-                          child: const Text('Delete'),
+                          child: Text(S.of(context, 'delete')),
                         ),
                       ],
                     ),
@@ -121,17 +126,18 @@ class ManageCategoriesScreen extends StatelessWidget {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('New Category'),
+              title: Text(S.of(context, 'newCategory')),
               content: TextField(
                 controller: ctrl,
-                decoration: const InputDecoration(
-                    labelText: 'Category Name', border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                    labelText: S.of(context, 'categoryName'),
+                    border: const OutlineInputBorder()),
                 textCapitalization: TextCapitalization.words,
               ),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel')),
+                    child: Text(S.of(context, 'cancel'))),
                 FilledButton(
                   onPressed: () {
                     final name = ctrl.text.trim();
@@ -140,14 +146,14 @@ class ManageCategoriesScreen extends StatelessWidget {
                     }
                     Navigator.pop(context);
                   },
-                  child: const Text('Add'),
+                  child: Text(S.of(context, 'add')),
                 ),
               ],
             ),
           );
         },
         icon: const Icon(Icons.add),
-        label: const Text('New Category'),
+        label: Text(S.of(context, 'newCategory')),
       ),
     );
   }
