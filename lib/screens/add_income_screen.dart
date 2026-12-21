@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/income.dart';
+import '../utils/strings.dart';
 
 class AddIncomeScreen extends StatefulWidget {
   final Income? income;
@@ -86,7 +87,9 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.income == null ? 'Add Income' : 'Edit Income'),
+        title: Text(widget.income == null
+            ? S.of(context, 'addIncome')
+            : S.of(context, 'editIncome')),
         actions: widget.income != null
             ? [
                 IconButton(
@@ -105,19 +108,19 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                 controller: _amountCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                     prefixText: 'AED ',
-                    border: OutlineInputBorder(),
-                    labelText: 'Amount'),
+                    border: const OutlineInputBorder(),
+                    labelText: S.of(context, 'amount')),
                 validator: (v) =>
                     double.tryParse(v ?? '') == null ? 'Invalid amount' : null,
               ),
               const SizedBox(height: 20),
               TextFormField(
                 controller: _sourceCtrl,
-                decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Source (e.g. Salary)'),
+                decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    labelText: S.of(context, 'sourceSalary')),
                 validator: (v) => v!.isEmpty ? 'Enter source' : null,
               ),
               const SizedBox(height: 20),
@@ -131,28 +134,27 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                   if (picked != null) setState(() => _date = picked);
                 },
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Date / Start Date',
-                      suffixIcon: Icon(Icons.calendar_today)),
+                  decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      labelText: S.of(context, 'dateStartDate'),
+                      suffixIcon: const Icon(Icons.calendar_today)),
                   child: Text(DateFormat('MMM dd, yyyy').format(_date)),
                 ),
               ),
               const SizedBox(height: 20),
               SwitchListTile(
-                title: const Text('Count toward next salary cycle',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text(
-                    'For salary received early, before your salary day'),
+                title: Text(S.of(context, 'countNextCycle'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 14)),
+                subtitle: Text(S.of(context, 'salaryEarly')),
                 value: _countNextCycle,
                 onChanged: (val) => setState(() => _countNextCycle = val),
                 contentPadding: EdgeInsets.zero,
               ),
               SwitchListTile(
-                title: const Text('Is this recurring income?',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                title: Text(S.of(context, 'recurringIncome'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 14)),
                 value: _isRecurring,
                 onChanged: (val) => setState(() => _isRecurring = val),
                 contentPadding: EdgeInsets.zero,
@@ -161,10 +163,13 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: _frequency,
-                  decoration: const InputDecoration(
-                      labelText: 'Frequency', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: S.of(context, 'frequency'),
+                      border: const OutlineInputBorder()),
                   items: ['Monthly', 'Weekly', 'Yearly']
-                      .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                      .map((f) => DropdownMenuItem(
+                          value: f,
+                          child: Text(S.of(context, f.toLowerCase()))))
                       .toList(),
                   onChanged: (val) => setState(() => _frequency = val!),
                 ),
@@ -182,7 +187,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                   child: InputDecorator(
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      labelText: 'End Date (Optional)',
+                      labelText: S.of(context, 'endDateOptional'),
                       suffixIcon: _endDate != null
                           ? IconButton(
                               icon: const Icon(Icons.clear),
@@ -190,8 +195,10 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                           : const Icon(Icons.calendar_today),
                     ),
                     child: Text(_endDate == null
-                        ? 'No End Date'
-                        : DateFormat('MMM dd, yyyy').format(_endDate!)),
+                        ? S.of(context, 'noEndDate')
+                        : DateFormat('MMM dd, yyyy',
+                                context.watch<SettingsProvider>().language)
+                            .format(_endDate!)),
                   ),
                 ),
               ],
@@ -200,8 +207,8 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _save,
-                  child:
-                      const Text('Save Income', style: TextStyle(fontSize: 16)),
+                  child: Text(S.of(context, 'saveIncome'),
+                      style: const TextStyle(fontSize: 16)),
                 ),
               ),
             ],
