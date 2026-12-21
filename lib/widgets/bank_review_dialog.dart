@@ -88,6 +88,7 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                                       DropdownButton<String>(
                                         value: selected,
                                         isDense: true,
+                                        isExpanded: true,
                                         items: db.categories
                                             .map((c) => DropdownMenuItem(
                                                 value: c, child: Text(c)))

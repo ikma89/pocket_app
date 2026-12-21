@@ -124,81 +124,85 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               ]
             : const [],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Amount', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _amountCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    prefixText: 'AED ', border: OutlineInputBorder()),
-                validator: (v) {
-                  final n = double.tryParse(v ?? '');
-                  if (n == null || n <= 0) return 'Enter a valid amount';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 20),
-              Text('Category', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: _category,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                items: context
-                    .read<LocalDb>()
-                    .categories
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                    .toList(),
-                onChanged: (v) => setState(() => _category = v!),
-              ),
-              const SizedBox(height: 20),
-              Text('Date', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: _pickDate,
-                child: InputDecorator(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Amount', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _amountCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      prefixText: 'AED ', border: OutlineInputBorder()),
+                  validator: (v) {
+                    final n = double.tryParse(v ?? '');
+                    if (n == null || n <= 0) return 'Enter a valid amount';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+                Text('Category',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _category,
+                  decoration:
+                      const InputDecoration(border: OutlineInputBorder()),
+                  items: context
+                      .read<LocalDb>()
+                      .categories
+                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _category = v!),
+                ),
+                const SizedBox(height: 20),
+                Text('Date', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: _pickDate,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        suffixIcon: Icon(Icons.calendar_today)),
+                    child: Text(DateFormat('MMM dd, yyyy').format(_date)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text('Note (optional)',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _noteCtrl,
                   decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      suffixIcon: Icon(Icons.calendar_today)),
-                  child: Text(DateFormat('MMM dd, yyyy').format(_date)),
+                      hintText: 'e.g. groceries at Costco'),
+                  maxLines: 2,
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text('Note (optional)',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _noteCtrl,
-                decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g. groceries at Costco'),
-                maxLines: 2,
-              ),
-              SwitchListTile(
-                title: const Text('Count toward next salary cycle',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text('For bills paid early for next cycle'),
-                value: _countNextCycle,
-                onChanged: (val) => setState(() => _countNextCycle = val),
-                contentPadding: EdgeInsets.zero,
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _save,
-                  child: const Text('Save Expense',
-                      style: TextStyle(fontSize: 16)),
+                SwitchListTile(
+                  title: const Text('Count toward next salary cycle',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: const Text('For bills paid early for next cycle'),
+                  value: _countNextCycle,
+                  onChanged: (val) => setState(() => _countNextCycle = val),
+                  contentPadding: EdgeInsets.zero,
                 ),
-              ),
-            ],
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _save,
+                    child: const Text('Save Expense',
+                        style: TextStyle(fontSize: 16)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
