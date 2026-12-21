@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/local_db.dart';
 import '../models/savings_goal.dart';
 import '../widgets/savings_card.dart';
+import '../utils/strings.dart';
 
 class SavingsScreen extends StatelessWidget {
   const SavingsScreen({super.key});
@@ -13,9 +14,9 @@ class SavingsScreen extends StatelessWidget {
     final goals = db.allGoals();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Savings Goals')),
+      appBar: AppBar(title: Text(S.of(context, 'savingsGoals'))),
       body: goals.isEmpty
-          ? const Center(child: Text('No savings goals yet. Tap + to add one!'))
+          ? Center(child: Text(S.of(context, 'noGoalsYet')))
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: goals.length,
@@ -34,7 +35,7 @@ class SavingsScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddGoalDialog(context, db),
         icon: const Icon(Icons.add),
-        label: const Text('New Goal'),
+        label: Text(S.of(context, 'newGoal')),
       ),
     );
   }
@@ -47,35 +48,35 @@ class SavingsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('New Savings Goal'),
+        title: Text(S.of(context, 'newSavingsGoal')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Goal Name (e.g. Vacation)'),
+                  InputDecoration(labelText: S.of(context, 'goalNameExample')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: amountCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: 'Target Amount', prefixText: 'AED '),
+              decoration: InputDecoration(
+                  labelText: S.of(context, 'targetAmount'), prefixText: 'AED '),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: remarksCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Remarks (Optional)'),
+                  InputDecoration(labelText: S.of(context, 'remarksOptional')),
             ),
           ],
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(S.of(context, 'cancel'))),
           FilledButton(
             onPressed: () {
               final name = nameCtrl.text.trim();
@@ -90,7 +91,7 @@ class SavingsScreen extends StatelessWidget {
               }
               Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(S.of(context, 'save')),
           ),
         ],
       ),

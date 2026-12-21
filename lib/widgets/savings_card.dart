@@ -57,13 +57,13 @@ class SavingsCard extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Delete Goal?'),
+                        title: Text(S.of(context, 'deleteGoal')),
                         content: Text(
                             'Are you sure you want to delete "${goal.name}"? This cannot be undone.'),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel')),
+                              child: Text(S.of(context, 'cancel'))),
                           FilledButton(
                               style: FilledButton.styleFrom(
                                   backgroundColor: Colors.red),
@@ -71,7 +71,7 @@ class SavingsCard extends StatelessWidget {
                                 Navigator.pop(context);
                                 onDelete();
                               },
-                              child: const Text('Delete')),
+                              child: Text(S.of(context, 'delete'))),
                         ],
                       ),
                     );
@@ -85,7 +85,7 @@ class SavingsCard extends StatelessWidget {
             if (goal.remarks.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                'Note: ${goal.remarks}',
+                '${S.of(context, 'note')}: ${goal.remarks}',
                 style: TextStyle(
                     fontSize: 12,
                     color:
@@ -121,7 +121,7 @@ class SavingsCard extends StatelessWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: Text('Add to ${goal.name}'),
+            title: Text('${S.of(context, 'addTo')} ${goal.name}'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -129,17 +129,17 @@ class SavingsCard extends StatelessWidget {
                   controller: controller,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                       prefixText: 'AED ',
-                      labelText: 'Amount',
-                      border: OutlineInputBorder()),
+                      labelText: S.of(context, 'amount'),
+                      border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   value: selectedCategory,
-                  decoration: const InputDecoration(
-                      labelText: 'Deduct from Category',
-                      border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: S.of(context, 'deductFromCategory'),
+                      border: const OutlineInputBorder()),
                   // FIXED: Uses dynamic categories
                   items: context
                       .read<LocalDb>()
@@ -149,16 +149,16 @@ class SavingsCard extends StatelessWidget {
                   onChanged: (val) => setState(() => selectedCategory = val!),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Note: This will also be recorded as an expense so your cash flow stays accurate.',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                Text(
+                  S.of(context, 'savingsExpenseNote'),
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 )
               ],
             ),
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel')),
+                  child: Text(S.of(context, 'cancel'))),
               FilledButton(
                 onPressed: () {
                   final amt = double.tryParse(controller.text);
@@ -167,7 +167,7 @@ class SavingsCard extends StatelessWidget {
                     Navigator.pop(context);
                   }
                 },
-                child: const Text('Save'),
+                child: Text(S.of(context, 'save')),
               ),
             ],
           );
@@ -192,14 +192,15 @@ class SavingsCard extends StatelessWidget {
         final difference = currentVal - goal.currentAmount;
 
         return AlertDialog(
-          title: const Text('Edit Goal'),
+          title: Text(S.of(context, 'editGoal')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Goal Name')),
+                    decoration:
+                        InputDecoration(labelText: S.of(context, 'goalName'))),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -208,16 +209,18 @@ class SavingsCard extends StatelessWidget {
                             controller: targetCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
-                            decoration: const InputDecoration(
-                                labelText: 'Target', prefixText: 'AED '))),
+                            decoration: InputDecoration(
+                                labelText: S.of(context, 'target'),
+                                prefixText: 'AED '))),
                     const SizedBox(width: 8),
                     Expanded(
                         child: TextField(
                       controller: currentCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                          labelText: 'Saved', prefixText: 'AED '),
+                      decoration: InputDecoration(
+                          labelText: S.of(context, 'saved'),
+                          prefixText: 'AED '),
                       onChanged: (_) => setState(() {}),
                     )),
                   ],
@@ -226,20 +229,19 @@ class SavingsCard extends StatelessWidget {
                 TextField(
                   controller: remarksCtrl,
                   decoration:
-                      const InputDecoration(labelText: 'Remarks / Notes'),
+                      InputDecoration(labelText: S.of(context, 'remarksNotes')),
                   maxLines: 2,
                 ),
                 if (difference > 0) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                      'You are adding extra money. Where did it come from?',
-                      style: TextStyle(fontSize: 12, color: Colors.blue)),
+                  Text(S.of(context, 'addingExtra'),
+                      style: const TextStyle(fontSize: 12, color: Colors.blue)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: selectedCategory,
-                    decoration: const InputDecoration(
-                        labelText: 'Deduct from Category',
-                        border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                        labelText: S.of(context, 'deductFromCategory'),
+                        border: const OutlineInputBorder()),
                     // FIXED: Uses dynamic categories
                     items: context
                         .read<LocalDb>()
@@ -250,9 +252,9 @@ class SavingsCard extends StatelessWidget {
                   ),
                 ] else if (difference < 0) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                      'You are withdrawing money. It will be added to your income.',
-                      style: TextStyle(fontSize: 12, color: Colors.green)),
+                  Text(S.of(context, 'withdrawing'),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.green)),
                 ]
               ],
             ),
@@ -260,7 +262,7 @@ class SavingsCard extends StatelessWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel')),
+                child: Text(S.of(context, 'cancel'))),
             FilledButton(
               onPressed: () {
                 final name = nameCtrl.text.trim();
@@ -280,7 +282,7 @@ class SavingsCard extends StatelessWidget {
                 }
                 Navigator.pop(context);
               },
-              child: const Text('Save Changes'),
+              child: Text(S.of(context, 'saveChanges')),
             ),
           ],
         );
