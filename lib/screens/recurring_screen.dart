@@ -5,6 +5,8 @@ import '../services/local_db.dart';
 import '../utils/formatters.dart';
 import 'add_recurring_screen.dart';
 import 'add_income_screen.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class RecurringScreen extends StatefulWidget {
   const RecurringScreen({super.key});
@@ -38,10 +40,13 @@ class _RecurringScreenState extends State<RecurringScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Income & Bills'),
+        title: Text(S.of(context, 'incomeBills')),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [Tab(text: 'Income'), Tab(text: 'Bills')],
+          tabs: [
+            Tab(text: S.of(context, 'income')),
+            Tab(text: S.of(context, 'bills'))
+          ],
         ),
       ),
       body: TabBarView(
@@ -61,7 +66,9 @@ class _RecurringScreenState extends State<RecurringScreen>
                       AddRecurringScreen(initialIsIncome: isIncomeTab)));
         },
         icon: const Icon(Icons.add),
-        label: Text(_tabController.index == 0 ? 'Add Income' : 'Add Bill'),
+        label: Text(_tabController.index == 0
+            ? S.of(context, 'addIncome')
+            : S.of(context, 'addBill')),
       ),
     );
   }
@@ -75,9 +82,9 @@ class _RecurringScreenState extends State<RecurringScreen>
     if (recurringIncomes.isEmpty && manualIncomes.isEmpty) {
       return _emptyState(
         icon: Icons.account_balance_wallet,
-        title: 'No income added yet',
-        subtitle: 'Add your salary or recurring income to track it here.',
-        buttonLabel: 'Add Income',
+        title: S.of(context, 'noIncomeYet'),
+        subtitle: S.of(context, 'noIncomeSub'),
+        buttonLabel: S.of(context, 'addIncome'),
         onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -90,9 +97,9 @@ class _RecurringScreenState extends State<RecurringScreen>
       padding: const EdgeInsets.all(16),
       children: [
         if (recurringIncomes.isNotEmpty) ...[
-          const Text('Recurring Income',
-              style:
-                  TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(S.of(context, 'recurringIncomeTitle'),
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(height: 8),
           ...recurringIncomes.map((item) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
@@ -103,7 +110,8 @@ class _RecurringScreenState extends State<RecurringScreen>
                           color: Colors.green)),
                   title: Text(item.description,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${item.frequency} (Day ${item.triggerDay})'),
+                  subtitle: Text(
+                      '${S.of(context, item.frequency.toLowerCase())} (${S.of(context, 'day')} ${item.triggerDay})'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -130,9 +138,9 @@ class _RecurringScreenState extends State<RecurringScreen>
           const SizedBox(height: 16),
         ],
         if (manualIncomes.isNotEmpty) ...[
-          const Text('Income History',
-              style:
-                  TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(S.of(context, 'incomeHistory'),
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(height: 8),
           ...manualIncomes.map((income) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
@@ -180,9 +188,9 @@ class _RecurringScreenState extends State<RecurringScreen>
     if (bills.isEmpty) {
       return _emptyState(
         icon: Icons.receipt_long,
-        title: 'No bills added yet',
-        subtitle: 'Keep track of your rent, utilities, and installments.',
-        buttonLabel: 'Add Bill',
+        title: S.of(context, 'noBillsYet'),
+        subtitle: S.of(context, 'noBillsSub'),
+        buttonLabel: S.of(context, 'addBill'),
         onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -209,7 +217,8 @@ class _RecurringScreenState extends State<RecurringScreen>
                     fontWeight: FontWeight.bold,
                     decoration:
                         item.isPaid ? TextDecoration.lineThrough : null)),
-            subtitle: Text('${item.frequency} (Day ${item.triggerDay})'),
+            subtitle: Text(
+                '${S.of(context, item.frequency.toLowerCase())} (${S.of(context, 'day')} ${item.triggerDay})'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

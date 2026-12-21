@@ -471,7 +471,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 builder: (context) => AlertDialog(
                                   title: Text(S.of(context, 'resetIncome')),
                                   content: Text(
-                                      'This will remove all manual incomes for ${DateFormat('MMMM').format(_selectedMonth)} and undo any confirmed recurring incomes.'),
+                                      '${S.of(context, 'resetIncomeBody')} ${DateFormat('MMMM', context.watch<SettingsProvider>().language).format(_selectedMonth)} ${S.of(context, 'resetIncomeBody2')}'),
                                   actions: [
                                     TextButton(
                                         onPressed: () => Navigator.pop(context),
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         db.resetIncomeForMonth(_selectedMonth);
                                         Navigator.pop(context);
                                       },
-                                      child: const Text('Reset'),
+                                      child: Text(S.of(context, 'reset')),
                                     ),
                                   ],
                                 ),
