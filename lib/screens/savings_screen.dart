@@ -18,7 +18,7 @@ class SavingsScreen extends StatelessWidget {
       body: goals.isEmpty
           ? Center(child: Text(S.of(context, 'noGoalsYet')))
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               itemCount: goals.length,
               itemBuilder: (context, i) {
                 final g = goals[i];

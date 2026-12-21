@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/expense.dart';
+import '../utils/strings.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Expense? expense;
@@ -115,7 +116,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.expense == null ? 'Add Expense' : 'Edit Expense'),
+        title: Text(widget.expense == null
+            ? S.of(context, 'addExpense')
+            : S.of(context, 'editExpense')),
         actions: widget.expense != null
             ? [
                 IconButton(
@@ -132,7 +135,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Amount', style: Theme.of(context).textTheme.titleMedium),
+                Text(S.of(context, 'amount'),
+                    style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _amountCtrl,
@@ -147,7 +151,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-                Text('Category',
+                Text(S.of(context, 'category'),
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -157,12 +161,16 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   items: context
                       .read<LocalDb>()
                       .categories
-                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .map((c) => DropdownMenuItem(
+                          value: c,
+                          child: Text(S.category(
+                              context.watch<SettingsProvider>().isArabic, c))))
                       .toList(),
                   onChanged: (v) => setState(() => _category = v!),
                 ),
                 const SizedBox(height: 20),
-                Text('Date', style: Theme.of(context).textTheme.titleMedium),
+                Text(S.of(context, 'date'),
+                    style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: _pickDate,
@@ -174,21 +182,21 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Note (optional)',
+                Text(S.of(context, 'noteOptional'),
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _noteCtrl,
-                  decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'e.g. groceries at Costco'),
+                  decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: S.of(context, 'noteExample')),
                   maxLines: 2,
                 ),
                 SwitchListTile(
-                  title: const Text('Count toward next salary cycle',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  subtitle: const Text('For bills paid early for next cycle'),
+                  title: Text(S.of(context, 'countNextCycle'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text(S.of(context, 'billsPaidEarly')),
                   value: _countNextCycle,
                   onChanged: (val) => setState(() => _countNextCycle = val),
                   contentPadding: EdgeInsets.zero,
@@ -197,8 +205,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _save,
-                    child: const Text('Save Expense',
-                        style: TextStyle(fontSize: 16)),
+                    child: Text(S.of(context, 'saveExpense'),
+                        style: const TextStyle(fontSize: 16)),
                   ),
                 ),
               ],

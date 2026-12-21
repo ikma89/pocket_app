@@ -59,11 +59,18 @@ class LocalDb extends ChangeNotifier {
         'Health',
         'Entertainment',
         'Subscriptions',
+        'Charity',
         'Other'
       ];
       for (var c in defaults) {
         await _categories.add(c);
       }
+    }
+    if (!_state.get('charityAdded', defaultValue: false)) {
+      if (!_categories.values.contains('Charity')) {
+        await _categories.add('Charity');
+      }
+      await _state.put('charityAdded', true);
     }
     if (_wallets.isEmpty) {
       await _wallets.put('main', Wallet(id: 'main', name: 'Main Account'));
@@ -107,6 +114,7 @@ class LocalDb extends ChangeNotifier {
       'Health',
       'Entertainment',
       'Subscriptions',
+      'Charity',
       'Other'
     ];
     for (final c in defaults) {

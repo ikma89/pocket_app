@@ -52,6 +52,8 @@ class ExpenseTile extends StatelessWidget {
         return Icons.subscriptions;
       case 'Savings':
         return Icons.savings;
+      case 'Charity':
+        return Icons.volunteer_activism;
       default:
         return Icons.category;
     }

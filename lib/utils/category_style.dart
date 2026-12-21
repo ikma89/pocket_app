@@ -21,6 +21,8 @@ Color categoryColor(String category) {
       return const Color(0xFF00BBF9);
     case 'Savings':
       return const Color(0xFF2D6A4F);
+    case 'Charity':
+      return const Color(0xFFD4A017);
     default:
       // Custom categories: stable color from the name itself.
       final hues = [0xFF118AB2, 0xFFEF476F, 0xFFFFD166, 0xFF06D6A0, 0xFF9B5DE5];
