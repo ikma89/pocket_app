@@ -69,6 +69,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               final recurring = db.getRecurringItemsForDay(day);
               return [...expenses, ...reminders, ...recurring];
             },
+            rowHeight: 44,
             headerStyle: const HeaderStyle(
                 formatButtonVisible: false, titleCentered: true),
             calendarStyle: const CalendarStyle(
@@ -152,7 +153,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         if (recurring.isNotEmpty) ...[
           _sectionTitle(S.of(context, 'billsRecurring'), Colors.orange),
@@ -393,26 +394,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
         builder: (context, setState) {
           return AlertDialog(
             title: Text(S.of(context, 'addReminder')),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                    controller: titleCtrl,
-                    decoration: InputDecoration(
-                        labelText: S.of(context, 'whatReminder'))),
-                const SizedBox(height: 16),
-                InkWell(
-                  onTap: () async {
-                    final time = await showTimePicker(
-                        context: context, initialTime: selectedTime);
-                    if (time != null) setState(() => selectedTime = time);
-                  },
-                  child: InputDecorator(
-                      decoration:
-                          InputDecoration(labelText: S.of(context, 'time')),
-                      child: Text(selectedTime.format(context))),
-                ),
-              ],
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                      controller: titleCtrl,
+                      decoration: InputDecoration(
+                          labelText: S.of(context, 'whatReminder'))),
+                  const SizedBox(height: 16),
+                  InkWell(
+                    onTap: () async {
+                      final time = await showTimePicker(
+                          context: context, initialTime: selectedTime);
+                      if (time != null) setState(() => selectedTime = time);
+                    },
+                    child: InputDecorator(
+                        decoration:
+                            InputDecoration(labelText: S.of(context, 'time')),
+                        child: Text(selectedTime.format(context))),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(

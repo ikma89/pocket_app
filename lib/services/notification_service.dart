@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter_timezone/flutter_timezone.dart';
 import '../models/recurring_item.dart';
 
 class NotificationService {
@@ -9,6 +10,12 @@ class NotificationService {
 
   static Future<void> init() async {
     tz.initializeTimeZones();
+    try {
+      final localTz = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(localTz.identifier));
+    } catch (e) {
+      // Keep default timezone if reading it fails
+    }
 
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -51,6 +58,14 @@ class NotificationService {
       );
     } catch (e) {
       // Safely ignore scheduling errors on Windows
+    }
+  }
+
+  static Future<void> cancelNotification(int id) async {
+    try {
+      await _plugin.cancel(id);
+    } catch (e) {
+      // Safely ignore on Windows
     }
   }
 

@@ -7,6 +7,7 @@ import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
 import '../utils/bank_alert_parser.dart';
 import 'package:app_settings/app_settings.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../widgets/bank_review_dialog.dart';
 import '../services/local_db.dart';
 import '../utils/pdf_service.dart';
@@ -265,6 +266,14 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(
                       type: AppSettingsType.notification),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.alarm, color: Colors.deepPurple),
+                  title: Text(S.of(context, 'alarmsReminders')),
+                  subtitle: Text(S.of(context, 'allowPocketToNotifyYouOnTime')),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => Permission.scheduleExactAlarm.request(),
                 ),
               ],
             ),

@@ -711,11 +711,14 @@ class LocalDb extends ChangeNotifier {
   List<Reminder> allReminders() => _reminders.values.toList();
   Future<void> addReminder(Reminder r) async {
     await _reminders.put(r.id, r);
+    await NotificationService.scheduleNotification(
+        r.id.hashCode, 'Pocket Reminder', r.title, r.dateTime);
     notifyListeners();
   }
 
   Future<void> deleteReminder(String id) async {
     await _reminders.delete(id);
+    await NotificationService.cancelNotification(id.hashCode);
     notifyListeners();
   }
 
