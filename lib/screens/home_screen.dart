@@ -318,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // RESTORED: Budget Pie Chart Icon
           IconButton(
             icon: const Icon(Icons.pie_chart),
-            tooltip: 'Budgets',
+            tooltip: S.of(context, 'budgets'),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             constraints: const BoxConstraints(),
             onPressed: () => Navigator.push(context,
@@ -326,14 +326,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.account_balance_wallet),
-            tooltip: 'Switch Wallet (${currentWallet.name})',
+            tooltip: '${S.of(context, 'switchWallet')} (${currentWallet.name})',
             padding: const EdgeInsets.symmetric(horizontal: 4),
             constraints: const BoxConstraints(),
             onPressed: () => _showWalletMenu(context, db),
           ),
           IconButton(
             icon: const Icon(Icons.sync_alt),
-            tooltip: 'Bills',
+            tooltip: S.of(context, 'bills'),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             constraints: const BoxConstraints(),
             onPressed: () => Navigator.push(context,
@@ -342,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           IconButton(
             icon: const Icon(Icons.settings),
-            tooltip: 'Settings',
+            tooltip: S.of(context, 'settings'),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             constraints: const BoxConstraints(),
             onPressed: () => Navigator.push(context,

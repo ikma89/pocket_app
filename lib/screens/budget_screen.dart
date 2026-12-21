@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../services/local_db.dart';
 import '../models/budget.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class BudgetScreen extends StatelessWidget {
   const BudgetScreen({super.key});
@@ -14,7 +16,8 @@ class BudgetScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-          title: Text('Budgets for ${DateFormat('MMM yyyy').format(now)}')),
+          title: Text(
+              '${S.of(context, 'budgetsFor')} ${DateFormat('MMM yyyy', context.watch<SettingsProvider>().language).format(now)}')),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: db.categories.length,
@@ -26,11 +29,12 @@ class BudgetScreen extends StatelessWidget {
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
             child: ListTile(
-              title: Text(cat,
+              title: Text(
+                  S.category(context.watch<SettingsProvider>().isArabic, cat),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(currentBudget == null
-                  ? 'No budget set'
-                  : 'AED ${currentBudget.monthlyLimit.toStringAsFixed(2)} / month'),
+                  ? S.of(context, 'noBudgetSet')
+                  : 'AED ${currentBudget.monthlyLimit.toStringAsFixed(2)} ${S.of(context, 'perMonth')}'),
               trailing: IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: () =>
@@ -51,7 +55,8 @@ class BudgetScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Set Budget: $category'),
+        title: Text(
+            '${S.of(context, 'setBudget')}: ${S.category(context.watch<SettingsProvider>().isArabic, category)}'),
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -61,7 +66,7 @@ class BudgetScreen extends StatelessWidget {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(S.of(context, 'cancel'))),
           FilledButton(
             onPressed: () {
               final amt = double.tryParse(ctrl.text);
@@ -77,7 +82,7 @@ class BudgetScreen extends StatelessWidget {
               }
               Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(S.of(context, 'save')),
           ),
         ],
       ),

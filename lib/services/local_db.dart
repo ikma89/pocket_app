@@ -199,7 +199,15 @@ class LocalDb extends ChangeNotifier {
   }
 
   // --- CATEGORIES ---
-  List<String> get categories => _categories.values.toList();
+  List<String> get categories {
+    final list = _categories.values.toList();
+    list.sort((a, b) {
+      if (a == 'Other') return 1;
+      if (b == 'Other') return -1;
+      return 0;
+    });
+    return list;
+  }
 
   Future<void> addCategory(String cat) async {
     await _categories.add(cat);
