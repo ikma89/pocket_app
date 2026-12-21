@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/local_db.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class ManageWalletsScreen extends StatelessWidget {
   const ManageWalletsScreen({super.key});
@@ -8,9 +10,10 @@ class ManageWalletsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
+    context.watch<SettingsProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Wallets')),
+      appBar: AppBar(title: Text(S.of(context, 'myWallets'))),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: db.wallets.length,
@@ -29,42 +32,44 @@ class ManageWalletsScreen extends StatelessWidget {
                 ),
                 if (w.id == db.activeWalletId) ...[
                   const SizedBox(width: 8),
-                  const Chip(
-                    label: Text('Active', style: TextStyle(fontSize: 11)),
+                  Chip(
+                    label: Text(S.of(context, 'active'),
+                        style: const TextStyle(fontSize: 11)),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ],
               ]),
               subtitle: Text(w.accountLast4.isEmpty
-                  ? 'Tap to link a bank account'
-                  : 'Linked account ending ${w.accountLast4}'),
+                  ? S.of(context, 'tapToLink')
+                  : '${S.of(context, 'linkedEnding')} ${w.accountLast4}'),
               onTap: () {
                 final ctrl = TextEditingController(text: w.accountLast4);
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: Text('Link ${w.name}'),
+                    title: Text('${S.of(context, 'link')} ${w.name}'),
                     content: TextField(
                       controller: ctrl,
                       keyboardType: TextInputType.number,
                       maxLength: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Bank account last 4 digits',
+                      decoration: InputDecoration(
+                        labelText: S.of(context, 'bankLast4'),
                         hintText: 'e.g. 1234',
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     actions: [
                       TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Cancel')),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(S.of(context, 'cancel')),
+                      ),
                       FilledButton(
                           onPressed: () {
                             db.setWalletAccountLast4(w.id, ctrl.text.trim());
                             Navigator.pop(context);
                           },
-                          child: const Text('Save')),
+                          child: Text(S.of(context, 'save'))),
                     ],
                   ),
                 );
@@ -77,36 +82,37 @@ class ManageWalletsScreen extends StatelessWidget {
                   else
                     TextButton(
                       onPressed: () => db.setActiveWallet(w.id),
-                      child: const Text('Use'),
+                      child: Text(S.of(context, 'use')),
                     ),
                   IconButton(
                     icon: const Icon(Icons.edit, size: 20),
-                    tooltip: 'Rename wallet',
+                    tooltip: S.of(context, 'renameWallet'),
                     onPressed: () {
                       final ctrl = TextEditingController(text: w.name);
                       showDialog(
                         context: context,
                         builder: (_) => AlertDialog(
-                          title: const Text('Rename Wallet'),
+                          title: Text(S.of(context, 'renameWallet')),
                           content: TextField(
                             controller: ctrl,
                             autofocus: true,
                             textCapitalization: TextCapitalization.words,
-                            decoration: const InputDecoration(
-                              labelText: 'Wallet name',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: S.of(context, 'walletName'),
+                              border: const OutlineInputBorder(),
                             ),
                           ),
                           actions: [
                             TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Cancel')),
+                              onPressed: () => Navigator.pop(context),
+                              child: Text(S.of(context, 'cancel')),
+                            ),
                             FilledButton(
                                 onPressed: () {
                                   db.renameWallet(w.id, ctrl.text);
                                   Navigator.pop(context);
                                 },
-                                child: const Text('Save')),
+                                child: Text(S.of(context, 'save'))),
                           ],
                         ),
                       );
@@ -119,20 +125,20 @@ class ManageWalletsScreen extends StatelessWidget {
                           showDialog(
                             context: context,
                             builder: (dialogContext) => AlertDialog(
-                              title: Text('Delete "${w.name}"?'),
-                              content: const Text(
-                                  'What should happen to this wallet\'s expenses, income and recurring items?'),
+                              title: Text(
+                                  '${S.of(context, 'delete')} "${w.name}"?'),
+                              content: Text(S.of(context, 'deleteWalletBody')),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
-                                  child: const Text('Cancel'),
+                                  child: Text(S.of(context, 'cancel')),
                                 ),
                                 TextButton(
                                   onPressed: () {
                                     db.deleteWallet(w.id, moveDataToMain: true);
                                     Navigator.pop(dialogContext);
                                   },
-                                  child: const Text('Move to Main'),
+                                  child: Text(S.of(context, 'moveToMain')),
                                 ),
                                 FilledButton(
                                   style: FilledButton.styleFrom(
@@ -142,7 +148,7 @@ class ManageWalletsScreen extends StatelessWidget {
                                         moveDataToMain: false);
                                     Navigator.pop(dialogContext);
                                   },
-                                  child: const Text('Delete data too'),
+                                  child: Text(S.of(context, 'deleteDataToo')),
                                 ),
                               ],
                             ),
@@ -160,18 +166,19 @@ class ManageWalletsScreen extends StatelessWidget {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('New Wallet'),
+              title: Text(S.of(context, 'newWallet')),
               content: TextField(
                 controller: ctrl,
-                decoration: const InputDecoration(
-                    labelText: 'Wallet Name (e.g. Cash, Bank)',
-                    border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                    labelText: S.of(context, 'walletName'),
+                    border: const OutlineInputBorder()),
                 textCapitalization: TextCapitalization.words,
               ),
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel')),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(S.of(context, 'cancel')),
+                ),
                 FilledButton(
                     onPressed: () {
                       if (ctrl.text.trim().isNotEmpty) {
@@ -179,13 +186,13 @@ class ManageWalletsScreen extends StatelessWidget {
                         Navigator.pop(context);
                       }
                     },
-                    child: const Text('Add')),
+                    child: Text(S.of(context, 'add'))),
               ],
             ),
           );
         },
         icon: const Icon(Icons.add),
-        label: const Text('Add Wallet'),
+        label: Text(S.of(context, 'addWallet')),
       ),
     );
   }
