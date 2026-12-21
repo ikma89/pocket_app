@@ -6,6 +6,7 @@ import '../services/settings_provider.dart';
 import '../models/expense.dart';
 import '../widgets/expense_tile.dart';
 import '../utils/formatters.dart';
+import '../utils/strings.dart';
 import 'add_expense_screen.dart';
 
 class ExpensesScreen extends StatefulWidget {
@@ -46,7 +47,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final total = expenses.fold(0.0, (s, e) => s + e.amount);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('All Expenses')),
+      appBar: AppBar(title: Text(S.of(context, 'allExpenses'))),
       body: Column(
         children: [
           Padding(
@@ -55,7 +56,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               controller: _searchCtrl,
               onChanged: (val) => setState(() => _searchQuery = val),
               decoration: InputDecoration(
-                hintText: 'Search by note or category...',
+                hintText: S.of(context, 'searchExpenses'),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -90,7 +91,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${expenses.length} transactions'),
+                Text('${expenses.length} ${S.of(context, 'transactions')}'),
                 Text('AED ${formatMoney(total)}',
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16)),
@@ -112,16 +113,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         const SizedBox(height: 16),
                         Text(
                           _searchQuery.isEmpty && _selectedCategory == 'All'
-                              ? 'No expenses yet!'
-                              : 'No matching expenses found.',
+                              ? S.of(context, 'noExpensesYet')
+                              : S.of(context, 'noMatchingExpenses'),
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _searchQuery.isEmpty && _selectedCategory == 'All'
-                              ? 'Tap the + button below to log your first expense.'
-                              : 'Try adjusting your search or filters.',
+                              ? S.of(context, 'tapPlusFirst')
+                              : S.of(context, 'tryAdjustSearch'),
                           style: const TextStyle(color: Colors.grey),
                         ),
                       ],
@@ -148,14 +149,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: const Text('Delete Expense?'),
+                                title: Text(S.of(context, 'deleteExpense')),
                                 content: Text(
                                     'Are you sure you want to delete this ${e.note.isEmpty ? e.category : e.note} expense?'),
                                 actions: [
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.of(context).pop(false),
-                                    child: const Text('Cancel'),
+                                    child: Text(S.of(context, 'cancel')),
                                   ),
                                   FilledButton(
                                     style: FilledButton.styleFrom(
@@ -168,7 +169,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                       }
                                       Navigator.of(context).pop(true);
                                     },
-                                    child: const Text('Delete'),
+                                    child: Text(S.of(context, 'delete')),
                                   ),
                                 ],
                               );
@@ -178,7 +179,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         onDismissed: (direction) {
                           db.deleteExpense(e.id);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Expense deleted')),
+                            SnackBar(
+                                content: Text(S.of(context, 'expenseDeleted'))),
                           );
                         },
                         child: ExpenseTile(
@@ -200,7 +202,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         onPressed: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const AddExpenseScreen())),
         icon: const Icon(Icons.add),
-        label: const Text('Add Expense'),
+        label: Text(S.of(context, 'addExpense')),
       ),
     );
   }
@@ -210,7 +212,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: FilterChip(
-        label: Text(label),
+        label: Text(label == 'All'
+            ? S.of(context, 'all')
+            : S.category(context.watch<SettingsProvider>().isArabic, label)),
         selected: isSelected,
         onSelected: (val) {
           if (context.read<SettingsProvider>().isHapticsEnabled) {

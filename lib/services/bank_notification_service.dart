@@ -115,9 +115,9 @@ class BankNotificationService extends ChangeNotifier {
   /// Called at app start and every time Pocket returns to the screen,
   /// so a killed service restarts itself.
   Future<void> ensureServiceRunning({bool forcePromote = false}) async {
+    if (!Platform.isAndroid) return;
     NotificationsListener.initialize(
         callbackHandle: bankAlertBackgroundCallback);
-    if (!Platform.isAndroid) return;
     if (!await isPermissionGranted()) return;
     await Permission.notification.request();
     final running = await NotificationsListener.isRunning ?? false;

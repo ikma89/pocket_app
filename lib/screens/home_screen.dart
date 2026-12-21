@@ -275,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${S.of(context, 'Hi')}, ${auth.userName}',
+            Text('${S.of(context, 'hi')}, ${auth.userName}',
                 style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
