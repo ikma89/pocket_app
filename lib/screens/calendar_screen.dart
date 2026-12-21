@@ -8,6 +8,8 @@ import '../models/recurring_item.dart';
 import '../models/expense.dart';
 import '../models/income.dart';
 import '../utils/formatters.dart';
+import '../utils/strings.dart';
+import '../services/settings_provider.dart';
 import '../services/notification_service.dart';
 import 'bill_detail_screen.dart';
 
@@ -34,10 +36,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final db = context.watch<LocalDb>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendar & Reminders')),
+      appBar: AppBar(title: Text(S.of(context, 'calendarReminders'))),
       body: Column(
         children: [
           TableCalendar(
+            locale: context.watch<SettingsProvider>().language,
             firstDay: DateTime.utc(2020, 10, 16),
             startingDayOfWeek: StartingDayOfWeek.monday,
             lastDay: DateTime.utc(2030, 3, 14),
@@ -85,8 +88,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 Text(
                   _isMonthView
-                      ? 'Overview for ${DateFormat('MMMM yyyy').format(_focusedDay)}'
-                      : 'Events for ${DateFormat('MMM dd, yyyy').format(_selectedDay ?? _focusedDay)}',
+                      ? '${S.of(context, 'overviewFor')} ${DateFormat('MMMM yyyy', context.watch<SettingsProvider>().language).format(_focusedDay)}'
+                      : '${S.of(context, 'eventsFor')} ${DateFormat('MMM dd, yyyy', context.watch<SettingsProvider>().language).format(_selectedDay ?? _focusedDay)}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextButton.icon(
@@ -96,7 +99,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     });
                   },
                   icon: Icon(_isMonthView ? Icons.view_day : Icons.view_list),
-                  label: Text(_isMonthView ? 'Day View' : 'Month Overview'),
+                  label: Text(_isMonthView
+                      ? S.of(context, 'dayView')
+                      : S.of(context, 'monthOverview')),
                 ),
               ],
             ),
@@ -138,7 +143,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 size: 60,
                 color: Theme.of(context).colorScheme.primary.withAlpha(100)),
             const SizedBox(height: 16),
-            Text('Nothing scheduled for ${DateFormat('MMM dd').format(day)}',
+            Text(
+                '${S.of(context, 'nothingScheduled')} ${DateFormat('MMM dd', context.watch<SettingsProvider>().language).format(day)}',
                 style: const TextStyle(color: Colors.grey, fontSize: 16)),
           ],
         ),
@@ -149,7 +155,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         if (recurring.isNotEmpty) ...[
-          _sectionTitle('Bills & Recurring', Colors.orange),
+          _sectionTitle(S.of(context, 'billsRecurring'), Colors.orange),
           ...recurring.map((r) => Card(
                 color: Colors.orange.withAlpha(10),
                 child: ListTile(
@@ -172,7 +178,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 16),
         ],
         if (expenses.isNotEmpty) ...[
-          _sectionTitle('Expenses', Colors.red),
+          _sectionTitle(S.of(context, 'expenses'), Colors.red),
           ...expenses.map((e) => Card(
                 child: ListTile(
                   leading: const Icon(Icons.receipt, color: Colors.red),
@@ -185,7 +191,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 16),
         ],
         if (incomes.isNotEmpty) ...[
-          _sectionTitle('Income', Colors.green),
+          _sectionTitle(S.of(context, 'income'), Colors.green),
           ...incomes.map((i) => Card(
                 child: ListTile(
                   leading: const Icon(Icons.account_balance_wallet,
@@ -199,7 +205,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 16),
         ],
         if (reminders.isNotEmpty) ...[
-          _sectionTitle('Reminders', Colors.blue),
+          _sectionTitle(S.of(context, 'reminders'), Colors.blue),
           ...reminders.map((r) => Card(
                 color: Colors.blue.withAlpha(10),
                 child: ListTile(
@@ -257,7 +263,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         _buildAccordion(
-          title: 'Upcoming Bills & Installments',
+          title: S.of(context, 'upcomingBills'),
           count: monthBills.length,
           icon: Icons.receipt_long,
           color: Colors.orange,
@@ -277,7 +283,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               .toList(),
         ),
         _buildAccordion(
-          title: 'Daily Expenses',
+          title: S.of(context, 'dailyExpenses'),
           count: monthExpenses.length,
           icon: Icons.shopping_bag,
           color: Colors.red,
@@ -293,7 +299,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               .toList(),
         ),
         _buildAccordion(
-          title: 'Income & Salary',
+          title: S.of(context, 'incomeSalary'),
           count: monthManualIncomes.length + monthRecurringIncome.length,
           icon: Icons.account_balance_wallet,
           color: Colors.green,
@@ -317,7 +323,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ],
         ),
         _buildAccordion(
-          title: 'Reminders',
+          title: S.of(context, 'reminders'),
           count: monthReminders.length,
           icon: Icons.alarm,
           color: Colors.blue,
@@ -356,13 +362,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
           child: Icon(icon, color: color, size: 20),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text('$count items'),
+        subtitle: Text('$count ${S.of(context, 'items')}'),
         children: children.isEmpty
             ? [
-                const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('None this month',
-                        style: TextStyle(color: Colors.grey)))
+                Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(S.of(context, 'noneThisMonth'),
+                        style: const TextStyle(color: Colors.grey)))
               ]
             : children,
       ),
@@ -386,14 +392,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Add Reminder'),
+            title: Text(S.of(context, 'addReminder')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                     controller: titleCtrl,
-                    decoration: const InputDecoration(
-                        labelText: 'What is the reminder?')),
+                    decoration: InputDecoration(
+                        labelText: S.of(context, 'whatReminder'))),
                 const SizedBox(height: 16),
                 InkWell(
                   onTap: () async {
@@ -402,7 +408,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     if (time != null) setState(() => selectedTime = time);
                   },
                   child: InputDecorator(
-                      decoration: const InputDecoration(labelText: 'Time'),
+                      decoration:
+                          InputDecoration(labelText: S.of(context, 'time')),
                       child: Text(selectedTime.format(context))),
                 ),
               ],
@@ -410,7 +417,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel')),
+                  child: Text(S.of(context, 'cancel'))),
               FilledButton(
                 onPressed: () {
                   final title = titleCtrl.text.trim();
@@ -428,7 +435,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   }
                   Navigator.pop(context);
                 },
-                child: const Text('Save'),
+                child: Text(S.of(context, 'save')),
               ),
             ],
           );
