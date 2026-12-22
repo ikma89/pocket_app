@@ -1,9 +1,10 @@
+import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'expenses_screen.dart';
-import 'savings_screen.dart';
 import 'calendar_screen.dart';
+import 'more_screen.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
@@ -34,7 +35,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ar = context.watch<SettingsProvider>().isArabic;
+    final tabs = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home, 'home'),
+      (Icons.receipt_outlined, Icons.receipt, 'expenses'),
+      (Icons.calendar_month_outlined, Icons.calendar_month, 'calendar'),
+      (Icons.grid_view_outlined, Icons.grid_view, 'more'),
+    ];
     return Scaffold(
+      extendBody: true,
       body: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(
           dragDevices: {
@@ -53,32 +62,85 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           children: [
             HomeScreen(onTabChange: _onTabTapped),
             const ExpensesScreen(),
-            const SavingsScreen(),
             const CalendarScreen(),
+            const MoreScreen(),
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        type: BottomNavigationBarType.fixed,
-        items: [
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.home),
-              label: S.tr(context.watch<SettingsProvider>().isArabic, 'home')),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.receipt),
-              label:
-                  S.tr(context.watch<SettingsProvider>().isArabic, 'expenses')),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.savings),
-              label:
-                  S.tr(context.watch<SettingsProvider>().isArabic, 'savings')),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.calendar_month),
-              label:
-                  S.tr(context.watch<SettingsProvider>().isArabic, 'calendar')),
-        ],
+      bottomNavigationBar: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context)
+                  .colorScheme
+                  .surface
+                  .withValues(alpha: 0.72),
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outline
+                      .withValues(alpha: 0.25),
+                ),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < tabs.length; i++)
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _onTabTapped(i),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _currentIndex == i
+                                      ? tabs[i].$2
+                                      : tabs[i].$1,
+                                  color: _currentIndex == i
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  S.tr(ar, tabs[i].$3),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: _currentIndex == i
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    color: _currentIndex == i
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

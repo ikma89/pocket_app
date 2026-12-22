@@ -138,41 +138,6 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.home_work_outlined),
-                  title: Text(S.tr(settings.isArabic, 'rentCheques')),
-                  subtitle: Text(S.of(context, 'trackYearlyRentCheques')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const RentChequesScreen()),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.volunteer_activism_outlined),
-                  title: Text(S.tr(settings.isArabic, 'zakat')),
-                  subtitle: Text(S.of(context, '25AboveNisab')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ZakatScreen()),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.send_outlined),
-                  title: Text(S.tr(settings.isArabic, 'sentAbroad')),
-                  subtitle: Text(S.of(context, 'remittanceTracking')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const RemittancesScreen()),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
                   leading: const Icon(Icons.language),
                   title: Text(S.tr(settings.isArabic, 'language')),
                   subtitle: Text(settings.isArabic ? 'العربية' : 'English'),
