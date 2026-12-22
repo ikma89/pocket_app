@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../utils/formatters.dart';
+import 'package:provider/provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class ZakatScreen extends StatefulWidget {
   const ZakatScreen({super.key});
@@ -49,6 +52,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>();
     final goldValue = _v(_goldGrams) * _v(_goldPrice);
     final silverValue = _v(_silverGrams) * _v(_silverPrice);
     final total =
@@ -58,17 +62,17 @@ class _ZakatScreenState extends State<ZakatScreen> {
     final zakat = due ? total * 0.025 : 0.0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Zakat Calculator')),
+      appBar: AppBar(title: Text(S.of(context, 'zakatCalculator'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _field('Cash & bank balance (AED)', _cash),
-          _field('Gold you own (grams)', _goldGrams),
-          _field('Gold price today (AED per gram)', _goldPrice),
-          _field('Silver you own (grams)', _silverGrams),
-          _field('Silver price today (AED per gram)', _silverPrice),
-          _field('Business goods / investments (AED)', _business),
-          _field('Debts you owe (AED)', _debts),
+          _field(S.of(context, 'cashBankBalance'), _cash),
+          _field(S.of(context, 'goldGrams'), _goldGrams),
+          _field(S.of(context, 'goldPrice'), _goldPrice),
+          _field(S.of(context, 'silverGrams'), _silverGrams),
+          _field(S.of(context, 'silverPrice'), _silverPrice),
+          _field(S.of(context, 'businessGoods'), _business),
+          _field(S.of(context, 'debtsOwe'), _debts),
           const SizedBox(height: 8),
           Card(
             child: Padding(
@@ -76,23 +80,24 @@ class _ZakatScreenState extends State<ZakatScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Zakatable wealth: AED ${formatMoney(total)}'),
+                  Text(
+                      '${S.of(context, 'zakatableWealth')}: AED ${formatMoney(total)}'),
                   const SizedBox(height: 6),
                   Text(nisab > 0
-                      ? 'Nisab (85g gold): AED ${formatMoney(nisab)}'
-                      : 'Enter gold price to see nisab'),
+                      ? '${S.of(context, 'nisabGold')}: AED ${formatMoney(nisab)}'
+                      : S.of(context, 'enterGoldPrice')),
                   const SizedBox(height: 12),
                   Text(
                     due
-                        ? 'Zakat due (2.5%): AED ${formatMoney(zakat)}'
-                        : 'No zakat due — wealth below nisab',
+                        ? '${S.of(context, 'zakatDue')}: AED ${formatMoney(zakat)}'
+                        : S.of(context, 'noZakatDue'),
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Estimate only. Zakat is due after wealth stays above nisab for one lunar year (hawl).',
-                    style: TextStyle(fontSize: 12),
+                  Text(
+                    S.of(context, 'zakatNote'),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ],
               ),
