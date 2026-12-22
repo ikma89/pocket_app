@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -35,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>();
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -47,10 +50,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Icon(Icons.shield,
                   size: 60, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 20),
-              const Text('Welcome to Pocket',
+              Text(S.of(context, 'welcomePocket'),
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              const Text('Create your local secure profile to get started.',
+              Text(S.of(context, 'createProfileSub'),
                   style: TextStyle(color: Colors.grey)),
               const SizedBox(height: 40),
 
@@ -63,10 +66,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               TextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Your Name',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.person)),
+                decoration: InputDecoration(
+                    labelText: S.of(context, 'yourName'),
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.person)),
               ),
               const SizedBox(height: 16),
 
@@ -75,18 +78,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 keyboardType: TextInputType.number,
                 obscureText: true,
                 maxLength: 6,
-                decoration: const InputDecoration(
-                    labelText: 'Create a 4-6 digit PIN',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.lock),
+                decoration: InputDecoration(
+                    labelText: S.of(context, 'createPinLabel'),
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.lock),
                     counterText: ''),
               ),
               const SizedBox(height: 16),
 
-              const Text(
-                'After creating your profile, go to Settings → Recovery Code '
-                'to create a code that can reset your PIN if you forget it. '
-                'You can also unlock with your fingerprint.',
+              Text(
+                S.of(context, 'registerNote'),
                 style: TextStyle(color: Colors.grey),
               ),
 
@@ -98,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 50,
                 child: FilledButton(
                   onPressed: _register,
-                  child: const Text('Create Profile',
+                  child: Text(S.of(context, 'createProfile'),
                       style: TextStyle(fontSize: 16)),
                 ),
               ),

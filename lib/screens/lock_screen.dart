@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:local_auth/local_auth.dart';
 import '../services/auth_provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -16,6 +18,8 @@ class _LockScreenState extends State<LockScreen> {
   String _pin = '';
   String _error = '';
 
+  bool get _ar => context.read<SettingsProvider>().isArabic;
+
   @override
   void initState() {
     super.initState();
@@ -25,7 +29,7 @@ class _LockScreenState extends State<LockScreen> {
   Future<void> _authenticateBiometrics() async {
     try {
       final bool didAuthenticate = await auth.authenticate(
-        localizedReason: 'Unlock Pocket App',
+        localizedReason: S.tr(_ar, 'unlockApp'),
         options: const AuthenticationOptions(stickyAuth: true),
       );
       if (didAuthenticate && mounted) {
@@ -39,7 +43,7 @@ class _LockScreenState extends State<LockScreen> {
     final remaining = authProvider.lockoutRemaining;
     if (remaining > Duration.zero) {
       setState(() {
-        _error = 'Too many attempts. Try again in ${remaining.inSeconds}s';
+        _error = '${S.tr(_ar, 'tooManyAttempts')} ${remaining.inSeconds}s';
         _pin = '';
       });
       return;
@@ -74,8 +78,8 @@ class _LockScreenState extends State<LockScreen> {
       final remaining = authProvider.lockoutRemaining;
       setState(() {
         _error = remaining > Duration.zero
-            ? 'Too many attempts. Try again in ${remaining.inSeconds}s'
-            : 'Incorrect PIN';
+            ? '${S.tr(_ar, 'tooManyAttempts')} ${remaining.inSeconds}s'
+            : S.tr(_ar, 'incorrectPin');
         _pin = '';
       });
     }
@@ -86,14 +90,14 @@ class _LockScreenState extends State<LockScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Forgot PIN?'),
+        title: Text(S.tr(_ar, 'forgotPin')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
               leading: const Icon(Icons.fingerprint),
-              title: const Text('Use fingerprint'),
-              subtitle: const Text('Verify it is you, then set a new PIN'),
+              title: Text(S.tr(_ar, 'useFingerprint')),
+              subtitle: Text(S.tr(_ar, 'verifyThenNewPin')),
               onTap: () {
                 Navigator.pop(context);
                 _resetWithBiometrics();
@@ -101,8 +105,8 @@ class _LockScreenState extends State<LockScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.key_outlined),
-              title: const Text('Enter recovery code'),
-              subtitle: const Text('The code you saved when setting up'),
+              title: Text(S.tr(_ar, 'enterRecoveryCode')),
+              subtitle: Text(S.tr(_ar, 'recoveryCodeSaved')),
               onTap: () {
                 Navigator.pop(context);
                 _showRecoveryCodeDialog();
@@ -113,7 +117,7 @@ class _LockScreenState extends State<LockScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(S.tr(_ar, 'cancel'))),
         ],
       ),
     );
@@ -122,7 +126,7 @@ class _LockScreenState extends State<LockScreen> {
   Future<void> _resetWithBiometrics() async {
     try {
       final bool didAuthenticate = await auth.authenticate(
-        localizedReason: 'Verify to reset your PIN',
+        localizedReason: S.tr(_ar, 'verifyResetPin'),
         options: const AuthenticationOptions(stickyAuth: true),
       );
       if (didAuthenticate && mounted) {
@@ -136,7 +140,7 @@ class _LockScreenState extends State<LockScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Enter Recovery Code'),
+        title: Text(S.tr(_ar, 'enterRecoveryCode')),
         content: TextField(
           controller: codeCtrl,
           textCapitalization: TextCapitalization.characters,
@@ -146,7 +150,7 @@ class _LockScreenState extends State<LockScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(S.tr(_ar, 'cancel'))),
           FilledButton(
             onPressed: () async {
               final authProvider = context.read<AuthProvider>();
@@ -157,12 +161,12 @@ class _LockScreenState extends State<LockScreen> {
                 Navigator.pop(context);
                 _showSetNewPinDialog(newRecoveryCode: newCode);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Incorrect code!'),
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(S.tr(_ar, 'incorrectCode')),
                     backgroundColor: Colors.red));
               }
             },
-            child: const Text('Verify'),
+            child: Text(S.tr(_ar, 'verify')),
           ),
         ],
       ),
@@ -175,7 +179,7 @@ class _LockScreenState extends State<LockScreen> {
       context: context,
       barrierDismissible: newRecoveryCode == null,
       builder: (context) => AlertDialog(
-        title: const Text('Set New PIN'),
+        title: Text(S.tr(_ar, 'setNewPin')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -184,13 +188,12 @@ class _LockScreenState extends State<LockScreen> {
               keyboardType: TextInputType.number,
               obscureText: true,
               maxLength: 6,
-              decoration: const InputDecoration(
-                  labelText: 'New 4-6 digit PIN', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: S.tr(_ar, 'newPinLabel'), border: const OutlineInputBorder()),
             ),
             if (newRecoveryCode != null) ...[
               const SizedBox(height: 16),
-              const Text(
-                  'Your old recovery code is used up. Save this new one:'),
+              Text(S.tr(_ar, 'oldCodeUsedUp')),
               const SizedBox(height: 8),
               SelectableText(newRecoveryCode,
                   style: const TextStyle(
@@ -199,12 +202,12 @@ class _LockScreenState extends State<LockScreen> {
                       letterSpacing: 2)),
               TextButton.icon(
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('Copy new code'),
+                label: Text(S.tr(_ar, 'copyNewCode')),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: newRecoveryCode));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                           content: Text(
                               'New recovery code copied. Paste it somewhere safe.')),
                     );
@@ -222,7 +225,7 @@ class _LockScreenState extends State<LockScreen> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Save PIN'),
+            child: Text(S.tr(_ar, 'savePin')),
           ),
         ],
       ),
@@ -232,6 +235,7 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    context.watch<SettingsProvider>();
 
     return Scaffold(
       body: SafeArea(
@@ -248,7 +252,7 @@ class _LockScreenState extends State<LockScreen> {
                           size: 60,
                           color: Theme.of(context).colorScheme.primary),
                       const SizedBox(height: 16),
-                      const Text('Enter PIN',
+                      Text(S.of(context, 'enterPin'),
                           style: TextStyle(
                               fontSize: 24, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
@@ -321,7 +325,7 @@ class _LockScreenState extends State<LockScreen> {
                       const SizedBox(height: 24),
                       TextButton(
                         onPressed: _showForgotPinDialog,
-                        child: const Text('Forgot PIN?'),
+                        child: Text(S.of(context, 'forgotPin')),
                       ),
                       const SizedBox(height: 32),
                     ],
