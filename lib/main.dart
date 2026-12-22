@@ -17,6 +17,8 @@ import 'services/debts.dart';
 import 'services/widget_service.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'package:hive/hive.dart';
 import 'screens/lock_screen.dart';
 import 'screens/add_expense_screen.dart';
 import 'screens/add_income_screen.dart';
@@ -43,6 +45,8 @@ void main() async {
   await remittances.init();
   final debts = DebtsService();
   await debts.init();
+  final onboardBox = await Hive.openBox('onboarding');
+  final onboardDone = onboardBox.get('done', defaultValue: false) as bool;
 
   // Auto-lock: if the app stays in the background for over a minute,
 // require the PIN again when it comes back.
@@ -137,6 +141,7 @@ void main() async {
         ChangeNotifierProvider.value(value: rentCheques),
         ChangeNotifierProvider.value(value: remittances),
         ChangeNotifierProvider.value(value: debts),
+        Provider<bool>.value(value: onboardDone),
       ],
       child: const PocketApp(),
     ),
@@ -253,11 +258,16 @@ class PocketApp extends StatelessWidget {
           ),
         );
       },
+      routes: {
+        '/home': (_) => const MainNavigationScreen(),
+      },
       home: !auth.isSetup
           ? const RegisterScreen()
           : (auth.isLockEnabled && !auth.isUnlocked
               ? const LockScreen()
-              : const MainNavigationScreen()),
+              : (context.read<bool>()
+                  ? const MainNavigationScreen()
+                  : const OnboardingScreen())),
     );
   }
 }

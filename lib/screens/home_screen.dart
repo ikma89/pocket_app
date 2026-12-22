@@ -37,6 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedMonth = DateTime.now();
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
+  bool _upcomingOpen = true;
+  bool _recentOpen = true;
   String _liveText = "";
 
   void _listen() async {
@@ -724,186 +726,183 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
             const TipsCard(),
             const SizedBox(height: 20),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(S.of(context, 'upcoming'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold)),
-                          IconButton(
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              icon: const Icon(Icons.arrow_forward, size: 16),
-                              onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const RecurringScreen()))),
-                        ]),
-                    const SizedBox(height: 8),
-                    if (upcomingItems.isEmpty)
-                      Text(S.of(context, 'nothingDue'),
-                          style: TextStyle(color: Colors.grey, fontSize: 13))
-                    else
-                      ...upcomingItems.map((b) => InkWell(
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => BillDetailScreen(item: b))),
-                          child: Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                  color: b.isIncome
-                                      ? Colors.green.withAlpha(20)
-                                      : Colors.orange.withAlpha(20),
-                                  borderRadius: BorderRadius.circular(8)),
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(b.description,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis),
-                                    Text(
-                                        'Next: ${DateFormat('MMM dd').format(db.getNextDueDate(b))} • AED ${formatMoney(b.amount)}',
-                                        style: TextStyle(
-                                            color: b.isIncome
-                                                ? Colors.green
-                                                : Colors.orange,
-                                            fontSize: 12)),
-                                    if (b.paymentCount != null)
-                                      Text(
-                                          '${b.paymentsMade}/${b.paymentCount} Paid',
-                                          style: TextStyle(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface
-                                                  .withAlpha(150),
-                                              fontSize: 11)),
-                                    if (b.isIncome && b.paymentCount == null)
-                                      Align(
-                                          alignment: Alignment.centerRight,
-                                          child: b.autoRecord
-                                              ? const Text('⚡ Auto-recording',
-                                                  style: TextStyle(
-                                                      fontSize: 10,
-                                                      color: Colors.grey,
-                                                      fontStyle:
-                                                          FontStyle.italic))
-                                              : TextButton.icon(
-                                                  style: TextButton.styleFrom(
-                                                      padding: EdgeInsets.zero,
-                                                      minimumSize:
-                                                          const Size(0, 20),
-                                                      tapTargetSize:
-                                                          MaterialTapTargetSize
-                                                              .shrinkWrap),
-                                                  onPressed: () {
-                                                    db.togglePaidStatus(b);
-                                                    ScaffoldMessenger
-                                                            .of(context)
-                                                        .showSnackBar(SnackBar(
-                                                            content: const Text(
-                                                                'Income confirmed'),
-                                                            action: SnackBarAction(
-                                                                label: 'Undo',
-                                                                onPressed: () =>
-                                                                    db.togglePaidStatus(
-                                                                        b))));
-                                                  },
-                                                  icon: const Icon(
-                                                      Icons.check_circle,
-                                                      size: 14,
-                                                      color: Colors.green),
-                                                  label: Text(
-                                                      S.of(context, 'confirm'),
-                                                      style: TextStyle(
-                                                          fontSize: 11,
-                                                          color:
-                                                              Colors.green)))),
-                                  ])))),
-                    const Divider(),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(S.of(context, 'total'),
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 13)),
-                          Text('AED ${formatMoney(db.totalUnpaidBills())}',
-                              style: const TextStyle(
-                                  color: Colors.orange,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13))
-                        ]),
-                  ])),
-              const SizedBox(width: 16),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(S.of(context, 'recent'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold)),
-                          IconButton(
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              icon: const Icon(Icons.arrow_forward, size: 16),
-                              onPressed: () => widget.onTabChange(1)),
-                        ]),
-                    const SizedBox(height: 8),
-                    if (recent.isEmpty)
-                      Text(S.of(context, 'noExpensesYet'),
-                          style: TextStyle(color: Colors.grey, fontSize: 13))
-                    else
-                      ...recent.map((e) => Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                              color: Colors.red.withAlpha(20),
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(e.note.isEmpty ? e.category : e.note,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis),
-                                Text('AED ${formatMoney(e.amount)}',
-                                    style: const TextStyle(
-                                        color: Colors.red, fontSize: 12)),
-                              ]))),
-                    const Divider(),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(S.of(context, 'total'),
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 13)),
-                          Text('AED ${formatMoney(totalSpent)}',
-                              style: const TextStyle(
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13))
-                        ]),
-                  ])),
-            ]),
+            InkWell(
+              onTap: () => setState(() => _upcomingOpen = !_upcomingOpen),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(children: [
+                    Text(S.of(context, 'upcoming'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: _upcomingOpen ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 250),
+                      child: const Icon(Icons.keyboard_arrow_down, size: 20),
+                    ),
+                  ]),
+                  IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: const Icon(Icons.arrow_forward, size: 18),
+                      onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RecurringScreen()))),
+                ]),
+            ),
+            AnimatedCrossFade(
+              duration: const Duration(milliseconds: 300),
+              crossFadeState: _upcomingOpen
+                  ? CrossFadeState.showFirst
+                  : CrossFadeState.showSecond,
+              secondChild: const SizedBox.shrink(),
+              firstChild: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+            const SizedBox(height: 8),
+            if (upcomingItems.isEmpty)
+              Text(S.of(context, 'nothingDue'),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13))
+            else
+              Card(
+                child: Column(
+                  children: [
+                    for (final b in upcomingItems.take(3))
+                      ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: (b.isIncome
+                                  ? Colors.green
+                                  : Colors.orange)
+                              .withValues(alpha: 0.15),
+                          child: Icon(
+                              b.isIncome
+                                  ? Icons.arrow_downward
+                                  : Icons.receipt_long_outlined,
+                              color:
+                                  b.isIncome ? Colors.green : Colors.orange,
+                              size: 20),
+                        ),
+                        title: Text(b.description,
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(
+                            '${DateFormat('MMM dd').format(db.getNextDueDate(b))}${b.paymentCount != null ? ' • ${b.paymentsMade}/${b.paymentCount}' : ''}'),
+                        trailing: Text('AED ${formatMoney(b.amount)}',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                    b.isIncome ? Colors.green : Colors.orange)),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => BillDetailScreen(item: b))),
+                      ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(S.of(context, 'total'),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                            Text('AED ${formatMoney(db.totalUnpaidBills())}',
+                                style: const TextStyle(
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.bold))
+                          ]),
+                    ),
+                  ],
+                ),
+              ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            InkWell(
+              onTap: () => setState(() => _recentOpen = !_recentOpen),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(children: [
+                    Text(S.of(context, 'recent'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: _recentOpen ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 250),
+                      child: const Icon(Icons.keyboard_arrow_down, size: 20),
+                    ),
+                  ]),
+                  IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: const Icon(Icons.arrow_forward, size: 18),
+                      onPressed: () => widget.onTabChange(1)),
+                ]),
+            ),
+            AnimatedCrossFade(
+              duration: const Duration(milliseconds: 300),
+              crossFadeState: _recentOpen
+                  ? CrossFadeState.showFirst
+                  : CrossFadeState.showSecond,
+              secondChild: const SizedBox.shrink(),
+              firstChild: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+            const SizedBox(height: 8),
+            if (recent.isEmpty)
+              Text(S.of(context, 'noExpensesYet'),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13))
+            else
+              Card(
+                child: Column(
+                  children: [
+                    for (final e in recent)
+                      ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor:
+                              Colors.red.withValues(alpha: 0.12),
+                          child: const Icon(Icons.receipt_outlined,
+                              color: Colors.red, size: 20),
+                        ),
+                        title: Text(e.note.isEmpty ? e.category : e.note,
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(DateFormat('MMM dd').format(e.date)),
+                        trailing: Text('AED ${formatMoney(e.amount)}',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.red)),
+                      ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(S.of(context, 'total'),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                            Text('AED ${formatMoney(totalSpent)}',
+                                style: const TextStyle(
+                                    color: Colors.red,
+                                    fontWeight: FontWeight.bold))
+                          ]),
+                    ),
+                  ],
+                ),
+              ),
+                ],
+              ),
+            ),
             const SizedBox(height: 100),
           ],
         ),
