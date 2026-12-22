@@ -43,7 +43,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       (Icons.grid_view_outlined, Icons.grid_view, 'more'),
     ];
     return Scaffold(
-      extendBody: true,
       body: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(
           dragDevices: {
@@ -73,10 +72,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surface
-                  .withValues(alpha: 0.72),
+              color:
+                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.72),
               border: Border(
                 top: BorderSide(
                   color: Theme.of(context)
@@ -104,9 +101,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  _currentIndex == i
-                                      ? tabs[i].$2
-                                      : tabs[i].$1,
+                                  _currentIndex == i ? tabs[i].$2 : tabs[i].$1,
                                   color: _currentIndex == i
                                       ? Theme.of(context).colorScheme.primary
                                       : Theme.of(context)
@@ -122,9 +117,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                         ? FontWeight.bold
                                         : FontWeight.normal,
                                     color: _currentIndex == i
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .primary
+                                        ? Theme.of(context).colorScheme.primary
                                         : Theme.of(context)
                                             .colorScheme
                                             .onSurfaceVariant,

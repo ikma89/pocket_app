@@ -42,11 +42,18 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
 
     int colorIndex = 0;
     final sections = categoryData.entries.map((entry) {
-      final color = categoryColor(entry.key);
+      var color = categoryColor(entry.key);
+      if (Theme.of(context).brightness == Brightness.dark) {
+        final hsl = HSLColor.fromColor(color);
+        color = hsl
+            .withLightness((hsl.lightness * 0.72).clamp(0.0, 1.0))
+            .withSaturation((hsl.saturation * 1.15).clamp(0.0, 1.0))
+            .toColor();
+      }
       colorIndex++;
 
       final isTouched = colorIndex - 1 == touchedIndex;
-      final radius = isTouched ? 50.0 : 40.0;
+      final radius = isTouched ? 58.0 : 40.0;
 
       // FIXED: Removed the unused 'percentage' variable that caused the error
 
@@ -55,8 +62,11 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
         value: entry.value,
         title: isTouched ? 'AED ${formatMoney(entry.value)}' : '',
         radius: radius,
-        titleStyle: const TextStyle(
-            fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+        titlePositionPercentageOffset: 1.35,
+        titleStyle: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).colorScheme.onSurface),
       );
     }).toList();
 
