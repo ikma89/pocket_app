@@ -14,6 +14,7 @@ import '../widgets/spending_pie_chart.dart';
 import '../widgets/quick_add_sheet.dart';
 import '../widgets/calculator_sheet.dart';
 import '../widgets/tips_card.dart';
+import '../utils/category_style.dart';
 import '../models/savings_goal.dart';
 import '../utils/formatters.dart';
 import '../utils/voice_parser.dart';
@@ -283,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 92,
+        toolbarHeight: 112,
         title: Row(
           children: [
             CircleAvatar(
@@ -310,6 +311,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           fontSize: 22, fontWeight: FontWeight.bold)),
+                  Text(
+                      DateFormat('EEEE, d MMMM yyyy',
+                              context.watch<SettingsProvider>().language)
+                          .format(DateTime.now()),
+                      style: TextStyle(
+                          fontSize: 13,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant)),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -868,10 +878,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     for (final e in recent)
                       ListTile(
                         leading: CircleAvatar(
-                          backgroundColor:
-                              Colors.red.withValues(alpha: 0.12),
-                          child: const Icon(Icons.receipt_outlined,
-                              color: Colors.red, size: 20),
+                          backgroundColor: categoryColor(e.category)
+                              .withValues(alpha: 0.15),
+                          child: Icon(
+                              IconData(db.getCategoryIcon(e.category),
+                                  fontFamily: 'MaterialIcons'),
+                              color: categoryColor(e.category),
+                              size: 20),
                         ),
                         title: Text(e.note.isEmpty ? e.category : e.note,
                             maxLines: 1, overflow: TextOverflow.ellipsis),
