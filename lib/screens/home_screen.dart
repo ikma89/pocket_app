@@ -417,12 +417,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     leading: const Icon(Icons.notifications_active,
                         color: Colors.white),
                     title: Text(
-                      '${bankAlerts.pending.length} bank transaction(s) waiting',
+                      '${bankAlerts.pending.length} ${S.of(context, 'bankWaiting')}',
                       style: const TextStyle(
                           color: Colors.white, fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text(
-                      'Tap to review and add to Pocket',
+                    subtitle: Text(
+                      S.of(context, 'tapReview'),
                       style: TextStyle(color: Colors.white70),
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios,

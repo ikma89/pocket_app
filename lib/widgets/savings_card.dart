@@ -60,7 +60,7 @@ class SavingsCard extends StatelessWidget {
                       builder: (context) => AlertDialog(
                         title: Text(S.of(context, 'deleteGoal')),
                         content: Text(
-                            'Are you sure you want to delete "${goal.name}"? This cannot be undone.'),
+                            '${S.of(context, 'deleteGoalBody')} "${goal.name}"?'),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.pop(context),

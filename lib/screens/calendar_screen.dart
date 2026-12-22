@@ -276,7 +276,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             builder: (_) => BillDetailScreen(item: b))),
                     title: Text(b.description,
                         style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('Day ${b.triggerDay} • ${b.frequency}'),
+                    subtitle: Text('${S.of(context, 'day')} ${b.triggerDay} • ${S.tr(context.read<SettingsProvider>().isArabic, b.frequency.toLowerCase())}'),
                     trailing: Text('AED ${formatMoney(b.amount)}',
                         style: const TextStyle(
                             color: Colors.orange, fontWeight: FontWeight.bold)),
@@ -316,7 +316,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ...monthRecurringIncome.map((i) => ListTile(
                   title: Text(i.description,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('Recurring • Day ${i.triggerDay}'),
+                  subtitle: Text('${S.of(context, 'recurring')} • ${S.of(context, 'day')} ${i.triggerDay}'),
                   trailing: Text('AED ${formatMoney(i.amount)}',
                       style: const TextStyle(
                           color: Colors.green, fontWeight: FontWeight.bold)),
