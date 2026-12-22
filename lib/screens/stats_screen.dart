@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../services/local_db.dart';
+import '../services/settings_provider.dart';
+import '../utils/formatters.dart';
+import '../utils/category_style.dart';
+import '../utils/strings.dart';
+
+class StatsScreen extends StatefulWidget {
+  const StatsScreen({super.key});
+
+  @override
+  State<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends State<StatsScreen> {
+  int _period = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final db = context.watch<LocalDb>();
+    final ar = context.watch<SettingsProvider>().isArabic;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    late DateTime start;
+    late DateTime end;
+    switch (_period) {
+      case 1:
+        end = db.cycleStart(now);
+        start = db.cycleStart(end.subtract(const Duration(days: 1)));
+        break;
+      case 2:
+        end = db.cycleEnd(now);
+        var s = db.cycleStart(now);
+        for (var i = 0; i < 2; i++) {
+          s = db.cycleStart(s.subtract(const Duration(days: 1)));
+        }
+        start = s;
+        break;
+      case 3:
+        start = DateTime(now.year, 1, 1);
+        end = DateTime(now.year + 1, 1, 1);
+        break;
+      default:
+        start = db.cycleStart(now);
+        end = db.cycleEnd(now);
+    }
+
+    final expenses = db
+        .allExpenses()
+        .where((e) =>
+            e.walletId == db.activeWalletId &&
+            !e.date.isBefore(start) &&
+            e.date.isBefore(end))
+        .toList();
+    final total = expenses.fold(0.0, (s, e) => s + e.amount);
+    final days = (end.isAfter(today) ? today.add(const Duration(days: 1)) : end)
+        .difference(start)
+        .inDays
+        .clamp(1, 400);
+    final dailyAvg = total / days;
+
+    final byDay = <DateTime, double>{};
+    final byCat = <String, double>{};
+    for (final e in expenses) {
+      final d = DateTime(e.date.year, e.date.month, e.date.day);
+      byDay[d] = (byDay[d] ?? 0) + e.amount;
+      byCat[e.category] = (byCat[e.category] ?? 0) + e.amount;
+    }
+    var highestDay = 0.0;
+    DateTime? highestDate;
+    byDay.forEach((d, v) {
+      if (v > highestDay) {
+        highestDay = v;
+        highestDate = d;
+      }
+    });
+    final cats = byCat.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final biggest = [...expenses]
+      ..sort((a, b) => b.amount.compareTo(a.amount));
+
+    final labels = ['thisCycle', 'lastCycle', 'last3Cycles', 'thisYear'];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(S.tr(ar, 'stats'))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        children: [
+          SegmentedButton<int>(
+            segments: [
+              for (var i = 0; i < labels.length; i++)
+                ButtonSegment(value: i, label: Text(S.tr(ar, labels[i]))),
+            ],
+            selected: {_period},
+            onSelectionChanged: (s) => setState(() => _period = s.first),
+          ),
+          const SizedBox(height: 16),
+          if (expenses.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 40),
+              child: Center(child: Text(S.tr(ar, 'noData'))),
+            )
+          else ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.tr(ar, 'totalSpent'),
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Text('AED ${formatMoney(total)}',
+                        style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary)),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(S.tr(ar, 'dailyAverage')),
+                        Text('AED ${formatMoney(dailyAvg)}',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                            '${S.tr(ar, 'highestDay')}${highestDate == null ? '' : ' (${DateFormat('d MMM', ar ? 'ar' : 'en').format(highestDate!)})'}'),
+                        Text('AED ${formatMoney(highestDay)}',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    for (final c in cats) ...[
+                      Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                                color: categoryColor(c.key),
+                                shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(S.category(ar, c.key))),
+                          Text('AED ${formatMoney(c.value)}',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: total <= 0 ? 0 : c.value / total,
+                          minHeight: 8,
+                          color: categoryColor(c.key),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(S.tr(ar, 'biggestExpenses'),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            for (final e in biggest.take(5))
+              Card(
+                child: ListTile(
+                  leading: Icon(Icons.receipt_long_outlined,
+                      color: categoryColor(e.category)),
+                  title: Text(e.note.isEmpty
+                      ? S.category(ar, e.category)
+                      : e.note),
+                  subtitle: Text(DateFormat('d MMM yyyy', ar ? 'ar' : 'en')
+                      .format(e.date)),
+                  trailing: Text('AED ${formatMoney(e.amount)}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}

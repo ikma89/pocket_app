@@ -8,6 +8,7 @@ import 'rent_cheques_screen.dart';
 import 'zakat_screen.dart';
 import 'remittances_screen.dart';
 import 'settings_screen.dart';
+import 'stats_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -21,6 +22,7 @@ class MoreScreen extends StatelessWidget {
       (Icons.home_work_outlined, 'rentCheques', const RentChequesScreen()),
       (Icons.volunteer_activism_outlined, 'zakat', const ZakatScreen()),
       (Icons.send_outlined, 'moneySentAbroad', const RemittancesScreen()),
+      (Icons.bar_chart_outlined, 'stats', const StatsScreen()),
       (Icons.settings_outlined, 'settings', const SettingsScreen()),
     ];
     return Scaffold(
