@@ -8,6 +8,8 @@ import '../services/remittances.dart';
 import '../utils/formatters.dart';
 import '../services/local_db.dart';
 import '../models/expense.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class RemittancesScreen extends StatelessWidget {
   const RemittancesScreen({super.key});
@@ -15,8 +17,9 @@ class RemittancesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final svc = context.watch<RemittancesService>();
+    context.watch<SettingsProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Money Sent Abroad')),
+      appBar: AppBar(title: Text(S.of(context, 'moneySentAbroad'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _add(context),
         child: const Icon(Icons.add),
@@ -27,15 +30,15 @@ class RemittancesScreen extends StatelessWidget {
           Card(
             child: ListTile(
               title: Text(
-                  'Sent this year: AED ${formatMoney(svc.totalSentThisYear)}'),
-              subtitle: const Text('Including fees'),
+                  '${S.of(context, 'sentThisYear')}: AED ${formatMoney(svc.totalSentThisYear)}'),
+              subtitle: Text(S.of(context, 'includingFees')),
             ),
           ),
           const SizedBox(height: 12),
           if (svc.items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 40),
-              child: Center(child: Text('No remittances logged yet')),
+            Padding(
+              padding: const EdgeInsets.only(top: 40),
+              child: Center(child: Text(S.of(context, 'noRemittances'))),
             ),
           for (final r in svc.items)
             Card(
@@ -44,7 +47,7 @@ class RemittancesScreen extends StatelessWidget {
                 title: Text(
                     'AED ${formatMoney(r.sentAed)} → ${r.currency} ${formatMoney(r.received)}'),
                 subtitle: Text(
-                    '${r.recipient} • ${DateFormat('d MMM yyyy').format(r.date)}\nRate ${r.rate.toStringAsFixed(4)} • Fee AED ${formatMoney(r.fee)}'),
+                    '${r.recipient} • ${DateFormat('d MMM yyyy', context.watch<SettingsProvider>().language).format(r.date)}\n${S.of(context, 'rate')} ${r.rate.toStringAsFixed(4)} • ${S.of(context, 'fee')} AED ${formatMoney(r.fee)}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
                   onPressed: () => svc.delete(r.id),
@@ -62,12 +65,12 @@ class RemittancesScreen extends StatelessWidget {
     final currency = TextEditingController(text: 'PKR');
     final fee = TextEditingController();
     final recipient = TextEditingController();
-    var rateNote = 'Manual rate — not fetched';
+    var rateNote = S.tr(context.read<SettingsProvider>().isArabic, 'manualRate');
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Log remittance'),
+          title: Text(S.tr(context.read<SettingsProvider>().isArabic, 'logRemittance')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -77,18 +80,18 @@ class RemittancesScreen extends StatelessWidget {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration:
-                      const InputDecoration(labelText: 'Amount sent (AED)'),
+                      InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'amountSent')),
                 ),
                 TextField(
                   controller: received,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration:
-                      const InputDecoration(labelText: 'Amount received'),
+                      InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'amountReceived')),
                 ),
                 DropdownButtonFormField<String>(
                   value: currency.text,
-                  decoration: const InputDecoration(labelText: 'Currency'),
+                  decoration: InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'currency')),
                   items: [
                     'PKR',
                     'INR',
@@ -126,7 +129,7 @@ class RemittancesScreen extends StatelessWidget {
                   children: [
                     OutlinedButton.icon(
                       icon: const Icon(Icons.cloud_download_outlined),
-                      label: const Text('Fetch rate'),
+                      label: Text(S.tr(context.read<SettingsProvider>().isArabic, 'fetchRate')),
                       onPressed: () async {
                         final box = await Hive.openBox('remittances');
                         if (box.get('fetchWarned', defaultValue: false) !=
@@ -136,15 +139,14 @@ class RemittancesScreen extends StatelessWidget {
                             context: ctx,
                             builder: (dctx) => StatefulBuilder(
                               builder: (dctx, setD) => AlertDialog(
-                                title: const Text('Fetch exchange rate?'),
+                                title: Text(S.tr(context.read<SettingsProvider>().isArabic, 'fetchRateTitle')),
                                 content: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Text(
-                                        'Pocket will connect to the internet once to get today\'s rate. Nothing about you or your money is sent.'),
+                                    Text(S.tr(context.read<SettingsProvider>().isArabic, 'fetchRateBody')),
                                     CheckboxListTile(
                                       contentPadding: EdgeInsets.zero,
-                                      title: const Text('Don\'t show again'),
+                                      title: Text(S.tr(context.read<SettingsProvider>().isArabic, 'dontShowAgain')),
                                       value: dontShow,
                                       onChanged: (v) =>
                                           setD(() => dontShow = v ?? false),
@@ -155,11 +157,11 @@ class RemittancesScreen extends StatelessWidget {
                                   TextButton(
                                       onPressed: () =>
                                           Navigator.pop(dctx, false),
-                                      child: const Text('Cancel')),
+                                      child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'cancel'))),
                                   FilledButton(
                                       onPressed: () =>
                                           Navigator.pop(dctx, true),
-                                      child: const Text('Fetch')),
+                                      child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'fetch'))),
                                 ],
                               ),
                             ),
@@ -167,7 +169,7 @@ class RemittancesScreen extends StatelessWidget {
                           if (go != true) return;
                           if (dontShow) await box.put('fetchWarned', true);
                         }
-                        setLocal(() => rateNote = 'Fetching...');
+                        setLocal(() => rateNote = S.tr(context.read<SettingsProvider>().isArabic, 'fetching'));
                         try {
                           final res = await http.get(Uri.parse(
                               'https://open.er-api.com/v6/latest/AED'));
@@ -179,14 +181,14 @@ class RemittancesScreen extends StatelessWidget {
                           if (rate != null && sentVal != null) {
                             received.text = (sentVal * rate).toStringAsFixed(2);
                             setLocal(() => rateNote =
-                                'Fetched ${DateFormat('HH:mm').format(DateTime.now())} • 1 AED = $rate $code');
+                                '${S.tr(context.read<SettingsProvider>().isArabic, 'fetched')} ${DateFormat('HH:mm').format(DateTime.now())} • 1 AED = $rate $code');
                           } else {
                             setLocal(() => rateNote =
-                                'Enter amount + valid currency first');
+                                S.tr(context.read<SettingsProvider>().isArabic, 'enterAmountFirst'));
                           }
                         } catch (_) {
                           setLocal(
-                              () => rateNote = 'Fetch failed — manual rate');
+                              () => rateNote = S.tr(context.read<SettingsProvider>().isArabic, 'fetchFailed'));
                         }
                       },
                     ),
@@ -200,12 +202,12 @@ class RemittancesScreen extends StatelessWidget {
                   controller: fee,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Fee (AED)'),
+                  decoration: InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'feeAed')),
                 ),
                 TextField(
                   controller: recipient,
                   decoration:
-                      const InputDecoration(labelText: 'Sent to (name)'),
+                      InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'sentTo')),
                 ),
               ],
             ),
@@ -213,10 +215,10 @@ class RemittancesScreen extends StatelessWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+                child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'cancel'))),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Save')),
+                child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'save'))),
           ],
         ),
       ),
@@ -243,16 +245,15 @@ class RemittancesScreen extends StatelessWidget {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setLocal) => AlertDialog(
-            title: const Text('Deduct from budget?'),
+            title: Text(S.tr(context.read<SettingsProvider>().isArabic, 'deductTitle')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                    'Add this as an expense so it counts in Spent and your budget.'),
+                Text(S.tr(context.read<SettingsProvider>().isArabic, 'deductBody')),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: walletId,
-                  decoration: const InputDecoration(labelText: 'Wallet'),
+                  decoration: InputDecoration(labelText: S.tr(context.read<SettingsProvider>().isArabic, 'walletName')),
                   items: db.wallets
                       .map((w) =>
                           DropdownMenuItem(value: w.id, child: Text(w.name)))
@@ -264,10 +265,10 @@ class RemittancesScreen extends StatelessWidget {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Skip')),
+                  child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'skip'))),
               FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Deduct')),
+                  child: Text(S.tr(context.read<SettingsProvider>().isArabic, 'deduct'))),
             ],
           ),
         ),
