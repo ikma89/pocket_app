@@ -5,6 +5,8 @@ import '../models/recurring_item.dart';
 import '../services/local_db.dart';
 import '../services/notification_service.dart';
 import '../utils/formatters.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class AddRecurringScreen extends StatefulWidget {
   final RecurringItem? existingItem;
@@ -110,6 +112,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
   }
 
   Widget build(BuildContext context) {
+    final ar = context.watch<SettingsProvider>().isArabic;
     final principal = double.tryParse(_principalCtrl.text) ?? 0;
     final interest = double.tryParse(_interestCtrl.text) ?? 0;
     int count = int.tryParse(_countCtrl.text) ?? 1;
@@ -122,8 +125,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.existingItem == null
-            ? 'Add ${_isIncome ? 'Income' : 'Bill'}'
-            : 'Edit ${_isIncome ? 'Income' : 'Bill'}'),
+            ? S.tr(ar, _isIncome ? 'addIncome' : 'addBill')
+            : S.tr(ar, _isIncome ? 'editIncome' : 'editBill')),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -134,21 +137,19 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
               TextFormField(
                 controller: _descCtrl,
                 decoration: InputDecoration(
-                    labelText: _isIncome
-                        ? 'Source (e.g. Salary)'
-                        : 'Description (e.g. Rent)',
+                    labelText: S.tr(ar, _isIncome ? 'sourceExample' : 'descriptionExample'),
                     border: const OutlineInputBorder(),
                     prefixIcon: const Icon(Icons.description)),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
+                validator: (v) => v!.isEmpty ? S.tr(ar, 'required') : null,
               ),
               const SizedBox(height: 20),
               if (!_isIncome) ...[
                 SwitchListTile(
-                  title: const Text('Is this an installment or loan?',
+                  title: Text(S.tr(ar, 'installmentQuestion'),
                       style:
                           TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   subtitle:
-                      const Text('Calculate interest and monthly payments'),
+                      Text(S.tr(ar, 'installmentSub')),
                   value: _isInstallment,
                   onChanged: (val) => setState(() => _isInstallment = val),
                   contentPadding: EdgeInsets.zero,
@@ -160,13 +161,13 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                   controller: _principalCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Amount',
+                  decoration: InputDecoration(
+                      labelText: S.tr(ar, 'amount'),
                       prefixText: 'AED ',
                       border: OutlineInputBorder()),
                   onChanged: (_) => setState(() {}),
                   validator: (v) => double.tryParse(v ?? '') == null
-                      ? 'Invalid amount'
+                      ? S.tr(ar, 'invalidAmount')
                       : null,
                 ),
                 const SizedBox(height: 20),
@@ -180,11 +181,11 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                     if (picked != null) setState(() => _startDate = picked);
                   },
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        labelText: 'Date / Start Date',
-                        suffixIcon: Icon(Icons.calendar_today)),
-                    child: Text(DateFormat('MMM dd, yyyy').format(_startDate)),
+                    decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        labelText: S.tr(ar, 'dateStartDate'),
+                        suffixIcon: const Icon(Icons.calendar_today)),
+                    child: Text(DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en').format(_startDate)),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -201,7 +202,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                   child: InputDecorator(
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      labelText: 'End Date (Optional)',
+                      labelText: S.tr(ar, 'endDateOptional'),
                       suffixIcon: _endDate != null
                           ? IconButton(
                               icon: const Icon(Icons.clear),
@@ -209,8 +210,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                           : const Icon(Icons.calendar_today),
                     ),
                     child: Text(_endDate == null
-                        ? 'No End Date'
-                        : DateFormat('MMM dd, yyyy').format(_endDate!)),
+                        ? S.tr(ar, 'noEndDate')
+                        : DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en').format(_endDate!)),
                   ),
                 ),
               ] else ...[
@@ -218,13 +219,13 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                   controller: _principalCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Base Amount (Principal)',
+                  decoration: InputDecoration(
+                      labelText: S.tr(ar, 'baseAmount'),
                       prefixText: 'AED ',
                       border: OutlineInputBorder()),
                   onChanged: (_) => setState(() {}),
                   validator: (v) => double.tryParse(v ?? '') == null
-                      ? 'Invalid amount'
+                      ? S.tr(ar, 'invalidAmount')
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -235,8 +236,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                         controller: _interestCtrl,
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
-                        decoration: const InputDecoration(
-                            labelText: 'Interest',
+                        decoration: InputDecoration(
+                            labelText: S.tr(ar, 'interest'),
                             suffixText: '%',
                             border: OutlineInputBorder()),
                         onChanged: (_) => setState(() {}),
@@ -247,14 +248,14 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       child: TextFormField(
                         controller: _countCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                            labelText: 'Payments',
+                        decoration: InputDecoration(
+                            labelText: S.tr(ar, 'payments'),
                             suffixText: 'mo',
                             border: OutlineInputBorder()),
                         onChanged: (_) => setState(() {}),
                         validator: (v) =>
                             int.tryParse(v ?? '') == null || int.parse(v!) < 1
-                                ? 'Invalid'
+                                ? S.tr(ar, 'invalid')
                                 : null,
                       ),
                     ),
@@ -271,11 +272,11 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                     if (picked != null) setState(() => _startDate = picked);
                   },
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                        labelText: 'Start Date',
-                        border: OutlineInputBorder(),
-                        suffixIcon: Icon(Icons.calendar_today)),
-                    child: Text(DateFormat('MMM dd, yyyy').format(_startDate)),
+                    decoration: InputDecoration(
+                        labelText: S.tr(ar, 'startDate'),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const Icon(Icons.calendar_today)),
+                    child: Text(DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en').format(_startDate)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -286,15 +287,15 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       borderRadius: BorderRadius.circular(12)),
                   child: Column(
                     children: [
-                      _row(context, 'Total to Pay',
+                      _row(context, S.tr(ar, 'totalToPay'),
                           'AED ${formatMoney(totalAmount)}'),
                       const SizedBox(height: 4),
-                      _row(context, 'Monthly Payment',
+                      _row(context, S.tr(ar, 'monthlyPayment'),
                           'AED ${formatMoney(monthlyAmount)}',
                           isBold: true),
                       const SizedBox(height: 4),
-                      _row(context, 'Ends on',
-                          DateFormat('MMM yyyy').format(calculatedEndDate)),
+                      _row(context, S.tr(ar, 'endsOn'),
+                          DateFormat('MMM yyyy', ar ? 'ar' : 'en').format(calculatedEndDate)),
                     ],
                   ),
                 ),
@@ -302,23 +303,21 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: _frequency,
-                decoration: const InputDecoration(
-                    labelText: 'Frequency', border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                    labelText: S.tr(ar, 'frequency'), border: const OutlineInputBorder()),
                 items: ['Monthly', 'Weekly', 'Yearly']
-                    .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                    .map((f) => DropdownMenuItem(value: f, child: Text(S.tr(ar, f.toLowerCase()))))
                     .toList(),
                 onChanged: (val) => setState(() => _frequency = val!),
               ),
               const SizedBox(height: 16),
               SwitchListTile(
                 title: Text(
-                    _isIncome ? 'Auto-record received?' : 'Auto-record paid?',
+                    S.tr(ar, _isIncome ? 'autoRecordReceived' : 'autoRecordPaid'),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: Text(
-                    _isIncome
-                        ? 'Automatically logs as income on the due date.'
-                        : 'Automatically marks as paid on the due date.',
+                    S.tr(ar, _isIncome ? 'autoRecordIncomeSub' : 'autoRecordBillSub'),
                     style: const TextStyle(fontSize: 12)),
                 value: _autoRecord,
                 onChanged: (val) => setState(() => _autoRecord = val),
@@ -330,7 +329,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                 height: 50,
                 child: FilledButton(
                   onPressed: _save,
-                  child: Text('Save ${_isIncome ? 'Income' : 'Bill'}',
+                  child: Text(S.tr(ar, _isIncome ? 'saveIncome' : 'saveBill'),
                       style: const TextStyle(fontSize: 16)),
                 ),
               ),
