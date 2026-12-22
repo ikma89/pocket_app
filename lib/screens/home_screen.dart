@@ -263,8 +263,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final recent = db.getExpensesForMonth(_selectedMonth).take(5).toList();
     final upcomingItems = db.getUpcomingItems().take(5).toList();
     final actualIncome = db.getTotalIncomeForMonth(_selectedMonth);
-    final netCash =
-        actualIncome - db.totalPaidBills(_selectedMonth) - totalSpent;
+    final prevCycle =
+        db.cycleStart(_selectedMonth).subtract(const Duration(days: 1));
+    final carriedOver = db.getTotalIncomeForMonth(prevCycle) -
+        db.totalPaidBills(prevCycle) -
+        db.getTotalExpensesForMonth(prevCycle);
+    final netCash = carriedOver +
+        actualIncome -
+        db.totalPaidBills(_selectedMonth) -
+        totalSpent;
 
     final currentWallet = db.wallets.firstWhere(
         (w) => w.id == db.activeWalletId,
@@ -562,6 +569,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                  if (carriedOver != 0) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(S.of(context, 'carriedOver')),
+                          Text('AED ${formatMoney(carriedOver)}',
+                              style: TextStyle(
+                                  color: carriedOver < 0
+                                      ? Colors.red
+                                      : Colors.green,
+                                  fontWeight: FontWeight.bold))
+                        ]),
+                  ],
                   const SizedBox(height: 8),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
