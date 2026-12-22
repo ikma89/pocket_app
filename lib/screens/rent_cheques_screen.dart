@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../services/rent_cheques.dart';
 import '../utils/formatters.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class RentChequesScreen extends StatelessWidget {
   const RentChequesScreen({super.key});
@@ -10,13 +12,14 @@ class RentChequesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final svc = context.watch<RentChequesService>();
+    context.watch<SettingsProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Rent Cheques')),
+      appBar: AppBar(title: Text(S.of(context, 'rentCheques'))),
       body: svc.cheques.isEmpty
           ? Center(
               child: FilledButton(
                 onPressed: () => _setup(context),
-                child: const Text('Set up rent cheques'),
+                child: Text(S.of(context, 'setupRentCheques')),
               ),
             )
           : ListView(
@@ -24,10 +27,10 @@ class RentChequesScreen extends StatelessWidget {
               children: [
                 Card(
                   child: ListTile(
-                    title:
-                        Text('Yearly rent: AED ${formatMoney(svc.annualRent)}'),
+                    title: Text(
+                        '${S.of(context, 'yearlyRent')}: AED ${formatMoney(svc.annualRent)}'),
                     subtitle: Text(
-                        'Set aside AED ${formatMoney(svc.monthlySetAside)} every month'),
+                        '${S.of(context, 'setAside')} AED ${formatMoney(svc.monthlySetAside)} ${S.of(context, 'everyMonth')}'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -43,8 +46,9 @@ class RentChequesScreen extends StatelessWidget {
                             : Colors.orange,
                       ),
                       title: Text('AED ${formatMoney(svc.cheques[i].amount)}'),
-                      subtitle: Text(
-                          DateFormat('d MMM yyyy').format(svc.cheques[i].date)),
+                      subtitle: Text(DateFormat('d MMM yyyy',
+                              context.watch<SettingsProvider>().language)
+                          .format(svc.cheques[i].date)),
                       trailing: Switch(
                         value: svc.cheques[i].cleared,
                         onChanged: (_) => svc.toggleCleared(i),
@@ -54,7 +58,7 @@ class RentChequesScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => _setup(context),
-                  child: const Text('Change setup'),
+                  child: Text(S.of(context, 'changeSetup')),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
@@ -62,23 +66,22 @@ class RentChequesScreen extends StatelessWidget {
                     final ok = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Delete rent cheques?'),
-                        content: const Text(
-                            'This removes the rent setup and all cheques.'),
+                        title: Text(S.of(context, 'deleteRentCheques')),
+                        content: Text(S.of(context, 'deleteRentBody')),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Cancel')),
+                              child: Text(S.of(context, 'cancel'))),
                           FilledButton(
                               onPressed: () => Navigator.pop(ctx, true),
-                              child: const Text('Delete')),
+                              child: Text(S.of(context, 'delete'))),
                         ],
                       ),
                     );
                     if (ok == true) await svc.clear();
                   },
-                  child: const Text('Delete rent setup',
-                      style: TextStyle(color: Colors.red)),
+                  child: Text(S.of(context, 'deleteRentSetup'),
+                      style: const TextStyle(color: Colors.red)),
                 ),
               ],
             ),
@@ -95,7 +98,7 @@ class RentChequesScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Rent cheques'),
+          title: Text(S.of(context, 'rentCheques')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -104,13 +107,13 @@ class RentChequesScreen extends StatelessWidget {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration:
-                    const InputDecoration(labelText: 'Yearly rent (AED)'),
+                    InputDecoration(labelText: S.of(context, 'yearlyRentAed')),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
                 value: count,
-                decoration:
-                    const InputDecoration(labelText: 'Number of cheques'),
+                decoration: InputDecoration(
+                    labelText: S.of(context, 'numberOfCheques')),
                 items: [1, 2, 4, 6, 12]
                     .map((c) => DropdownMenuItem(value: c, child: Text('$c')))
                     .toList(),
@@ -119,8 +122,10 @@ class RentChequesScreen extends StatelessWidget {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('First cheque date'),
-                subtitle: Text(DateFormat('d MMM yyyy').format(first)),
+                title: Text(S.of(context, 'firstChequeDate')),
+                subtitle: Text(DateFormat('d MMM yyyy',
+                        context.watch<SettingsProvider>().language)
+                    .format(first)),
                 trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
                   final picked = await showDatePicker(
@@ -137,10 +142,10 @@ class RentChequesScreen extends StatelessWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+                child: Text(S.of(context, 'cancel'))),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Save')),
+                child: Text(S.of(context, 'save'))),
           ],
         ),
       ),
