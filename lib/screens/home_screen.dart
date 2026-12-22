@@ -422,6 +422,72 @@ class _HomeScreenState extends State<HomeScreen> {
                                       TextStyle(fontWeight: FontWeight.bold))))
                     ]),
                   ])),
+            Builder(builder: (context) {
+              final now = DateTime.now();
+              final daysLeft =
+                  db.cycleEnd(now).difference(DateTime(now.year, now.month, now.day)).inDays.clamp(1, 62);
+              final perDay = (netCash / daysLeft).clamp(0.0, 999999999.0);
+              final spentToday = db
+                  .getExpensesForMonth(now)
+                  .where((e) =>
+                      e.date.year == now.year &&
+                      e.date.month == now.month &&
+                      e.date.day == now.day)
+                  .fold(0.0, (sum, e) => sum + e.amount);
+              final progress =
+                  perDay <= 0 ? 1.0 : (spentToday / perDay).clamp(0.0, 1.0);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surface
+                        .withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(20)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(S.of(context, 'safeToday'),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold)),
+                        Text('$daysLeft ${S.of(context, 'daysLeft')}',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text('AED ${formatMoney(perDay)}',
+                        style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color:
+                                Theme.of(context).colorScheme.primary)),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 8,
+                        color: spentToday > perDay && perDay > 0
+                            ? Colors.red
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                        '${S.of(context, 'spentToday')}: AED ${formatMoney(spentToday)}',
+                        style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
+              );
+            }),
             Row(children: [
               _summaryCard(
                   context,
