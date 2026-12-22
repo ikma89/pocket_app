@@ -619,6 +619,35 @@ class _HomeScreenState extends State<HomeScreen> {
                       ]),
                 ])),
             const SizedBox(height: 20),
+            if (db.getBudgetsForMonth(_selectedMonth).isNotEmpty) ...[
+              Text(S.of(context, 'budgets'),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              SizedBox(
+                  height: 150,
+                  child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: db.categories.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, i) {
+                        final cat = db.categories[i];
+                        final budget =
+                            db.getBudgetForMonth(cat, _selectedMonth);
+                        if (budget == null) return const SizedBox.shrink();
+                        return GestureDetector(
+                          onTap: () => _showBudgetZoom(context, db),
+                          child: BudgetRing(
+                              label: cat,
+                              budget: budget.monthlyLimit,
+                              spent: db.getSpentInCategoryForMonth(
+                                  cat, _selectedMonth)),
+                        );
+                      })),
+              const SizedBox(height: 20),
+            ],
             if (totalSpent > 0) ...[
               Text(
                   S.tr(context.watch<SettingsProvider>().isArabic,
@@ -638,32 +667,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(16)),
                   child:
                       SpendingPieChart(db: db, selectedMonth: _selectedMonth)),
-              const SizedBox(height: 20),
-            ],
-            if (db.getBudgetsForMonth(_selectedMonth).isNotEmpty) ...[
-              Text(S.of(context, 'budgets'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              SizedBox(
-                  height: 150,
-                  child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: db.categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (context, i) {
-                        final cat = db.categories[i];
-                        final budget =
-                            db.getBudgetForMonth(cat, _selectedMonth);
-                        if (budget == null) return const SizedBox.shrink();
-                        return BudgetRing(
-                            label: cat,
-                            budget: budget.monthlyLimit,
-                            spent: db.getSpentInCategoryForMonth(
-                                cat, _selectedMonth));
-                      })),
               const SizedBox(height: 20),
             ],
             if (goals.isNotEmpty) ...[
@@ -889,6 +892,147 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Icon(Icons.add,
                 color: Theme.of(context).colorScheme.primary, size: 30)),
       ),
+    );
+  }
+
+  void _showBudgetZoom(BuildContext context, LocalDb db) {
+    final cats = db.categories
+        .where((c) => db.getBudgetForMonth(c, _selectedMonth) != null)
+        .toList();
+    if (cats.isEmpty) return;
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'budget',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 350),
+      transitionBuilder: (ctx, anim, _, child) {
+        final curved =
+            CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
+        return FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(scale: curved, child: child),
+        );
+      },
+      pageBuilder: (ctx, _, __) {
+        return Center(
+          child: SizedBox(
+            height: 420,
+            child: PageView.builder(
+              itemCount: cats.length,
+              itemBuilder: (ctx, i) {
+                final cat = cats[i];
+                final budget = db.getBudgetForMonth(cat, _selectedMonth)!;
+                final spent =
+                    db.getSpentInCategoryForMonth(cat, _selectedMonth);
+                final progress = budget.monthlyLimit == 0
+                    ? 0.0
+                    : (spent / budget.monthlyLimit).clamp(0.0, 1.0);
+                final left = budget.monthlyLimit - spent;
+                final isOver = spent > budget.monthlyLimit;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SizedBox(
+                                width: 170,
+                                height: 170,
+                                child: CircularProgressIndicator(
+                                  value: progress,
+                                  backgroundColor: (isOver
+                                          ? Colors.red
+                                          : Theme.of(ctx)
+                                              .colorScheme
+                                              .primary)
+                                      .withValues(alpha: 0.15),
+                                  color: isOver
+                                      ? Colors.red
+                                      : Theme.of(ctx).colorScheme.primary,
+                                  strokeWidth: 16,
+                                  strokeCap: StrokeCap.round,
+                                ),
+                              ),
+                              Text('${(progress * 100).toInt()}%',
+                                  style: const TextStyle(
+                                      fontSize: 36,
+                                      fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Text(cat,
+                              style: const TextStyle(
+                                  fontSize: 22, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 8),
+                          Text(
+                              'AED ${formatMoney(spent)} / AED ${formatMoney(budget.monthlyLimit)}',
+                              style: const TextStyle(fontSize: 16)),
+                          const SizedBox(height: 4),
+                          Text(
+                            isOver
+                                ? 'AED ${formatMoney(-left)} over'
+                                : 'AED ${formatMoney(left)} left',
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: isOver ? Colors.red : Colors.green),
+                          ),
+                          const SizedBox(height: 12),
+                          Builder(builder: (ctx) {
+                            final now = DateTime.now();
+                            final start = db.cycleStart(now);
+                            final end = db.cycleEnd(now);
+                            final cycleProgress = end
+                                    .difference(start)
+                                    .inDays <=
+                                0
+                                ? 1.0
+                                : (now.difference(start).inDays /
+                                        end.difference(start).inDays)
+                                    .clamp(0.0, 1.0);
+                            final String key;
+                            final Color msgColor;
+                            if (isOver) {
+                              key = 'budgetOver';
+                              msgColor = Colors.red;
+                            } else if (progress >= 0.85) {
+                              key = 'budgetNear';
+                              msgColor = Colors.orange;
+                            } else if (progress > cycleProgress + 0.2) {
+                              key = 'budgetFast';
+                              msgColor = Colors.orange;
+                            } else {
+                              key = 'budgetGood';
+                              msgColor = Colors.green;
+                            }
+                            return Text(S.of(ctx, key),
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: msgColor));
+                          }),
+                          if (cats.length > 1) ...[
+                            const SizedBox(height: 16),
+                            Text('${i + 1} / ${cats.length}',
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.grey)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 

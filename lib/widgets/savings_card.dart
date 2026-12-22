@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/savings_goal.dart';
@@ -93,10 +94,10 @@ class SavingsCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            LinearProgressIndicator(
-                value: goal.progress,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(4)),
+            _LiquidFill(
+              progress: goal.progress.clamp(0.0, 1.0),
+              color: Theme.of(context).colorScheme.primary,
+            ),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -289,4 +290,110 @@ class SavingsCard extends StatelessWidget {
       }),
     );
   }
+}
+
+
+class _LiquidFill extends StatefulWidget {
+  final double progress;
+  final Color color;
+  const _LiquidFill({required this.progress, required this.color});
+
+  @override
+  State<_LiquidFill> createState() => _LiquidFillState();
+}
+
+class _LiquidFillState extends State<_LiquidFill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _wave;
+
+  @override
+  void initState() {
+    super.initState();
+    _wave = AnimationController(
+        vsync: this, duration: const Duration(seconds: 2))
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: widget.progress),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return AnimatedBuilder(
+          animation: _wave,
+          builder: (context, _) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                height: 56,
+                width: double.infinity,
+                child: Stack(
+                  children: [
+                    Container(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withValues(alpha: 0.5),
+                    ),
+                    CustomPaint(
+                      size: Size.infinite,
+                      painter: _WavePainter(
+                        progress: value,
+                        phase: _wave.value * 2 * math.pi,
+                        color: widget.color,
+                      ),
+                    ),
+                    Center(
+                      child: Text(
+                        '${(value * 100).toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  final double progress;
+  final double phase;
+  final Color color;
+  _WavePainter(
+      {required this.progress, required this.phase, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0) return;
+    final baseY = size.height * (1 - progress);
+    final amp = progress >= 1 ? 0.0 : 3.0;
+    final path = Path()..moveTo(0, size.height);
+    for (double x = 0; x <= size.width; x += 4) {
+      final y = baseY + math.sin(x / 28 + phase) * amp;
+      path.lineTo(x, y);
+    }
+    path
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+        path, Paint()..color = color.withValues(alpha: 0.75));
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) =>
+      old.progress != progress || old.phase != phase || old.color != color;
 }
