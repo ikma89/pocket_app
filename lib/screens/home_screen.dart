@@ -113,14 +113,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   controller: ctrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                       prefixText: 'AED ',
-                      border: OutlineInputBorder(),
-                      labelText: 'Actual Balance')),
+                      border: const OutlineInputBorder(),
+                      labelText: S.of(context, 'actualBalance'))),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel')),
+                    child: Text(S.of(context, 'cancel'))),
                 FilledButton(
                     onPressed: () {
                       final amt = double.tryParse(ctrl.text);
@@ -407,7 +407,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Expanded(
                           child: OutlinedButton(
                               onPressed: _cancelVoice,
-                              child: const Text('Cancel'))),
+                              child: Text(S.of(context, 'cancel')))),
                       const SizedBox(width: 12),
                       Expanded(
                           flex: 2,

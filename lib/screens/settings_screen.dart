@@ -638,8 +638,7 @@ class SettingsScreen extends StatelessWidget {
                       context: context,
                       builder: (ctx) => AlertDialog(
                         title: Text(S.of(context, 'factoryReset')),
-                        content: const Text(
-                            'EVERYTHING will be deleted: all numbers, custom categories, extra wallets, your PIN and recovery code. The app returns to first-time setup. This cannot be undone.'),
+                        content: Text(S.of(context, 'factoryResetBody')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),

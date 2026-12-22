@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/expense.dart';
+import '../utils/strings.dart';
 
 class QuickAddSheet extends StatefulWidget {
   const QuickAddSheet({super.key});
@@ -17,11 +18,13 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   final _noteCtrl = TextEditingController();
   String _category = 'Food';
 
+  bool get _ar => context.read<SettingsProvider>().isArabic;
+
   void _save() {
     final amount = double.tryParse(_amountCtrl.text);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please enter a valid amount')));
+          SnackBar(content: Text(S.tr(_ar, 'validAmount'))));
       return;
     }
 
@@ -43,7 +46,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Saved AED $amount for $_category'),
+        content: Text('${S.tr(_ar, 'savedFor')} AED $amount ${S.tr(_ar, 'forCategory')} ${S.category(_ar, _category)}'),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
@@ -59,6 +62,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   }
 
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>();
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
@@ -73,7 +77,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Quick Expense',
+              Text(S.of(context, 'quickExpense'),
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -100,17 +104,17 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           // Note Field
           TextField(
             controller: _noteCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Note (Optional)',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.edit),
+            decoration: InputDecoration(
+              labelText: S.of(context, 'noteOptional'),
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.edit),
             ),
             textCapitalization: TextCapitalization.sentences,
           ),
           const SizedBox(height: 16),
 
           // Category Chips
-          const Text('Category',
+          Text(S.of(context, 'category'),
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
           SizedBox(
@@ -122,7 +126,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               itemBuilder: (context, i) {
                 final cat = context.read<LocalDb>().categories[i];
                 return ChoiceChip(
-                  label: Text(cat),
+                  label: Text(S.category(context.watch<SettingsProvider>().isArabic, cat)),
                   selected: _category == cat,
                   onSelected: (val) {
                     setState(() => _category = cat);
@@ -139,7 +143,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             height: 50,
             child: FilledButton(
               onPressed: _save,
-              child: const Text('Save Expense', style: TextStyle(fontSize: 16)),
+              child: Text(S.of(context, 'saveExpense'), style: const TextStyle(fontSize: 16)),
             ),
           )
         ],

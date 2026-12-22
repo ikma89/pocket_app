@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../models/recurring_item.dart';
 import '../services/local_db.dart';
 import '../utils/formatters.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 import 'add_recurring_screen.dart';
 
 class BillDetailScreen extends StatelessWidget {
@@ -14,6 +16,7 @@ class BillDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final db = context.watch<LocalDb>();
+    final ar = context.watch<SettingsProvider>().isArabic;
     final currentItem = db
         .allRecurringItems()
         .firstWhere((i) => i.id == item.id, orElse: () => item);
@@ -25,7 +28,7 @@ class BillDetailScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
-            tooltip: 'Edit',
+            tooltip: S.tr(ar, 'edit'),
             onPressed: () {
               Navigator.push(
                 context,
@@ -38,18 +41,17 @@ class BillDetailScreen extends StatelessWidget {
           if (isInstallment && currentItem.paymentsMade > 0)
             IconButton(
               icon: const Icon(Icons.restart_alt, color: Colors.red),
-              tooltip: 'Reset Progress to 0',
+              tooltip: S.tr(ar, 'resetProgress'),
               onPressed: () {
                 showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Reset Progress?'),
-                    content: const Text(
-                        'This will set your paid installments back to 0.'),
+                    title: Text(S.tr(ar, 'resetProgress')),
+                    content: Text(S.tr(ar, 'resetProgressBody')),
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Cancel')),
+                          child: Text(S.tr(ar, 'cancel'))),
                       FilledButton(
                         style:
                             FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -57,7 +59,7 @@ class BillDetailScreen extends StatelessWidget {
                           db.resetPayments(currentItem);
                           Navigator.pop(context);
                         },
-                        child: const Text('Reset'),
+                        child: Text(S.tr(ar, 'reset')),
                       ),
                     ],
                   ),
@@ -89,7 +91,7 @@ class BillDetailScreen extends StatelessWidget {
                           fontSize: 22, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Text(
-                      'AED ${formatMoney(currentItem.amount)} / ${currentItem.frequency}',
+                      'AED ${formatMoney(currentItem.amount)} / ${S.tr(ar, currentItem.frequency.toLowerCase())}',
                       style: const TextStyle(fontSize: 16)),
                 ],
               ),
@@ -97,7 +99,7 @@ class BillDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           if (isInstallment) ...[
-            Text('Installment Progress',
+            Text(S.tr(ar, 'installmentProgress'),
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -119,43 +121,43 @@ class BillDetailScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${currentItem.paymentsMade} Paid',
+                        Text('${currentItem.paymentsMade} ${S.tr(ar, 'paid')}',
                             style: const TextStyle(
                                 color: Colors.green,
                                 fontWeight: FontWeight.bold)),
                         Text(
-                            '${currentItem.paymentCount! - currentItem.paymentsMade} Remaining',
+                            '${currentItem.paymentCount! - currentItem.paymentsMade} ${S.tr(ar, 'remaining')}',
                             style: const TextStyle(
                                 color: Colors.orange,
                                 fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const Divider(height: 24),
-                    _row(context, 'Total to Pay',
+                    _row(context, S.tr(ar, 'totalToPay'),
                         'AED ${formatMoney(currentItem.totalAmount ?? 0)}'),
-                    _row(context, 'Amount Paid so far',
+                    _row(context, S.tr(ar, 'amountPaidSoFar'),
                         'AED ${formatMoney(currentItem.paymentsMade * currentItem.amount)}',
                         valueColor: Colors.green),
-                    _row(context, 'Remaining Balance',
+                    _row(context, S.tr(ar, 'remainingBalance'),
                         'AED ${formatMoney((currentItem.paymentCount! - currentItem.paymentsMade) * currentItem.amount)}',
                         valueColor: Colors.red),
                     const Divider(height: 24),
                     if (currentItem.autoRecord)
-                      _row(context, 'Payment Mode', 'Auto-Record On',
+                      _row(context, S.tr(ar, 'paymentMode'), S.tr(ar, 'autoRecordOn'),
                           valueColor: Colors.blue),
                     _row(
                         context,
-                        'Start Date',
-                        DateFormat('MMM dd, yyyy')
+                        S.tr(ar, 'startDate'),
+                        DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en')
                             .format(currentItem.startDate!)),
                     _row(
                         context,
-                        'Final Date',
-                        DateFormat('MMM dd, yyyy')
+                        S.tr(ar, 'finalDate'),
+                        DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en')
                             .format(currentItem.endDate!)),
                     if (currentItem.interestRate != null &&
                         currentItem.interestRate! > 0)
-                      _row(context, 'Interest Rate',
+                      _row(context, S.tr(ar, 'interestRate'),
                           '${currentItem.interestRate}%'),
                   ],
                 ),
@@ -175,10 +177,10 @@ class BillDetailScreen extends StatelessWidget {
                       onPressed: () {
                         db.undoPayment(currentItem);
                         ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Payment Undone!')));
+                            SnackBar(content: Text(S.tr(ar, 'paymentUndone'))));
                       },
                       icon: const Icon(Icons.undo),
-                      label: const Text('Undo'),
+                      label: Text(S.tr(ar, 'undo')),
                     ),
                   ),
                 if (currentItem.paymentsMade > 0) const SizedBox(width: 12),
@@ -194,21 +196,20 @@ class BillDetailScreen extends StatelessWidget {
                             : () {
                                 db.recordPayment(currentItem);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Payment Recorded!')));
+                                    SnackBar(content: Text(S.tr(ar, 'paymentRecorded'))));
                               },
                     icon: const Icon(Icons.check_circle),
                     label: Text(currentItem.autoRecord
-                        ? 'Auto-Recording Enabled'
+                        ? S.tr(ar, 'autoRecording')
                         : (currentItem.paymentsMade >= currentItem.paymentCount!
-                            ? 'Fully Paid'
-                            : 'Record Payment')),
+                            ? S.tr(ar, 'fullyPaid')
+                            : S.tr(ar, 'recordPayment'))),
                   ),
                 ),
               ],
             ),
           ] else ...[
-            Text('Details',
+            Text(S.tr(ar, 'details'),
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -221,19 +222,19 @@ class BillDetailScreen extends StatelessWidget {
                   children: [
                     _row(
                         context,
-                        'Status',
+                        S.tr(ar, 'status'),
                         currentItem.isPaid
-                            ? (currentItem.isIncome ? 'Received' : 'Paid')
-                            : (currentItem.isIncome ? 'Pending' : 'Unpaid'),
+                            ? (currentItem.isIncome ? S.tr(ar, 'received') : S.tr(ar, 'paid'))
+                            : (currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')),
                         valueColor:
                             currentItem.isPaid ? Colors.green : Colors.red),
-                    _row(context, 'Trigger Day',
-                        'Day ${currentItem.triggerDay} of the month'),
+                    _row(context, S.tr(ar, 'triggerDay'),
+                        '${currentItem.triggerDay} ${S.tr(ar, 'dayOfMonth')}'),
                     if (currentItem.endDate != null)
                       _row(
                           context,
-                          'End Date',
-                          DateFormat('MMM dd, yyyy')
+                          S.tr(ar, 'endDate'),
+                          DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en')
                               .format(currentItem.endDate!)),
                   ],
                 ),
@@ -251,18 +252,18 @@ class BillDetailScreen extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                         content: Text(currentItem.isPaid
-                            ? 'Marked as ${currentItem.isIncome ? 'Pending' : 'Unpaid'}'
-                            : 'Marked as ${currentItem.isIncome ? 'Received' : 'Paid'}')),
+                            ? '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')}'
+                            : '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'received') : S.tr(ar, 'paid')}')),
                   );
                 },
                 icon: Icon(currentItem.isPaid ? Icons.undo : Icons.check_circle,
                     color: currentItem.isPaid ? Colors.red : Colors.green),
                 label: Text(
                   currentItem.isPaid
-                      ? 'Undo Confirmation'
+                      ? S.tr(ar, 'undoConfirmation')
                       : (currentItem.isIncome
-                          ? 'Confirm Received'
-                          : 'Mark as Paid'),
+                          ? S.tr(ar, 'confirmReceived')
+                          : S.tr(ar, 'markAsPaid')),
                   style: TextStyle(
                       color: currentItem.isPaid ? Colors.red : Colors.green,
                       fontWeight: FontWeight.bold),

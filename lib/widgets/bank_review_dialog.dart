@@ -5,6 +5,8 @@ import '../services/bank_notification_service.dart';
 import '../services/local_db.dart';
 import '../utils/bank_alert_parser.dart';
 import '../utils/formatters.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 Future<void> showBankReviewDialog(BuildContext context) async {
   final bankAlerts = context.read<BankNotificationService>();
@@ -22,15 +24,16 @@ Future<void> showBankReviewDialog(BuildContext context) async {
     builder: (ctx) {
       final alerts = ctx.watch<BankNotificationService>();
       final db = ctx.watch<LocalDb>();
+      final ar = ctx.watch<SettingsProvider>().isArabic;
       final pending = alerts.pending;
       return AlertDialog(
-        title: const Text('Review Bank Transactions'),
+        title: Text(S.tr(ar, 'reviewBank')),
         content: SizedBox(
           width: double.maxFinite,
           child: pending.isEmpty
               ? Text(alerts.alerts.isEmpty
-                  ? 'No alerts captured yet. Make a purchase with your bank app and check back.'
-                  : 'No transactions waiting. ${alerts.alerts.length} raw alert(s) captured.')
+                  ? S.tr(ar, 'noAlertsYet')
+                  : '${S.tr(ar, 'noWaiting')} ${alerts.alerts.length} ${S.tr(ar, 'rawCaptured')}')
               : StatefulBuilder(
                   builder: (ctx, setLocal) => ListView.separated(
                     shrinkWrap: true,
@@ -60,16 +63,16 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                             '${isIncome ? '+' : '-'} AED ${formatMoney(amount)}'),
                         subtitle: isTransfer
                             ? Text(
-                                '$merchant\nTransfer — dismiss if between your own accounts')
+                                '$merchant\n${S.tr(ar, 'transferDismiss')}')
                             : isIncome
                                 ? Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text('$merchant\nIncome'),
+                                      Text('$merchant\n${S.tr(ar, 'income')}'),
                                       Row(
                                         children: [
-                                          const Text('Next cycle',
+                                          Text(S.tr(ar, 'nextCycle'),
                                               style: TextStyle(fontSize: 12)),
                                           Switch(
                                             value: nextCycle[id] ?? false,
@@ -91,7 +94,7 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                                         isExpanded: true,
                                         items: db.categories
                                             .map((c) => DropdownMenuItem(
-                                                value: c, child: Text(c)))
+                                                value: c, child: Text(S.category(ar, c))))
                                             .toList(),
                                         onChanged: (v) {
                                           if (v != null) {
@@ -128,11 +131,11 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                 await alerts.clear();
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Clear raw alerts'),
+              child: Text(S.tr(ar, 'clearRaw')),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(S.tr(ar, 'close')),
           ),
         ],
       );
