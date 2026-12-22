@@ -12,6 +12,7 @@ import '../widgets/budget_ring.dart';
 import '../widgets/savings_card.dart';
 import '../widgets/spending_pie_chart.dart';
 import '../widgets/quick_add_sheet.dart';
+import '../widgets/calculator_sheet.dart';
 import '../models/savings_goal.dart';
 import '../utils/formatters.dart';
 import '../utils/voice_parser.dart';
@@ -347,6 +348,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 MaterialPageRoute(builder: (_) => const RecurringScreen())),
           ),
 
+          IconButton(
+            icon: const Icon(Icons.calculate_outlined),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () => showCalculatorSheet(context),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: S.of(context, 'settings'),
