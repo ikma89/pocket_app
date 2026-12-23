@@ -263,6 +263,119 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
               ),
             ),
+            Builder(builder: (context) {
+              final groups = <String, List<dynamic>>{};
+              for (final e in db.allExpenses()) {
+                if (e.walletId != db.activeWalletId) continue;
+                final note = e.note.trim().toLowerCase();
+                if (note.isEmpty) continue;
+                final key = '$note|${e.amount.toStringAsFixed(2)}';
+                groups.putIfAbsent(key, () => []).add(e);
+              }
+              final subs = groups.values.where((list) {
+                if (list.length < 2) return false;
+                final months = list
+                    .map((e) => '${e.date.year}-${e.date.month}')
+                    .toSet();
+                return months.length >= 2;
+              }).toList()
+                ..sort((a, b) =>
+                    (b.first.amount as double).compareTo(a.first.amount));
+              final flagged = db.subscriptionItems
+                  .where((i) => i.walletId == db.activeWalletId)
+                  .toList();
+              double monthlyOf(dynamic i) {
+                switch (i.frequency) {
+                  case 'Weekly':
+                    return i.amount * 52 / 12;
+                  case 'Yearly':
+                    return i.amount / 12;
+                  case 'Daily':
+                    return i.amount * 30;
+                  default:
+                    return i.amount;
+                }
+              }
+
+              if (subs.isEmpty && flagged.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              final monthlyTotal = subs.fold<double>(
+                      0, (sum, list) => sum + (list.first.amount as double)) +
+                  flagged.fold<double>(0, (sum, i) => sum + monthlyOf(i));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(S.tr(ar, 'subscriptionHunter'),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold)),
+                              Text(
+                                  'AED ${formatMoney(monthlyTotal)} ${S.tr(ar, 'perMonth')}',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.orange)),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          for (final i in flagged)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                      child: Text(i.description,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis)),
+                                  const Icon(Icons.check_circle,
+                                      size: 16, color: Colors.green),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                      'AED ${formatMoney(monthlyOf(i))}',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          for (final list in subs.take(6))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                      child: Text(list.first.note,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis)),
+                                  Text('×${list.length}  ',
+                                      style:
+                                          const TextStyle(color: Colors.grey)),
+                                  Text(
+                                      'AED ${formatMoney(list.first.amount)}',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
             const SizedBox(height: 16),
             Text(S.tr(ar, 'biggestExpenses'),
                 style: Theme.of(context)

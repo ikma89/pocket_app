@@ -354,6 +354,23 @@ class LocalDb extends ChangeNotifier {
     return 'wants';
   }
 
+  bool isSubscription(String id) =>
+      ((_state.get('subscriptionIds', defaultValue: []) as List)
+          .contains(id));
+
+  Future<void> setSubscription(String id, bool value) async {
+    final ids = List<String>.from(
+        _state.get('subscriptionIds', defaultValue: []) as List);
+    if (value && !ids.contains(id)) ids.add(id);
+    if (!value) ids.remove(id);
+    await _state.put('subscriptionIds', ids);
+    notifyListeners();
+  }
+
+  List<RecurringItem> get subscriptionItems => _recurring.values
+      .where((i) => !i.isIncome && isSubscription(i.id))
+      .toList();
+
   Future<void> setCategoryType(String cat, String type) async {
     await _state.put('catType_$cat', type);
     notifyListeners();

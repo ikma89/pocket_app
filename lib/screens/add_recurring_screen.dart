@@ -31,6 +31,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
   String _frequency = 'Monthly';
   bool _isInstallment = false;
   bool _autoRecord = false;
+  bool _isSubscription = false;
 
   DateTime _startDate = DateTime.now();
   DateTime? _endDate;
@@ -52,6 +53,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
       _frequency = item.frequency;
       _isInstallment = item.paymentCount != null;
       _autoRecord = item.autoRecord;
+      _isSubscription =
+          context.read<LocalDb>().isSubscription(item.id);
       _startDate = item.startDate ?? DateTime.now();
       _endDate = item.endDate;
     }
@@ -97,6 +100,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     } else {
       db.updateRecurringItem(newItem);
     }
+    db.setSubscription(newItem.id, _isSubscription && !_isIncome);
     NotificationService.scheduleRecurringItem(newItem);
     Navigator.pop(context);
   }
@@ -152,6 +156,16 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       Text(S.tr(ar, 'installmentSub')),
                   value: _isInstallment,
                   onChanged: (val) => setState(() => _isInstallment = val),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  title: Text(S.tr(ar, 'subscriptionQuestion'),
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text(S.tr(ar, 'subscriptionSub')),
+                  value: _isSubscription,
+                  onChanged: (val) =>
+                      setState(() => _isSubscription = val),
                   contentPadding: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 8),
