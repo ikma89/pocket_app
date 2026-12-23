@@ -767,6 +767,33 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
             const SizedBox(height: 16),
             Builder(builder: (context) {
+              if (netCash < 500) return const SizedBox.shrink();
+              final openGoals = goals
+                  .where((g) => g.currentAmount < g.targetAmount)
+                  .toList();
+              if (openGoals.isEmpty) return const SizedBox.shrink();
+              final goal = openGoals.first;
+              final remaining = goal.targetAmount - goal.currentAmount;
+              var suggest = (netCash * 0.1).floorToDouble();
+              if (suggest > remaining) suggest = remaining;
+              if (suggest < 10) return const SizedBox.shrink();
+              return Card(
+                color: Colors.green.withValues(alpha: 0.12),
+                child: ListTile(
+                  leading: const PocketIcon('target',
+                      color: Colors.green, size: 30),
+                  title: Text(
+                      '${S.of(context, 'savingsNudge')}: ${goal.name}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(S.of(context, 'moveToSavings')),
+                  trailing: Text('AED ${formatMoney(suggest)}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.green)),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Builder(builder: (context) {
               final now = DateTime.now();
               final cycleStart = db.cycleStart(now);
               final dayInCycle = now.difference(cycleStart).inDays;
