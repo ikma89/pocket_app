@@ -134,63 +134,63 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, i) {
                       final e = expenses[i];
-                      return Dismissible(
-                        key: Key(e.id),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          color: Colors.red,
-                          child: const Icon(Icons.delete,
-                              color: Colors.white, size: 30),
+                      return ExpenseTile(
+                        expense: e,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => AddExpenseScreen(expense: e)),
                         ),
-                        confirmDismiss: (direction) async {
-                          return await showDialog(
+                        onLongPress: () async {
+                          final ok = await showDialog<bool>(
                             context: context,
-                            builder: (BuildContext context) {
-                              return AlertDialog(
-                                title: Text(S.of(context, 'deleteExpense')),
-                                content: Text(
-                                    'Are you sure you want to delete this ${e.note.isEmpty ? e.category : e.note} expense?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(false),
-                                    child: Text(S.of(context, 'cancel')),
-                                  ),
-                                  FilledButton(
-                                    style: FilledButton.styleFrom(
-                                        backgroundColor: Colors.red),
-                                    onPressed: () {
-                                      if (context
+                            builder: (ctx) => AlertDialog(
+                              title: Text(S.tr(
+                                  ctx
+                                      .read<SettingsProvider>()
+                                      .isArabic,
+                                  'deleteExpense')),
+                              content: Text(
+                                  '${S.tr(ctx.read<SettingsProvider>().isArabic, 'deleteGoalBody')} "${e.note.isEmpty ? e.category : e.note}"?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: Text(S.tr(
+                                      ctx
                                           .read<SettingsProvider>()
-                                          .isHapticsEnabled) {
-                                        HapticFeedback.mediumImpact();
-                                      }
-                                      Navigator.of(context).pop(true);
-                                    },
-                                    child: Text(S.of(context, 'delete')),
-                                  ),
-                                ],
-                              );
-                            },
+                                          .isArabic,
+                                      'cancel')),
+                                ),
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.red),
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: Text(S.tr(
+                                      ctx
+                                          .read<SettingsProvider>()
+                                          .isArabic,
+                                      'delete')),
+                                ),
+                              ],
+                            ),
                           );
+                          if (ok == true && context.mounted) {
+                            if (context
+                                .read<SettingsProvider>()
+                                .isHapticsEnabled) {
+                              HapticFeedback.mediumImpact();
+                            }
+                            db.deleteExpense(e.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text(S.tr(
+                                      context
+                                          .read<SettingsProvider>()
+                                          .isArabic,
+                                      'expenseDeleted'))),
+                            );
+                          }
                         },
-                        onDismissed: (direction) {
-                          db.deleteExpense(e.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                                content: Text(S.of(context, 'expenseDeleted'))),
-                          );
-                        },
-                        child: ExpenseTile(
-                          expense: e,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => AddExpenseScreen(expense: e)),
-                          ),
-                        ),
                       );
                     },
                   ),

@@ -7,13 +7,16 @@ import '../utils/category_style.dart';
 class ExpenseTile extends StatelessWidget {
   final Expense expense;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
-  const ExpenseTile({super.key, required this.expense, required this.onTap});
+  const ExpenseTile(
+      {super.key, required this.expense, required this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
+      onLongPress: onLongPress,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: CircleAvatar(
         backgroundColor:
