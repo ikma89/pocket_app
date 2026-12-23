@@ -1042,7 +1042,7 @@ class _HomeScreenState extends State<HomeScreen> {
       pageBuilder: (ctx, _, __) {
         return Center(
           child: SizedBox(
-            height: 460,
+            height: 540,
             child: ScrollConfiguration(
               behavior: ScrollConfiguration.of(ctx).copyWith(
                 dragDevices: {
@@ -1077,8 +1077,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             alignment: Alignment.center,
                             children: [
                               SizedBox(
-                                width: 170,
-                                height: 170,
+                                width: 140,
+                                height: 140,
                                 child: CircularProgressIndicator(
                                   value: progress,
                                   backgroundColor: (isOver
@@ -1094,30 +1094,63 @@ class _HomeScreenState extends State<HomeScreen> {
                                   strokeCap: StrokeCap.round,
                                 ),
                               ),
-                              Text('${(progress * 100).toInt()}%',
+                              Text('${budget.monthlyLimit == 0 ? 0 : (spent / budget.monthlyLimit * 100).round()}%',
                                   style: const TextStyle(
                                       fontSize: 36,
                                       fontWeight: FontWeight.bold)),
                             ],
                           ),
                           const SizedBox(height: 20),
-                          Text(cat,
+                          Text(
+                              S.category(
+                                  ctx.watch<SettingsProvider>().isArabic, cat),
                               style: const TextStyle(
                                   fontSize: 22, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 8),
-                          Text(
-                              'AED ${formatMoney(spent)} / AED ${formatMoney(budget.monthlyLimit)}',
-                              style: const TextStyle(fontSize: 16)),
-                          const SizedBox(height: 4),
-                          Text(
-                            isOver
-                                ? 'AED ${formatMoney(-left)} over'
-                                : 'AED ${formatMoney(left)} left',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: isOver ? Colors.red : Colors.green),
-                          ),
+                          const SizedBox(height: 16),
+                          Builder(builder: (ctx) {
+                            Widget row(String label, String value,
+                                [Color? color]) {
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 3),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(label),
+                                    Text(value,
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: color)),
+                                  ],
+                                ),
+                              );
+                            }
+
+                            final now = DateTime.now();
+                            final daysLeft = db
+                                .cycleEnd(now)
+                                .difference(
+                                    DateTime(now.year, now.month, now.day))
+                                .inDays
+                                .clamp(1, 62);
+                            return Column(children: [
+                              row(S.of(ctx, 'spent'),
+                                  'AED ${formatMoney(spent)}'),
+                              row(S.of(ctx, 'budgets'),
+                                  'AED ${formatMoney(budget.monthlyLimit)}'),
+                              row(
+                                  S.of(ctx, isOver ? 'overBy' : 'leftAmount'),
+                                  'AED ${formatMoney(left.abs())}',
+                                  isOver ? Colors.red : Colors.green),
+                              const Divider(height: 20),
+                              row(S.of(ctx, 'daysLeft'), '$daysLeft'),
+                              if (!isOver)
+                                row(S.of(ctx, 'safeToday'),
+                                    'AED ${formatMoney(left / daysLeft)} ${S.of(ctx, 'perDay')}',
+                                    Colors.green),
+                            ]);
+                          }),
                           const SizedBox(height: 12),
                           Builder(builder: (ctx) {
                             final now = DateTime.now();

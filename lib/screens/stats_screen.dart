@@ -154,6 +154,85 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
             ),
             const SizedBox(height: 16),
+            Builder(builder: (context) {
+              const needsCats = {
+                'Food',
+                'Transport',
+                'Rent / Housing',
+                'Utilities',
+                'Health'
+              };
+              const savingsCats = {'Savings', 'Charity', 'Remittance'};
+              var needs = 0.0, wants = 0.0, savings = 0.0;
+              for (final e in expenses) {
+                if (needsCats.contains(e.category)) {
+                  needs += e.amount;
+                } else if (savingsCats.contains(e.category)) {
+                  savings += e.amount;
+                } else {
+                  wants += e.amount;
+                }
+              }
+              Widget row(String key, double value, double targetPct,
+                  Color color) {
+                final pct = total <= 0 ? 0.0 : value / total * 100;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(S.tr(ar, key),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                              '${pct.toStringAsFixed(0)}% / ${targetPct.toStringAsFixed(0)}% ${S.tr(ar, 'target')}'),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: total <= 0 ? 0 : value / total,
+                          minHeight: 10,
+                          color: color,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text('AED ${formatMoney(value)}',
+                          style: const TextStyle(color: Colors.grey)),
+                    ],
+                  ),
+                );
+              }
+
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        PocketIcon('coins',
+                            size: 24,
+                            color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Text(S.tr(ar, 'salarySplit'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      ]),
+                      const SizedBox(height: 16),
+                      row('needs', needs, 50, Colors.blue),
+                      row('wants', wants, 30, Colors.orange),
+                      row('savings', savings, 20, Colors.green),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),

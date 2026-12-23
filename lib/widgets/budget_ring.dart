@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../utils/category_style.dart';
-import '../utils/formatters.dart';
+import 'package:provider/provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
 class BudgetRing extends StatelessWidget {
   final String label;
@@ -13,20 +14,36 @@ class BudgetRing extends StatelessWidget {
       required this.budget,
       required this.spent});
 
+  String _compact(double v) {
+    final a = v.abs();
+    if (a >= 1000) return '${(a / 1000).toStringAsFixed(1)}k';
+    return a.toStringAsFixed(0);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final progress = budget == 0 ? 0.0 : (spent / budget).clamp(0.0, 1.0);
+    final ar = context.watch<SettingsProvider>().isArabic;
+    final ratio = budget == 0 ? 0.0 : spent / budget;
+    final progress = ratio.clamp(0.0, 1.0);
     final isOver = spent > budget;
     final left = budget - spent;
-    final ringColor = isOver ? Colors.red : categoryColor(label);
+    final color = ratio >= 1
+        ? Colors.red
+        : ratio >= 0.9
+            ? Colors.orange
+            : ratio >= 0.7
+                ? Colors.amber
+                : Colors.green;
 
     return Container(
-      width: 118,
-      padding: const EdgeInsets.all(14),
+      width: 108,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        color: Theme.of(context)
+            .colorScheme
+            .surfaceContainerHighest
+            .withAlpha(50),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -35,47 +52,47 @@ class BudgetRing extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               SizedBox(
-                width: 58,
-                height: 58,
+                width: 50,
+                height: 50,
                 child: CircularProgressIndicator(
                   value: progress,
-                  backgroundColor: ringColor.withValues(alpha: 0.15),
-                  color: ringColor,
-                  strokeWidth: 7,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.onSurface.withAlpha(50),
+                  color: color,
+                  strokeWidth: 6,
                   strokeCap: StrokeCap.round,
                 ),
               ),
               Text(
-                '${(progress * 100).toInt()}%',
+                '${(ratio * 100).round()}%',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: ratio >= 10 ? 10 : 12,
                   fontWeight: FontWeight.bold,
-                  color: scheme.onSurface,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
-            label,
+            S.category(ar, label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             isOver
-                ? 'AED ${formatMoney(-left)} over'
-                : 'AED ${formatMoney(left)} left',
+                ? '⚠ ${_compact(left)} ${S.tr(ar, 'overBy')}'
+                : '${_compact(left)} ${S.tr(ar, 'leftAmount')}',
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
-              color: isOver ? Colors.red : scheme.onSurfaceVariant,
+              fontWeight: FontWeight.bold,
+              color: isOver ? Colors.red : Colors.green,
             ),
           ),
         ],
