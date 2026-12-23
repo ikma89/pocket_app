@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -30,6 +33,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   final _labelsCtrl = TextEditingController();
+  String? _receiptPath;
 
   String _category = 'Food';
   DateTime _date = DateTime.now();
@@ -43,6 +47,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       _noteCtrl.text = widget.expense!.note;
       _labelsCtrl.text =
           context.read<LocalDb>().labelsFor(widget.expense!.id).join(', ');
+      _receiptPath = context.read<LocalDb>().receiptFor(widget.expense!.id);
       _category = widget.expense!.category;
       _date = widget.expense!.date;
       _countNextCycle = widget.expense!.countNextCycle;
@@ -99,6 +104,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               .map((e) => e.trim())
               .where((e) => e.isNotEmpty)
               .toList());
+      db.setReceipt(newExpense.id, _receiptPath);
     } else {
       db.updateExpense(newExpense);
       db.setLabels(
@@ -108,6 +114,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               .map((e) => e.trim())
               .where((e) => e.isNotEmpty)
               .toList());
+      db.setReceipt(newExpense.id, _receiptPath);
     }
 
     Navigator.pop(context);
@@ -123,6 +130,21 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 
   @override
+  Future<void> _pickReceipt(ImageSource source) async {
+    final picked = await ImagePicker().pickImage(source: source);
+    if (picked == null) return;
+    final dir = await getApplicationDocumentsDirectory();
+    final receiptsDir = Directory('${dir.path}/receipts');
+    if (!await receiptsDir.exists()) {
+      await receiptsDir.create(recursive: true);
+    }
+    final ext = picked.path.split('.').last;
+    final dest =
+        '${receiptsDir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await File(picked.path).copy(dest);
+    setState(() => _receiptPath = dest);
+  }
+
   void dispose() {
     _amountCtrl.dispose();
     _noteCtrl.dispose();
@@ -221,6 +243,53 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                       hintText: S.of(context, 'labelsHint'),
                       prefixIcon: const Icon(Icons.label_outline)),
                 ),
+                const SizedBox(height: 20),
+                Text(S.of(context, 'receiptPhoto'),
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                if (_receiptPath != null &&
+                    File(_receiptPath!).existsSync()) ...[
+                  GestureDetector(
+                    onTap: () => showDialog(
+                      context: context,
+                      builder: (ctx) => Dialog(
+                        child: InteractiveViewer(
+                          child: Image.file(File(_receiptPath!)),
+                        ),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.file(File(_receiptPath!),
+                          height: 180,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => setState(() => _receiptPath = null),
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    label: Text(S.of(context, 'delete'),
+                        style: const TextStyle(color: Colors.red)),
+                  ),
+                ] else
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _pickReceipt(ImageSource.camera),
+                        icon: const Icon(Icons.camera_alt_outlined),
+                        label: Text(S.of(context, 'addPhoto')),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _pickReceipt(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(S.of(context, 'addPhoto')),
+                      ),
+                    ),
+                  ]),
                 SwitchListTile(
                   title: Text(S.of(context, 'countNextCycle'),
                       style: const TextStyle(

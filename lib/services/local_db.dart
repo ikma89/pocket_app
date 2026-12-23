@@ -354,6 +354,18 @@ class LocalDb extends ChangeNotifier {
     return 'wants';
   }
 
+  String? receiptFor(String expenseId) =>
+      _state.get('receipt_$expenseId') as String?;
+
+  Future<void> setReceipt(String expenseId, String? path) async {
+    if (path == null) {
+      await _state.delete('receipt_$expenseId');
+    } else {
+      await _state.put('receipt_$expenseId', path);
+    }
+    notifyListeners();
+  }
+
   List<String> labelsFor(String expenseId) => List<String>.from(
       _state.get('labels_$expenseId', defaultValue: []) as List);
 
