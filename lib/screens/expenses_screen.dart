@@ -20,6 +20,7 @@ class ExpensesScreen extends StatefulWidget {
 class _ExpensesScreenState extends State<ExpensesScreen> {
   String _searchQuery = '';
   String _selectedCategory = 'All';
+  String? _selectedLabel;
   final TextEditingController _searchCtrl = TextEditingController();
 
   @override
@@ -43,6 +44,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     if (_selectedCategory != 'All') {
       expenses =
           expenses.where((e) => e.category == _selectedCategory).toList();
+    }
+    if (_selectedLabel != null) {
+      expenses = expenses
+          .where((e) => db.labelsFor(e.id).contains(_selectedLabel))
+          .toList();
     }
 
     final total = expenses.fold(0.0, (s, e) => s + e.amount);
@@ -84,6 +90,26 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               ],
             ),
           ),
+          if (db.allLabels.isNotEmpty)
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final label in db.allLabels)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text('#$label'),
+                        selected: _selectedLabel == label,
+                        onSelected: (sel) => setState(
+                            () => _selectedLabel = sel ? label : null),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,

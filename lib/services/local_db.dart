@@ -354,6 +354,26 @@ class LocalDb extends ChangeNotifier {
     return 'wants';
   }
 
+  List<String> labelsFor(String expenseId) => List<String>.from(
+      _state.get('labels_$expenseId', defaultValue: []) as List);
+
+  Future<void> setLabels(String expenseId, List<String> labels) async {
+    if (labels.isEmpty) {
+      await _state.delete('labels_$expenseId');
+    } else {
+      await _state.put('labels_$expenseId', labels);
+    }
+    notifyListeners();
+  }
+
+  List<String> get allLabels {
+    final set = <String>{};
+    for (final e in _expenses.values) {
+      set.addAll(labelsFor(e.id));
+    }
+    return set.toList()..sort();
+  }
+
   bool isSubscription(String id) =>
       ((_state.get('subscriptionIds', defaultValue: []) as List)
           .contains(id));

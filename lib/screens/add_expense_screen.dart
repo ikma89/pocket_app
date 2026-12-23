@@ -29,6 +29,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
+  final _labelsCtrl = TextEditingController();
 
   String _category = 'Food';
   DateTime _date = DateTime.now();
@@ -40,6 +41,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     if (widget.expense != null) {
       _amountCtrl.text = widget.expense!.amount.toStringAsFixed(2);
       _noteCtrl.text = widget.expense!.note;
+      _labelsCtrl.text =
+          context.read<LocalDb>().labelsFor(widget.expense!.id).join(', ');
       _category = widget.expense!.category;
       _date = widget.expense!.date;
       _countNextCycle = widget.expense!.countNextCycle;
@@ -89,8 +92,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
     if (widget.expense == null) {
       db.addExpense(newExpense);
+      db.setLabels(
+          newExpense.id,
+          _labelsCtrl.text
+              .split(',')
+              .map((e) => e.trim())
+              .where((e) => e.isNotEmpty)
+              .toList());
     } else {
       db.updateExpense(newExpense);
+      db.setLabels(
+          newExpense.id,
+          _labelsCtrl.text
+              .split(',')
+              .map((e) => e.trim())
+              .where((e) => e.isNotEmpty)
+              .toList());
     }
 
     Navigator.pop(context);
@@ -109,6 +126,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   void dispose() {
     _amountCtrl.dispose();
     _noteCtrl.dispose();
+    _labelsCtrl.dispose();
     super.dispose();
   }
 
@@ -191,6 +209,17 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                       border: const OutlineInputBorder(),
                       hintText: S.of(context, 'noteExample')),
                   maxLines: 2,
+                ),
+                const SizedBox(height: 20),
+                Text(S.of(context, 'labels'),
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _labelsCtrl,
+                  decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: S.of(context, 'labelsHint'),
+                      prefixIcon: const Icon(Icons.label_outline)),
                 ),
                 SwitchListTile(
                   title: Text(S.of(context, 'countNextCycle'),
