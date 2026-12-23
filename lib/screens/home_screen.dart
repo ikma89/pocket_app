@@ -25,6 +25,7 @@ import 'recurring_screen.dart';
 import 'bill_detail_screen.dart';
 import 'settings_screen.dart';
 import '../utils/strings.dart';
+import '../services/rent_cheques.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int) onTabChange;
@@ -734,6 +735,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       db.editSavingsGoal(updated, diff, cat))),
               const SizedBox(height: 16),
             ],
+            Builder(builder: (context) {
+              final cheque =
+                  context.watch<RentChequesService>().nextCheque;
+              if (cheque == null) return const SizedBox.shrink();
+              final daysLeft =
+                  cheque.date.difference(DateTime.now()).inDays;
+              if (daysLeft > 30) return const SizedBox.shrink();
+              final perDay = daysLeft <= 0
+                  ? cheque.amount
+                  : cheque.amount / daysLeft;
+              return Card(
+                color: Colors.orange.withValues(alpha: 0.15),
+                child: ListTile(
+                  leading: const Icon(Icons.home_work_outlined,
+                      color: Colors.orange, size: 28),
+                  title: Text(
+                      '${S.of(context, 'rentChequeDue')} $daysLeft ${S.of(context, 'days')}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                      '${S.of(context, 'setAsidePerDay')}: AED ${formatMoney(perDay)}'),
+                  trailing: Text('AED ${formatMoney(cheque.amount)}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange)),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
             const TipsCard(),
             const SizedBox(height: 20),
             InkWell(
