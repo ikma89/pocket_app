@@ -253,8 +253,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     onTap: () => showDialog(
                       context: context,
                       builder: (ctx) => Dialog(
+                        insetPadding: const EdgeInsets.all(12),
                         child: InteractiveViewer(
-                          child: Image.file(File(_receiptPath!)),
+                          maxScale: 5,
+                          child: Image.file(File(_receiptPath!),
+                              width: double.infinity, fit: BoxFit.contain),
                         ),
                       ),
                     ),
