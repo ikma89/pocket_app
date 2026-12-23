@@ -162,6 +162,7 @@ class S {
     'changeBackground': 'Change background photo?',
     'yes': 'Yes',
     'profilePhoto': 'Profile photo',
+    'currency': 'Currency',
     'removePhoto': 'Remove photo',
     'dimBackground': 'Dim background',
     'scanFailed': 'Could not read a total',
@@ -313,7 +314,6 @@ class S {
     'logRemittance': 'Log remittance',
     'amountSent': 'Amount sent (AED)',
     'amountReceived': 'Amount received',
-    'currency': 'Currency',
     'fetchRate': 'Fetch rate',
     'fetchRateTitle': 'Fetch exchange rate?',
     'fetchRateBody':
@@ -606,6 +606,7 @@ class S {
     'changeBackground': 'تغيير صورة الخلفية؟',
     'yes': 'نعم',
     'profilePhoto': 'الصورة الشخصية',
+    'currency': 'العملة',
     'removePhoto': 'إزالة الصورة',
     'dimBackground': 'تعتيم الخلفية',
     'scanFailed': 'تعذّرت قراءة المجموع',
@@ -792,7 +793,6 @@ class S {
     'logRemittance': 'تسجيل تحويل',
     'amountSent': 'المبلغ المرسل (درهم)',
     'amountReceived': 'المبلغ المستلم',
-    'currency': 'العملة',
     'fetchRate': 'جلب السعر',
     'fetchRateTitle': 'جلب سعر الصرف؟',
     'fetchRateBody':

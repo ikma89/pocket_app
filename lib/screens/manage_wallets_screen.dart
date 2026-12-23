@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
+import '../utils/formatters.dart';
 
 class ManageWalletsScreen extends StatelessWidget {
   const ManageWalletsScreen({super.key});
@@ -19,143 +20,28 @@ class ManageWalletsScreen extends StatelessWidget {
         itemCount: db.wallets.length,
         itemBuilder: (context, i) {
           final w = db.wallets[i];
+          final active = w.id == db.activeWalletId;
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading:
                   const Icon(Icons.account_balance_wallet, color: Colors.blue),
-              title: Row(children: [
-                Flexible(
-                  child: Text(w.name,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(w.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text(
+                  '${currencyFlags[db.walletCurrency(w.id)] ?? ''} ${db.walletCurrency(w.id)} • ${w.accountLast4.isEmpty ? S.of(context, 'tapToLink') : '${S.of(context, 'linkedEnding')} ${w.accountLast4}'}'),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (active)
+                  const Icon(Icons.check_circle, color: Colors.green),
+                IconButton(
+                  icon: const Icon(Icons.more_vert),
+                  onPressed: () => _showOptions(context, db, w.id, w.name,
+                      w.accountLast4, active),
                 ),
-                if (w.id == db.activeWalletId) ...[
-                  const SizedBox(width: 8),
-                  Chip(
-                    label: Text(S.of(context, 'active'),
-                        style: const TextStyle(fontSize: 11)),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ],
               ]),
-              subtitle: Text(w.accountLast4.isEmpty
-                  ? S.of(context, 'tapToLink')
-                  : '${S.of(context, 'linkedEnding')} ${w.accountLast4}'),
-              onTap: () {
-                final ctrl = TextEditingController(text: w.accountLast4);
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: Text('${S.of(context, 'link')} ${w.name}'),
-                    content: TextField(
-                      controller: ctrl,
-                      keyboardType: TextInputType.number,
-                      maxLength: 4,
-                      decoration: InputDecoration(
-                        labelText: S.of(context, 'bankLast4'),
-                        hintText: 'e.g. 1234',
-                        border: const OutlineInputBorder(),
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(S.of(context, 'cancel')),
-                      ),
-                      FilledButton(
-                          onPressed: () {
-                            db.setWalletAccountLast4(w.id, ctrl.text.trim());
-                            Navigator.pop(context);
-                          },
-                          child: Text(S.of(context, 'save'))),
-                    ],
-                  ),
-                );
-              },
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (w.id == db.activeWalletId)
-                    const Icon(Icons.check_circle, color: Colors.green)
-                  else
-                    TextButton(
-                      onPressed: () => db.setActiveWallet(w.id),
-                      child: Text(S.of(context, 'use')),
-                    ),
-                  IconButton(
-                    icon: const Icon(Icons.edit, size: 20),
-                    tooltip: S.of(context, 'renameWallet'),
-                    onPressed: () {
-                      final ctrl = TextEditingController(text: w.name);
-                      showDialog(
-                        context: context,
-                        builder: (_) => AlertDialog(
-                          title: Text(S.of(context, 'renameWallet')),
-                          content: TextField(
-                            controller: ctrl,
-                            autofocus: true,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: InputDecoration(
-                              labelText: S.of(context, 'walletName'),
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: Text(S.of(context, 'cancel')),
-                            ),
-                            FilledButton(
-                                onPressed: () {
-                                  db.renameWallet(w.id, ctrl.text);
-                                  Navigator.pop(context);
-                                },
-                                child: Text(S.of(context, 'save'))),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                  if (w.id != 'main')
-                    IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (dialogContext) => AlertDialog(
-                              title: Text(
-                                  '${S.of(context, 'delete')} "${w.name}"?'),
-                              content: Text(S.of(context, 'deleteWalletBody')),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialogContext),
-                                  child: Text(S.of(context, 'cancel')),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    db.deleteWallet(w.id, moveDataToMain: true);
-                                    Navigator.pop(dialogContext);
-                                  },
-                                  child: Text(S.of(context, 'moveToMain')),
-                                ),
-                                FilledButton(
-                                  style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.red),
-                                  onPressed: () {
-                                    db.deleteWallet(w.id,
-                                        moveDataToMain: false);
-                                    Navigator.pop(dialogContext);
-                                  },
-                                  child: Text(S.of(context, 'deleteDataToo')),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                ],
-              ),
+              onTap: () => _link(context, db, w.id, w.name, w.accountLast4),
             ),
           );
         },
@@ -193,6 +79,170 @@ class ManageWalletsScreen extends StatelessWidget {
         },
         icon: const Icon(Icons.add),
         label: Text(S.of(context, 'addWallet')),
+      ),
+    );
+  }
+
+  void _showOptions(BuildContext context, LocalDb db, String id, String name,
+      String last4, bool active) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (!active)
+            ListTile(
+              leading: const Icon(Icons.check_circle_outline),
+              title: Text(S.of(ctx, 'use')),
+              onTap: () {
+                Navigator.pop(ctx);
+                db.setActiveWallet(id);
+              },
+            ),
+          ListTile(
+            leading: Text(currencyFlags[db.walletCurrency(id)] ?? '',
+                style: const TextStyle(fontSize: 20)),
+            title: Text(S.of(ctx, 'currency')),
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickCurrency(context, db, id);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(S.of(ctx, 'renameWallet')),
+            onTap: () {
+              Navigator.pop(ctx);
+              _rename(context, db, id, name);
+            },
+          ),
+          if (id != 'main')
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: Text(S.of(ctx, 'delete'),
+                  style: const TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _delete(context, db, id, name);
+              },
+            ),
+        ]),
+      ),
+    );
+  }
+
+  void _pickCurrency(BuildContext context, LocalDb db, String walletId) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => ListView(
+        children: [
+          for (final e in currencyFlags.entries)
+            ListTile(
+              leading: Text(e.value, style: const TextStyle(fontSize: 22)),
+              title: Text(e.key),
+              trailing: db.walletCurrency(walletId) == e.key
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () {
+                db.setWalletCurrency(walletId, e.key);
+                Navigator.pop(ctx);
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _rename(BuildContext context, LocalDb db, String id, String name) {
+    final ctrl = TextEditingController(text: name);
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(S.of(context, 'renameWallet')),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: S.of(context, 'walletName'),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(S.of(context, 'cancel')),
+          ),
+          FilledButton(
+              onPressed: () {
+                db.renameWallet(id, ctrl.text);
+                Navigator.pop(context);
+              },
+              child: Text(S.of(context, 'save'))),
+        ],
+      ),
+    );
+  }
+
+  void _link(BuildContext context, LocalDb db, String id, String name,
+      String last4) {
+    final ctrl = TextEditingController(text: last4);
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('${S.of(context, 'link')} $name'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          maxLength: 4,
+          decoration: InputDecoration(
+            labelText: S.of(context, 'bankLast4'),
+            hintText: 'e.g. 1234',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(S.of(context, 'cancel')),
+          ),
+          FilledButton(
+              onPressed: () {
+                db.setWalletAccountLast4(id, ctrl.text.trim());
+                Navigator.pop(context);
+              },
+              child: Text(S.of(context, 'save'))),
+        ],
+      ),
+    );
+  }
+
+  void _delete(BuildContext context, LocalDb db, String id, String name) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('${S.of(context, 'delete')} "$name"?'),
+        content: Text(S.of(context, 'deleteWalletBody')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(S.of(context, 'cancel')),
+          ),
+          TextButton(
+            onPressed: () {
+              db.deleteWallet(id, moveDataToMain: true);
+              Navigator.pop(dialogContext);
+            },
+            child: Text(S.of(context, 'moveToMain')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              db.deleteWallet(id, moveDataToMain: false);
+              Navigator.pop(dialogContext);
+            },
+            child: Text(S.of(context, 'deleteDataToo')),
+          ),
+        ],
       ),
     );
   }

@@ -9,3 +9,24 @@ String formatMoney(double amount) {
   if (amountsHidden) return '••••';
   return _currencyFormatter.format(amount);
 }
+
+const Map<String, String> currencyFlags = {
+  'AED': '🇦🇪',
+  'USD': '🇺🇸',
+  'EUR': '🇪🇺',
+  'GBP': '🇬🇧',
+  'SAR': '🇸🇦',
+  'KWD': '🇰🇼',
+  'QAR': '🇶🇦',
+  'OMR': '🇴🇲',
+  'BHD': '🇧🇭',
+  'PKR': '🇵🇰',
+  'INR': '🇮🇳',
+  'PHP': '🇵🇭',
+  'BDT': '🇧🇩',
+  'EGP': '🇪🇬',
+  'JOD': '🇯🇴',
+  'LKR': '🇱🇰',
+  'NPR': '🇳🇵',
+  'IDR': '🇮🇩',
+};

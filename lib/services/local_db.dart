@@ -366,6 +366,14 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  String walletCurrency(String walletId) =>
+      _state.get('walletCur_$walletId', defaultValue: 'AED') as String;
+  void setWalletCurrency(String walletId, String code) {
+    _state.put('walletCur_$walletId', code);
+    notifyListeners();
+  }
+  String get activeCurrency => walletCurrency(_activeWalletId);
+
   List<String> labelsFor(String expenseId) => List<String>.from(
       _state.get('labels_$expenseId', defaultValue: []) as List);
 
@@ -1030,6 +1038,7 @@ class LocalDb extends ChangeNotifier {
         for (final k in _state.keys)
           if (k.toString().startsWith('labels_') ||
               k.toString().startsWith('catType_') ||
+              k.toString().startsWith('walletCur_') ||
               k == 'subscriptionIds' ||
               k == 'salaryDay')
             k.toString(): _state.get(k),
