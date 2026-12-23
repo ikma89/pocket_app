@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -143,6 +144,57 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         '${receiptsDir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext';
     await File(picked.path).copy(dest);
     setState(() => _receiptPath = dest);
+    await _scanReceipt();
+  }
+
+  Future<void> _scanReceipt() async {
+    if (_receiptPath == null) return;
+    try {
+      final recognizer =
+          TextRecognizer(script: TextRecognitionScript.latin);
+      final result = await recognizer
+          .processImage(InputImage.fromFilePath(_receiptPath!));
+      await recognizer.close();
+      final lines = result.text.split('\n');
+      double? total;
+      final numRe = RegExp(r'(\d+[.,]\d{2})');
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i].toLowerCase();
+        if (line.contains('total') || line.contains('المجموع')) {
+          for (var j = i; j < lines.length && j <= i + 2; j++) {
+            final m = numRe.firstMatch(lines[j]);
+            if (m != null) {
+              total = double.tryParse(m.group(1)!.replaceAll(',', '.'));
+              break;
+            }
+          }
+          if (total != null) break;
+        }
+      }
+      if (total == null) {
+        var best = 0.0;
+        for (final line in lines) {
+          final lower = line.toLowerCase();
+          if (lower.contains('change') || lower.contains('cash')) continue;
+          for (final m in numRe.allMatches(line)) {
+            final v = double.tryParse(m.group(1)!.replaceAll(',', '.')) ?? 0;
+            if (v > best && v < 100000) best = v;
+          }
+        }
+        if (best > 0) total = best;
+      }
+      if (!mounted) return;
+      if (total != null && total > 0) {
+        setState(() => _amountCtrl.text = total!.toStringAsFixed(2));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(S.of(context, 'scanFailed'))));
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(S.of(context, 'scanFailed'))));
+    }
   }
 
   void dispose() {
@@ -268,6 +320,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                           width: double.infinity,
                           fit: BoxFit.cover),
                     ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _scanReceipt,
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: Text(S.of(context, 'scanReceipt')),
                   ),
                   TextButton.icon(
                     onPressed: () => setState(() => _receiptPath = null),

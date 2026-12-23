@@ -288,127 +288,140 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 112,
-        title: Row(
+        toolbarHeight: 214,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              child: Text(
-                auth.userName.isEmpty
-                    ? '?'
-                    : auth.userName[0].toUpperCase(),
-                style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onPrimary),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('${S.of(context, 'hi')}, ${auth.userName} 👋',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold)),
-                  Text(
-                      DateFormat('EEEE, d MMMM yyyy',
-                              context.watch<SettingsProvider>().language)
-                          .format(DateTime.now()),
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurfaceVariant)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () => _showWalletMenu(context, db),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest
-                                .withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const PocketIcon('wallet', size: 16),
-                            const SizedBox(width: 4),
-                            Text(currentWallet.name,
-                                style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold)),
-                            const Icon(Icons.arrow_drop_down, size: 16),
-                          ]),
-                        ),
-                      ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                              context: context,
-                              initialDate: _selectedMonth,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime(2030));
-                          if (picked != null) {
-                            setState(() => _selectedMonth = picked);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest
-                                .withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Text(monthName,
-                                style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold)),
-                            const Icon(Icons.arrow_drop_down, size: 16),
-                          ]),
-                        ),
-                      ),
-                    ],
+            Row(children: [
+              GestureDetector(
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                child: CircleAvatar(
+                  radius: 22,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  child: Text(
+                    auth.userName.isEmpty
+                        ? '?'
+                        : auth.userName[0].toUpperCase(),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onPrimary),
                   ),
-                ],
+                ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${S.of(context, 'hi')}, ${auth.userName} 👋',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
+                    Text(
+                        DateFormat('EEEE, d MMMM yyyy',
+                                context.watch<SettingsProvider>().language)
+                            .format(DateTime.now()),
+                        maxLines: 1,
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
+                  ],
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => _showWalletMenu(context, db),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const PocketIcon('wallet', size: 16),
+                    const SizedBox(width: 4),
+                    Text(currentWallet.name,
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.bold)),
+                    const Icon(Icons.arrow_drop_down, size: 16),
+                  ]),
+                ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _selectedMonth,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030));
+                  if (picked != null) {
+                    setState(() => _selectedMonth = picked);
+                  }
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(monthName,
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.bold)),
+                    const Icon(Icons.arrow_drop_down, size: 16),
+                  ]),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _headerAction(
+                  context,
+                  const PocketIcon('pie', size: 22),
+                  S.of(context, 'budgets'),
+                  () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const BudgetScreen())),
+                ),
+                _headerAction(
+                  context,
+                  const PocketIcon('calculator', size: 22),
+                  S.of(context, 'calculator'),
+                  () => showCalculatorSheet(context),
+                ),
+                _headerAction(
+                  context,
+                  const PocketIcon('receipt', size: 22),
+                  S.of(context, 'incomeBills'),
+                  () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const RecurringScreen())),
+                ),
+              ],
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.pie_chart, size: 26),
-            tooltip: S.of(context, 'budgets'),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const BudgetScreen())),
-          ),
-          IconButton(
-            icon: const PocketIcon('calculator', size: 26),
-            tooltip: S.of(context, 'calculator'),
-            onPressed: () => showCalculatorSheet(context),
-          ),
-          IconButton(
-            icon: const PocketIcon('gear', size: 26),
-            tooltip: S.of(context, 'settings'),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen())),
-          ),
-        ],
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -1122,6 +1135,32 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Icon(Icons.add,
                 color: Theme.of(context).colorScheme.primary, size: 30)),
       ),
+    );
+  }
+
+  Widget _headerAction(BuildContext context, Widget icon, String label,
+      VoidCallback onPressed) {
+    return SizedBox(
+      width: 84,
+      child: Column(children: [
+        Tooltip(
+          message: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: onPressed,
+            child: Container(
+              width: 48,
+              height: 40,
+              child: Center(child: icon),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: const TextStyle(fontSize: 11)),
+      ]),
     );
   }
 
