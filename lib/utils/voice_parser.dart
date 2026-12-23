@@ -40,11 +40,11 @@ class VoiceParser {
     if (has(
         'food|lunch|dinner|breakfast|burgers?|pizza|grocer(y|ies)?|carrefour|lulu|restaurant|cafe|coffee|mcdonald|kfc')) {
       category = 'Food';
-    } else if (has('taxi|uber|careem|bus|metro|fuel|petrol|gas|car|parking')) {
+    } else if (has('taxi|uber|careem|bus|metro|fuel|petrol|gas|car|parking|salik|darb|adnoc|enoc|eppco|rta')) {
       category = 'Transport';
     } else if (has('rent|housing|villa|apartment')) {
       category = 'Rent / Housing';
-    } else if (has('electric|water|bill|du|etisalat|internet')) {
+    } else if (has('electric|water|bill|du|etisalat|internet|dewa|addc|sewa|fewa')) {
       category = 'Utilities';
     } else if (has('clothes|shirt|shoes?|amazon|noon|mall|shop')) {
       category = 'Shopping';
@@ -56,6 +56,10 @@ class VoiceParser {
       category = 'Subscriptions';
     } else if (has('save|saving|invest')) {
       category = 'Savings';
+    } else if (has('charity|zakat|donation|sadaqah')) {
+      category = 'Charity';
+    } else if (has('remittance|sent home|transfer home')) {
+      category = 'Remittance';
     }
 
     // 3. Clean up the note
