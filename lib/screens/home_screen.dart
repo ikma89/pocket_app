@@ -18,6 +18,7 @@ import '../widgets/tips_card.dart';
 import '../utils/category_style.dart';
 import '../widgets/pocket_icon.dart';
 import '../models/savings_goal.dart';
+import '../models/expense.dart';
 import '../utils/formatters.dart';
 import '../utils/voice_parser.dart';
 import 'add_expense_screen.dart';
@@ -761,6 +762,48 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.orange)),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Builder(builder: (context) {
+              final monthExpenses =
+                  db.getExpensesForMonth(_selectedMonth);
+              if (monthExpenses.length < 4) {
+                return const SizedBox.shrink();
+              }
+              Expense? biggest;
+              double avg = 0;
+              double bestRatio = 3;
+              for (final e in monthExpenses) {
+                if (e.amount < 200) continue;
+                final sameCat = monthExpenses
+                    .where((x) => x.category == e.category && x.id != e.id)
+                    .toList();
+                if (sameCat.length < 3) continue;
+                final a = sameCat.fold<double>(
+                        0, (sum, x) => sum + x.amount) /
+                    sameCat.length;
+                if (a > 0 && e.amount / a > bestRatio) {
+                  bestRatio = e.amount / a;
+                  biggest = e;
+                  avg = a;
+                }
+              }
+              if (biggest == null) return const SizedBox.shrink();
+              return Card(
+                color: Colors.purple.withValues(alpha: 0.14),
+                child: ListTile(
+                  leading: const PocketIcon('shield',
+                      color: Colors.purple, size: 30),
+                  title: Text(
+                      '${S.of(context, 'unusualSpend')}: ${biggest!.note.isEmpty ? S.category(context.watch<SettingsProvider>().isArabic, biggest!.category) : biggest!.note}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                      'AED ${formatMoney(avg)} ${S.of(context, 'usualFor')} ${S.category(context.watch<SettingsProvider>().isArabic, biggest!.category)}'),
+                  trailing: Text('AED ${formatMoney(biggest!.amount)}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.purple)),
                 ),
               );
             }),
