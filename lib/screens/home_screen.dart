@@ -767,6 +767,84 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
             const SizedBox(height: 16),
             Builder(builder: (context) {
+              final now = DateTime.now();
+              final cycleStart = db.cycleStart(now);
+              final dayInCycle = now.difference(cycleStart).inDays;
+              if (dayInCycle > 4) return const SizedBox.shrink();
+              final lastEnd = cycleStart;
+              final lastStart =
+                  db.cycleStart(lastEnd.subtract(const Duration(days: 1)));
+              final beforeStart =
+                  db.cycleStart(lastStart.subtract(const Duration(days: 1)));
+              double spentBetween(DateTime a, DateTime b) => db
+                  .allExpenses()
+                  .where((e) =>
+                      e.walletId == db.activeWalletId &&
+                      !e.date.isBefore(a) &&
+                      e.date.isBefore(b))
+                  .fold(0.0, (sum, e) => sum + e.amount);
+              final lastSpent = spentBetween(lastStart, lastEnd);
+              if (lastSpent <= 0) return const SizedBox.shrink();
+              final beforeSpent = spentBetween(beforeStart, lastStart);
+              final byCat = <String, double>{};
+              for (final e in db.allExpenses()) {
+                if (e.walletId == db.activeWalletId &&
+                    !e.date.isBefore(lastStart) &&
+                    e.date.isBefore(lastEnd)) {
+                  byCat[e.category] = (byCat[e.category] ?? 0) + e.amount;
+                }
+              }
+              final biggestCat = byCat.entries.isEmpty
+                  ? null
+                  : (byCat.entries.toList()
+                        ..sort((a, b) => b.value.compareTo(a.value)))
+                      .first;
+              final ar = context.watch<SettingsProvider>().isArabic;
+              final diffPct = beforeSpent <= 0
+                  ? null
+                  : ((lastSpent - beforeSpent) / beforeSpent * 100).round();
+              return Card(
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        PocketIcon('growth',
+                            size: 24,
+                            color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Text(S.of(context, 'cycleReport'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      ]),
+                      const SizedBox(height: 10),
+                      Text(
+                          '${S.of(context, 'totalSpent')}: AED ${formatMoney(lastSpent)}',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      if (biggestCat != null)
+                        Text(
+                            '${S.of(context, 'biggestCategory')}: ${S.category(ar, biggestCat.key)} — AED ${formatMoney(biggestCat.value)}'),
+                      if (diffPct != null)
+                        Text(
+                          '${diffPct.abs()}% ${S.of(context, diffPct <= 0 ? 'vsBeforeLess' : 'vsBeforeMore')}',
+                          style: TextStyle(
+                              color:
+                                  diffPct <= 0 ? Colors.green : Colors.red,
+                              fontWeight: FontWeight.bold),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Builder(builder: (context) {
               final monthExpenses =
                   db.getExpensesForMonth(_selectedMonth);
               if (monthExpenses.length < 4) {
