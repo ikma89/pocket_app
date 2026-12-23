@@ -8,6 +8,7 @@ import 'more_screen.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
+import '../widgets/pocket_icon.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -36,11 +37,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final ar = context.watch<SettingsProvider>().isArabic;
-    final tabs = <(IconData, IconData, String)>[
-      (Icons.home_outlined, Icons.home, 'home'),
-      (Icons.receipt_outlined, Icons.receipt, 'expenses'),
-      (Icons.calendar_month_outlined, Icons.calendar_month, 'calendar'),
-      (Icons.grid_view_outlined, Icons.grid_view, 'more'),
+    final tabs = <(String, String)>[
+      ('home', 'home'),
+      ('receipt', 'expenses'),
+      ('calendar', 'calendar'),
+      ('grid', 'more'),
     ];
     return Scaffold(
       body: ScrollConfiguration(
@@ -72,8 +73,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
             decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.72),
+              color: Theme.of(context)
+                  .colorScheme
+                  .surface
+                  .withValues(alpha: 0.72),
               border: Border(
                 top: BorderSide(
                   color: Theme.of(context)
@@ -100,8 +103,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  _currentIndex == i ? tabs[i].$2 : tabs[i].$1,
+                                PocketIcon(
+                                  tabs[i].$1,
+                                  size: 26,
                                   color: _currentIndex == i
                                       ? Theme.of(context).colorScheme.primary
                                       : Theme.of(context)
@@ -110,14 +114,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  S.tr(ar, tabs[i].$3),
+                                  S.tr(ar, tabs[i].$2),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: _currentIndex == i
                                         ? FontWeight.bold
                                         : FontWeight.normal,
                                     color: _currentIndex == i
-                                        ? Theme.of(context).colorScheme.primary
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .primary
                                         : Theme.of(context)
                                             .colorScheme
                                             .onSurfaceVariant,

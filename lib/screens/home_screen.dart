@@ -15,6 +15,7 @@ import '../widgets/quick_add_sheet.dart';
 import '../widgets/calculator_sheet.dart';
 import '../widgets/tips_card.dart';
 import '../utils/category_style.dart';
+import '../widgets/pocket_icon.dart';
 import '../models/savings_goal.dart';
 import '../utils/formatters.dart';
 import '../utils/voice_parser.dart';
@@ -339,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.account_balance_wallet, size: 14),
+                            const PocketIcon('wallet', size: 16),
                             const SizedBox(width: 4),
                             Text(currentWallet.name,
                                 style: const TextStyle(
@@ -395,12 +396,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 MaterialPageRoute(builder: (_) => const BudgetScreen())),
           ),
           IconButton(
-            icon: const Icon(Icons.calculate_outlined, size: 26),
+            icon: const PocketIcon('calculator', size: 26),
             tooltip: S.of(context, 'calculator'),
             onPressed: () => showCalculatorSheet(context),
           ),
           IconButton(
-            icon: const Icon(Icons.settings, size: 26),
+            icon: const PocketIcon('gear', size: 26),
             tooltip: S.of(context, 'settings'),
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const SettingsScreen())),
@@ -748,8 +749,8 @@ class _HomeScreenState extends State<HomeScreen> {
               return Card(
                 color: Colors.orange.withValues(alpha: 0.15),
                 child: ListTile(
-                  leading: const Icon(Icons.home_work_outlined,
-                      color: Colors.orange, size: 28),
+                  leading: const PocketIcon('house',
+                      color: Colors.orange, size: 30),
                   title: Text(
                       '${S.of(context, 'rentChequeDue')} $daysLeft ${S.of(context, 'days')}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),

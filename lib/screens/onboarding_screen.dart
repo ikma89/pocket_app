@@ -5,6 +5,7 @@ import '../models/income.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
+import '../widgets/pocket_icon.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -72,8 +73,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            Icon(Icons.account_balance_wallet_outlined,
-                size: 64, color: Theme.of(context).colorScheme.primary),
+            PocketIcon('wallet',
+                size: 76, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 16),
             Text(S.tr(ar, 'onboardTitle'),
                 style: const TextStyle(

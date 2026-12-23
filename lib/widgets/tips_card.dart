@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
+import 'pocket_icon.dart';
 
 class TipsCard extends StatefulWidget {
   const TipsCard({super.key});
@@ -75,7 +76,7 @@ class _TipsCardState extends State<TipsCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.lightbulb_outline,
+                PocketIcon('bulb',
                     color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(S.tr(ar, 'moneyTips'),

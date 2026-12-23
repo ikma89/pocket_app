@@ -10,6 +10,7 @@ import 'remittances_screen.dart';
 import 'settings_screen.dart';
 import 'stats_screen.dart';
 import 'debts_screen.dart';
+import '../widgets/pocket_icon.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -17,15 +18,15 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<SettingsProvider>();
-    final items = <(IconData, String, Widget)>[
-      (Icons.savings_outlined, 'savings', const SavingsScreen()),
-      (Icons.receipt_long_outlined, 'incomeBills', const RecurringScreen()),
-      (Icons.home_work_outlined, 'rentCheques', const RentChequesScreen()),
-      (Icons.volunteer_activism_outlined, 'zakat', const ZakatScreen()),
-      (Icons.send_outlined, 'moneySentAbroad', const RemittancesScreen()),
-      (Icons.handshake_outlined, 'debts', const DebtsScreen()),
-      (Icons.bar_chart_outlined, 'stats', const StatsScreen()),
-      (Icons.settings_outlined, 'settings', const SettingsScreen()),
+    final items = <(String, String, Widget)>[
+      ('target', 'savings', const SavingsScreen()),
+      ('receipt', 'incomeBills', const RecurringScreen()),
+      ('house', 'rentCheques', const RentChequesScreen()),
+      ('coins', 'zakat', const ZakatScreen()),
+      ('send', 'moneySentAbroad', const RemittancesScreen()),
+      ('scale', 'debts', const DebtsScreen()),
+      ('growth', 'stats', const StatsScreen()),
+      ('gear', 'settings', const SettingsScreen()),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(S.of(context, 'more'))),
@@ -35,7 +36,8 @@ class MoreScreen extends StatelessWidget {
           for (final (icon, key, screen) in items)
             Card(
               child: ListTile(
-                leading: Icon(icon,
+                leading: PocketIcon(icon,
+                    size: 28,
                     color: Theme.of(context).colorScheme.primary),
                 title: Text(S.of(context, key)),
                 trailing: const Icon(Icons.chevron_right),

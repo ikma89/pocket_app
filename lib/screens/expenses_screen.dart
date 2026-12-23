@@ -5,6 +5,7 @@ import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/expense.dart';
 import '../widgets/expense_tile.dart';
+import '../widgets/pocket_icon.dart';
 import '../utils/formatters.dart';
 import '../utils/strings.dart';
 import 'add_expense_screen.dart';
@@ -104,12 +105,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.receipt_long,
-                            size: 80,
+                        PocketIcon('receipt',
+                            size: 84,
                             color: Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withAlpha(100)),
+                                .withAlpha(140)),
                         const SizedBox(height: 16),
                         Text(
                           _searchQuery.isEmpty && _selectedCategory == 'All'

@@ -6,6 +6,7 @@ import '../services/settings_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/category_style.dart';
 import '../utils/strings.dart';
+import '../widgets/pocket_icon.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -101,7 +102,16 @@ class _StatsScreenState extends State<StatsScreen> {
           if (expenses.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 40),
-              child: Center(child: Text(S.tr(ar, 'noData'))),
+              child: Column(children: [
+                PocketIcon('growth',
+                    size: 72,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withAlpha(140)),
+                const SizedBox(height: 12),
+                Text(S.tr(ar, 'noData')),
+              ]),
             )
           else ...[
             Card(

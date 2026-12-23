@@ -54,6 +54,7 @@ flutter:
   - assets/app_icon.png
   - assets/images/
   - assets/sounds/
+  - assets/icons/
 
 flutter_launcher_icons:
   android: "launcher_icon"

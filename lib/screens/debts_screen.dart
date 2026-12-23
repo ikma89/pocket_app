@@ -5,6 +5,7 @@ import '../services/debts.dart';
 import '../services/settings_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/strings.dart';
+import '../widgets/pocket_icon.dart';
 
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key});
@@ -72,7 +73,16 @@ class DebtsScreen extends StatelessWidget {
           if (debts.items.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 40),
-              child: Center(child: Text(S.tr(ar, 'noDebts'))),
+              child: Column(children: [
+                PocketIcon('scale',
+                    size: 72,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withAlpha(140)),
+                const SizedBox(height: 12),
+                Text(S.tr(ar, 'noDebts')),
+              ]),
             ),
           for (final d in debts.items)
             Card(
