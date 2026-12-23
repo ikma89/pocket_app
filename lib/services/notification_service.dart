@@ -3,8 +3,24 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import '../models/recurring_item.dart';
+import 'package:hive/hive.dart';
 
 class NotificationService {
+  static String _soundFor(String key, String fallback) {
+    try {
+      return Hive.box('app_settings').get(key, defaultValue: fallback)
+          as String;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  static RawResourceAndroidNotificationSound? _rawSound(
+      String key, String fallback) {
+    final v = _soundFor(key, fallback);
+    return v == 'default' ? null : RawResourceAndroidNotificationSound(v);
+  }
+
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -43,12 +59,14 @@ class NotificationService {
         title,
         body,
         tz.TZDateTime.from(scheduledDate, tz.local),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
-            'pocket_app_channel',
-            'Pocket App Alerts',
+            'pocket_reminders_${_soundFor('reminderSound', 'pocket_reminder')}',
+            'Pocket Reminders',
             importance: Importance.max,
             priority: Priority.high,
+            sound: _rawSound('reminderSound', 'pocket_reminder'),
+            playSound: true,
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -75,12 +93,14 @@ class NotificationService {
         DateTime.now().millisecondsSinceEpoch ~/ 1000,
         title,
         body,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
-            'pocket_budget_alerts',
+            'pocket_budget_${_soundFor('budgetSound', 'pocket_warning')}',
             'Budget Alerts',
             importance: Importance.high,
             priority: Priority.high,
+            sound: _rawSound('budgetSound', 'pocket_warning'),
+            playSound: true,
           ),
         ),
       );

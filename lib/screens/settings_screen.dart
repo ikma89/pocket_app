@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../utils/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../services/settings_provider.dart';
 import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
@@ -240,6 +241,15 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Permission.scheduleExactAlarm.request(),
                 ),
+                const Divider(height: 1),
+                _soundTile(context, settings, 'bank', 'bankSound',
+                    settings.bankSound),
+                const Divider(height: 1),
+                _soundTile(context, settings, 'reminder', 'reminderSound',
+                    settings.reminderSound),
+                const Divider(height: 1),
+                _soundTile(context, settings, 'budget', 'budgetSound',
+                    settings.budgetSound),
               ],
             ),
           ),
@@ -686,6 +696,50 @@ class SettingsScreen extends StatelessWidget {
         radius: 20,
         child: isSelected ? const Icon(Icons.check, color: Colors.white) : null,
       ),
+    );
+  }
+
+  Widget _soundTile(BuildContext context, SettingsProvider settings,
+      String which, String labelKey, String current) {
+    const options = {
+      'pocket_coin': 'soundCoin',
+      'pocket_reminder': 'soundChime',
+      'pocket_warning': 'soundWarning',
+      'default': 'soundDefault',
+    };
+    return ListTile(
+      leading: const Icon(Icons.music_note, color: Colors.teal),
+      title: Text(S.of(context, labelKey)),
+      subtitle: Text(S.of(context, options[current] ?? 'soundDefault')),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final e in options.entries)
+                  ListTile(
+                    leading: Icon(e.key == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked),
+                    title: Text(S.tr(
+                        context.read<SettingsProvider>().isArabic, e.value)),
+                    onTap: () {
+                      settings.setSound(which, e.key);
+                      if (e.key != 'default') {
+                        AudioPlayer()
+                            .play(AssetSource('sounds/${e.key}.wav'));
+                      }
+                      Navigator.pop(ctx);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

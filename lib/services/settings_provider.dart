@@ -12,6 +12,9 @@ class SettingsProvider extends ChangeNotifier {
   bool _shakeToHide = false;
   String _language = 'en';
   String _themePreset = 'dirham'; // dirham | minimal | sand
+  String _bankSound = 'pocket_coin';
+  String _reminderSound = 'pocket_reminder';
+  String _budgetSound = 'pocket_warning';
 
   ThemeMode get themeMode => _themeMode;
   Color get seedColor => _seedColor;
@@ -27,6 +30,16 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   bool get shakeToHide => _shakeToHide;
+  String get bankSound => _bankSound;
+  String get reminderSound => _reminderSound;
+  String get budgetSound => _budgetSound;
+  void setSound(String which, String value) {
+    if (which == 'bank') _bankSound = value;
+    if (which == 'reminder') _reminderSound = value;
+    if (which == 'budget') _budgetSound = value;
+    _box.put('${which}Sound', value);
+    notifyListeners();
+  }
   String get themePreset => _themePreset;
 
   Future<void> init() async {
@@ -42,6 +55,9 @@ class SettingsProvider extends ChangeNotifier {
     _shakeToHide = _box.get('shakeToHide', defaultValue: false);
     _language = _box.get('language', defaultValue: 'en');
     _themePreset = _box.get('themePreset', defaultValue: 'dirham');
+    _bankSound = _box.get('bankSound', defaultValue: 'pocket_coin');
+    _reminderSound = _box.get('reminderSound', defaultValue: 'pocket_reminder');
+    _budgetSound = _box.get('budgetSound', defaultValue: 'pocket_warning');
     notifyListeners();
   }
 
