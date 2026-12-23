@@ -6,7 +6,11 @@ import 'package:intl/intl.dart';
 import '../services/local_db.dart';
 
 class CsvExporter {
-  static Future<void> exportData(LocalDb db) async {
+  static Future<void> exportData(LocalDb db,
+      {DateTime? start, DateTime? end}) async {
+    bool inRange(DateTime d) =>
+        (start == null || !d.isBefore(start)) &&
+        (end == null || d.isBefore(end));
     // 1. Prepare the rows
     List<List<dynamic>> rows = [];
 
@@ -15,7 +19,7 @@ class CsvExporter {
         ['Type', 'Date', 'Category/Source', 'Note/Details', 'Amount (AED)']);
 
     // Expenses
-    for (var e in db.allExpenses()) {
+    for (var e in db.allExpenses().where((e) => inRange(e.date))) {
       rows.add([
         'Expense',
         DateFormat('yyyy-MM-dd').format(e.date),
@@ -26,7 +30,7 @@ class CsvExporter {
     }
 
     // Manual Incomes
-    for (var i in db.allIncomes()) {
+    for (var i in db.allIncomes().where((i) => inRange(i.date))) {
       rows.add([
         'Income',
         DateFormat('yyyy-MM-dd').format(i.date),

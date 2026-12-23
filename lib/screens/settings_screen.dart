@@ -259,25 +259,11 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                  title: Text(S.of(context, 'exportMonthlyPdf')),
-                  subtitle: Text(S.of(context, 'generateAReportForThisMonth')),
+                  leading: const Icon(Icons.ios_share, color: Colors.red),
+                  title: Text(S.of(context, 'exportOptions')),
+                  subtitle: Text(S.of(context, 'exportPeriod')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () {
-                    PdfService.generateMonthlyReport(
-                        context.read<LocalDb>(), DateTime.now());
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.table_chart, color: Colors.green),
-                  title: Text(S.of(context, 'exportDataCsvExcel')),
-                  subtitle: Text(
-                      S.of(context, 'backupAllTransactionsToASpreadsheet')),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () {
-                    CsvExporter.exportData(context.read<LocalDb>());
-                  },
+                  onTap: () => _showExportSheet(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -695,6 +681,94 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: color,
         radius: 20,
         child: isSelected ? const Icon(Icons.check, color: Colors.white) : null,
+      ),
+    );
+  }
+
+  void _showExportSheet(BuildContext context) {
+    final db = context.read<LocalDb>();
+    final ar = context.read<SettingsProvider>().isArabic;
+    var period = 0;
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          (DateTime, DateTime, String) range() {
+            final now = DateTime.now();
+            switch (period) {
+              case 1:
+                final end = db.cycleStart(now);
+                return (
+                  db.cycleStart(end.subtract(const Duration(days: 1))),
+                  end,
+                  'Last cycle'
+                );
+              case 2:
+                return (
+                  DateTime(now.year, 1, 1),
+                  DateTime(now.year + 1, 1, 1),
+                  '${now.year}'
+                );
+              case 3:
+                return (DateTime(2000), DateTime(2100), 'All');
+              default:
+                return (db.cycleStart(now), db.cycleEnd(now), 'This cycle');
+            }
+          }
+
+          final labels = ['thisCycle', 'lastCycle', 'thisYear', 'all'];
+          return Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(S.tr(ar, 'exportOptions'),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (var i = 0; i < labels.length; i++)
+                      ChoiceChip(
+                        label: Text(S.tr(ar, labels[i])),
+                        selected: period == i,
+                        onSelected: (_) => setSheetState(() => period = i),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.picture_as_pdf),
+                      label: const Text('PDF'),
+                      onPressed: () {
+                        final (start, end, label) = range();
+                        Navigator.pop(ctx);
+                        PdfService.generateRangeReport(db, start, end, label);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.table_chart),
+                      label: const Text('CSV'),
+                      onPressed: () {
+                        final (start, end, _) = range();
+                        Navigator.pop(ctx);
+                        CsvExporter.exportData(db, start: start, end: end);
+                      },
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 12),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

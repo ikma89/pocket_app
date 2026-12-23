@@ -6,14 +6,21 @@ import '../services/local_db.dart';
 import 'formatters.dart';
 
 class PdfService {
-  static Future<void> generateMonthlyReport(LocalDb db, DateTime month) async {
+  static Future<void> generateMonthlyReport(LocalDb db, DateTime month) =>
+      generateRangeReport(db, db.cycleStart(month), db.cycleEnd(month),
+          DateFormat('MMMM yyyy').format(month));
+
+  static Future<void> generateRangeReport(
+      LocalDb db, DateTime start, DateTime end, String label) async {
     final pdf = pw.Document();
 
-    final expenses = db.getExpensesForMonth(month);
-    final incomes = db.getIncomesForMonth(month);
-    final totalSpent = db.getTotalExpensesForMonth(month);
-    final totalIncome = db.getTotalIncomeForMonth(month);
-    final monthName = DateFormat('MMMM yyyy').format(month);
+    bool inRange(DateTime d) => !d.isBefore(start) && d.isBefore(end);
+    final expenses =
+        db.allExpenses().where((e) => inRange(e.date)).toList();
+    final incomes = db.allIncomes().where((i) => inRange(i.date)).toList();
+    final totalSpent = expenses.fold(0.0, (sum, e) => sum + e.amount);
+    final totalIncome = incomes.fold(0.0, (sum, i) => sum + i.amount);
+    final monthName = label;
 
     pdf.addPage(
       pw.MultiPage(
@@ -48,7 +55,7 @@ class PdfService {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('Monthly Summary',
+                  pw.Text('Summary',
                       style: pw.TextStyle(
                           fontSize: 16, fontWeight: pw.FontWeight.bold)),
                   pw.SizedBox(height: 8),
