@@ -1026,6 +1026,28 @@ class LocalDb extends ChangeNotifier {
                 'accountLast4': w.accountLast4,
               })
           .toList(),
+      'extras': {
+        for (final k in _state.keys)
+          if (k.toString().startsWith('labels_') ||
+              k.toString().startsWith('catType_') ||
+              k == 'subscriptionIds' ||
+              k == 'salaryDay')
+            k.toString(): _state.get(k),
+      },
+      'debts': Hive.isBoxOpen('debts')
+          ? Hive.box('debts').get('items', defaultValue: [])
+          : [],
+      'rentCheques': Hive.isBoxOpen('rent_cheques')
+          ? {
+              'annualRent':
+                  Hive.box('rent_cheques').get('annualRent', defaultValue: 0),
+              'cheques':
+                  Hive.box('rent_cheques').get('cheques', defaultValue: []),
+            }
+          : null,
+      'remittances': Hive.isBoxOpen('remittances')
+          ? Hive.box('remittances').get('items', defaultValue: [])
+          : [],
     };
   }
 
@@ -1163,6 +1185,23 @@ class LocalDb extends ChangeNotifier {
     }
     if (_categories.isEmpty) {
       await _categories.addAll(['Food', 'Transport', 'Shopping', 'Other']);
+    }
+    if (data['extras'] is Map) {
+      for (final entry in (data['extras'] as Map).entries) {
+        await _state.put(entry.key, entry.value);
+      }
+    }
+    if (data['debts'] != null && Hive.isBoxOpen('debts')) {
+      await Hive.box('debts').put('items', data['debts']);
+    }
+    if (data['rentCheques'] is Map && Hive.isBoxOpen('rent_cheques')) {
+      await Hive.box('rent_cheques')
+          .put('annualRent', data['rentCheques']['annualRent'] ?? 0);
+      await Hive.box('rent_cheques')
+          .put('cheques', data['rentCheques']['cheques'] ?? []);
+    }
+    if (data['remittances'] != null && Hive.isBoxOpen('remittances')) {
+      await Hive.box('remittances').put('items', data['remittances']);
     }
     notifyListeners();
   }
