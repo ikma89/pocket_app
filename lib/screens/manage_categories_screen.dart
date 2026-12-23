@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../utils/strings.dart';
+import '../utils/category_style.dart';
 
 class ManageCategoriesScreen extends StatelessWidget {
   const ManageCategoriesScreen({super.key});
@@ -46,19 +47,24 @@ class ManageCategoriesScreen extends StatelessWidget {
         itemBuilder: (context, i) {
           final cat = db.categories[i];
           // Get the stored icon codepoint, or use the default tag icon
-          final iconCode = db.getCategoryIcon(cat);
-          final iconData = IconData(iconCode, fontFamily: 'MaterialIcons');
+          final isDefault = defaultCategories.contains(cat);
+          final iconData = isDefault
+              ? categoryIcon(cat)
+              : IconData(db.getCategoryIcon(cat),
+                  fontFamily: 'MaterialIcons');
 
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              leading:
-                  Icon(iconData, color: Theme.of(context).colorScheme.primary),
+              leading: Icon(iconData, color: categoryColor(cat)),
               title: Text(
                   S.category(context.watch<SettingsProvider>().isArabic, cat),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
-              onTap: () {
-                // Show the Icon Picker Dialog
+              subtitle: Text(S.of(context, db.getCategoryType(cat))),
+              onTap: isDefault
+                  ? null
+                  : () {
+                      // Show the Icon Picker Dialog
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
@@ -86,10 +92,76 @@ class ManageCategoriesScreen extends StatelessWidget {
                         },
                       ),
                     ),
-                  ),
-                );
-              },
-              trailing: IconButton(
+                      ),
+                    );
+                    },
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (!isDefault)
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () {
+                    final ctrl = TextEditingController(text: cat);
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text(S.of(context, 'edit')),
+                        content: TextField(
+                          controller: ctrl,
+                          decoration: InputDecoration(
+                              labelText: S.of(context, 'categoryName'),
+                              border: const OutlineInputBorder()),
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: Text(S.of(context, 'cancel'))),
+                          FilledButton(
+                            onPressed: () {
+                              final name = ctrl.text.trim();
+                              if (name.isNotEmpty &&
+                                  name != cat &&
+                                  !db.categories.contains(name)) {
+                                db.renameCategory(cat, name);
+                              }
+                              Navigator.pop(context);
+                            },
+                            child: Text(S.of(context, 'save')),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.tune),
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => SimpleDialog(
+                        title: Text(S.category(
+                            context.read<SettingsProvider>().isArabic, cat)),
+                        children: [
+                          for (final type in ['needs', 'wants', 'savings'])
+                            SimpleDialogOption(
+                              onPressed: () {
+                                db.setCategoryType(cat, type);
+                                Navigator.pop(context);
+                              },
+                              child: Row(children: [
+                                Icon(db.getCategoryType(cat) == type
+                                    ? Icons.check_circle
+                                    : Icons.circle_outlined),
+                                const SizedBox(width: 12),
+                                Text(S.of(context, type)),
+                              ]),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                IconButton(
                 icon: const Icon(Icons.delete, color: Colors.red),
                 onPressed: () {
                   showDialog(
@@ -115,7 +187,8 @@ class ManageCategoriesScreen extends StatelessWidget {
                     ),
                   );
                 },
-              ),
+                ),
+              ]),
             ),
           );
         },

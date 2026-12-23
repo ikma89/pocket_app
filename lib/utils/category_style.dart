@@ -29,3 +29,48 @@ Color categoryColor(String category) {
       return Color(hues[category.hashCode.abs() % hues.length]);
   }
 }
+
+/// Fixed icon per default category. Custom categories pick their own.
+IconData categoryIcon(String category) {
+  switch (category) {
+    case 'Food':
+      return Icons.restaurant;
+    case 'Transport':
+      return Icons.directions_car;
+    case 'Rent / Housing':
+      return Icons.home;
+    case 'Utilities':
+      return Icons.bolt;
+    case 'Shopping':
+      return Icons.shopping_bag;
+    case 'Health':
+      return Icons.local_hospital;
+    case 'Entertainment':
+      return Icons.movie;
+    case 'Subscriptions':
+      return Icons.subscriptions;
+    case 'Savings':
+      return Icons.savings;
+    case 'Charity':
+      return Icons.volunteer_activism;
+    case 'Remittance':
+      return Icons.send;
+    default:
+      return Icons.category;
+  }
+}
+
+const defaultCategories = {
+  'Savings',
+  'Food',
+  'Transport',
+  'Rent / Housing',
+  'Utilities',
+  'Shopping',
+  'Health',
+  'Entertainment',
+  'Subscriptions',
+  'Charity',
+  'Remittance',
+  'Other',
+};

@@ -155,19 +155,12 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
             const SizedBox(height: 16),
             Builder(builder: (context) {
-              const needsCats = {
-                'Food',
-                'Transport',
-                'Rent / Housing',
-                'Utilities',
-                'Health'
-              };
-              const savingsCats = {'Savings', 'Charity', 'Remittance'};
               var needs = 0.0, wants = 0.0, savings = 0.0;
               for (final e in expenses) {
-                if (needsCats.contains(e.category)) {
+                final type = db.getCategoryType(e.category);
+                if (type == 'needs') {
                   needs += e.amount;
-                } else if (savingsCats.contains(e.category)) {
+                } else if (type == 'savings') {
                   savings += e.amount;
                 } else {
                   wants += e.amount;

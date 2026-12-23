@@ -264,6 +264,12 @@ class LocalDb extends ChangeNotifier {
       await _categoryIcons.put(newName, iconCode);
     }
 
+    final type = _state.get('catType_$oldName');
+    if (type != null) {
+      await _state.delete('catType_$oldName');
+      await _state.put('catType_$newName', type);
+    }
+
     // 3. Update all past expenses
     for (var e in _expenses.values) {
       if (e.category == oldName) {
@@ -329,6 +335,27 @@ class LocalDb extends ChangeNotifier {
       _categoryIcons.get(cat, defaultValue: 0xe25b) ?? 0xe25b;
   Future<void> setCategoryIcon(String cat, int codePoint) async {
     await _categoryIcons.put(cat, codePoint);
+    notifyListeners();
+  }
+
+  String getCategoryType(String cat) {
+    final saved = _state.get('catType_$cat') as String?;
+    if (saved != null) return saved;
+    const needs = {
+      'Food',
+      'Transport',
+      'Rent / Housing',
+      'Utilities',
+      'Health',
+      'Remittance'
+    };
+    if (needs.contains(cat)) return 'needs';
+    if (cat == 'Savings') return 'savings';
+    return 'wants';
+  }
+
+  Future<void> setCategoryType(String cat, String type) async {
+    await _state.put('catType_$cat', type);
     notifyListeners();
   }
 
