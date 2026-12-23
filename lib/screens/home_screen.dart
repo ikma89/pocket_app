@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -689,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             db.getBudgetForMonth(cat, _selectedMonth);
                         if (budget == null) return const SizedBox.shrink();
                         return GestureDetector(
-                          onTap: () => _showBudgetZoom(context, db),
+                          onTap: () => _showBudgetZoom(context, db, cat),
                           child: BudgetRing(
                               label: cat,
                               budget: budget.monthlyLimit,
@@ -976,7 +977,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showBudgetZoom(BuildContext context, LocalDb db) {
+  void _showBudgetZoom(BuildContext context, LocalDb db, String tappedCat) {
     final cats = db.categories
         .where((c) => db.getBudgetForMonth(c, _selectedMonth) != null)
         .toList();
@@ -998,8 +999,18 @@ class _HomeScreenState extends State<HomeScreen> {
       pageBuilder: (ctx, _, __) {
         return Center(
           child: SizedBox(
-            height: 420,
-            child: PageView.builder(
+            height: 460,
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(ctx).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.trackpad,
+                },
+              ),
+              child: PageView.builder(
+              controller: PageController(
+                  initialPage: cats.indexOf(tappedCat).clamp(0, cats.length - 1)),
               itemCount: cats.length,
               itemBuilder: (ctx, i) {
                 final cat = cats[i];
@@ -1092,11 +1103,35 @@ class _HomeScreenState extends State<HomeScreen> {
                               key = 'budgetGood';
                               msgColor = Colors.green;
                             }
-                            return Text(S.of(ctx, key),
-                                style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: msgColor));
+                            final elapsed =
+                                now.difference(start).inDays.clamp(1, 62);
+                            final daily = spent / elapsed;
+                            final runOut = (!isOver && daily > 0)
+                                ? now.add(Duration(
+                                    days: (left / daily).floor()))
+                                : null;
+                            final runsOutEarly =
+                                runOut != null && runOut.isBefore(end);
+                            return Column(children: [
+                              Text(S.of(ctx, key),
+                                  style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: msgColor)),
+                              if (!isOver && spent > 0) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  runsOutEarly
+                                      ? '${S.of(ctx, 'forecastRunsOut')} ${DateFormat('d MMM', ctx.watch<SettingsProvider>().language).format(runOut)}'
+                                      : S.of(ctx, 'forecastOnTrack'),
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      color: runsOutEarly
+                                          ? Colors.orange
+                                          : Colors.green),
+                                ),
+                              ],
+                            ]);
                           }),
                           if (cats.length > 1) ...[
                             const SizedBox(height: 16),
@@ -1110,6 +1145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
               },
+              ),
             ),
           ),
         );
