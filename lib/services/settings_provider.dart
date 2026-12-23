@@ -15,6 +15,9 @@ class SettingsProvider extends ChangeNotifier {
   String _bankSound = 'pocket_coin';
   String _reminderSound = 'pocket_reminder';
   String _budgetSound = 'pocket_warning';
+  String? _customBgPath;
+  double _bgDim = 0.4;
+  String? _avatarPath;
 
   ThemeMode get themeMode => _themeMode;
   Color get seedColor => _seedColor;
@@ -41,6 +44,24 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
   String get themePreset => _themePreset;
+  String? get customBgPath => _customBgPath;
+  double get bgDim => _bgDim;
+  String? get avatarPath => _avatarPath;
+  void setCustomBg(String? path) {
+    _customBgPath = path;
+    _box.put('customBgPath', path);
+    notifyListeners();
+  }
+  void setBgDim(double v) {
+    _bgDim = v;
+    _box.put('bgDim', v);
+    notifyListeners();
+  }
+  void setAvatar(String? path) {
+    _avatarPath = path;
+    _box.put('avatarPath', path);
+    notifyListeners();
+  }
 
   Future<void> init() async {
     _box = await Hive.openBox('app_settings');
@@ -58,6 +79,9 @@ class SettingsProvider extends ChangeNotifier {
     _bankSound = _box.get('bankSound', defaultValue: 'pocket_coin');
     _reminderSound = _box.get('reminderSound', defaultValue: 'pocket_reminder');
     _budgetSound = _box.get('budgetSound', defaultValue: 'pocket_warning');
+    _customBgPath = _box.get('customBgPath');
+    _bgDim = _box.get('bgDim', defaultValue: 0.4);
+    _avatarPath = _box.get('avatarPath');
     notifyListeners();
   }
 

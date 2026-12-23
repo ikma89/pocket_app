@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
@@ -300,7 +301,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: CircleAvatar(
                   radius: 22,
                   backgroundColor: Theme.of(context).colorScheme.primary,
-                  child: Text(
+                  backgroundImage: context
+                                  .watch<SettingsProvider>()
+                                  .avatarPath !=
+                              null &&
+                          File(context
+                                  .watch<SettingsProvider>()
+                                  .avatarPath!)
+                              .existsSync()
+                      ? FileImage(File(context
+                          .watch<SettingsProvider>()
+                          .avatarPath!))
+                      : null,
+                  child: context.watch<SettingsProvider>().avatarPath != null
+                      ? null
+                      : Text(
                     auth.userName.isEmpty
                         ? '?'
                         : auth.userName[0].toUpperCase(),

@@ -8,6 +8,9 @@ import '../services/auth_provider.dart';
 import '../services/bank_notification_service.dart';
 import '../utils/bank_alert_parser.dart';
 import 'package:app_settings/app_settings.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../widgets/bank_review_dialog.dart';
 import '../services/local_db.dart';
@@ -73,6 +76,41 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundImage: settings.avatarPath != null &&
+                        File(settings.avatarPath!).existsSync()
+                    ? FileImage(File(settings.avatarPath!))
+                    : null,
+                child: settings.avatarPath == null
+                    ? Text(auth.userName.isEmpty
+                        ? '?'
+                        : auth.userName[0].toUpperCase())
+                    : null,
+              ),
+              title: Text(auth.userName),
+              subtitle: Text(S.of(context, 'profilePhoto')),
+              trailing: settings.avatarPath == null
+                  ? const Icon(Icons.chevron_right)
+                  : IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: S.of(context, 'removePhoto'),
+                      onPressed: () => settings.setAvatar(null),
+                    ),
+              onTap: () async {
+                final picked = await ImagePicker()
+                    .pickImage(source: ImageSource.gallery);
+                if (picked == null) return;
+                final dir = await getApplicationDocumentsDirectory();
+                final dest =
+                    '${dir.path}/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                await File(picked.path).copy(dest);
+                settings.setAvatar(dest);
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
           // --- CUSTOMIZATION ---
           _sectionTitle(S.tr(settings.isArabic, 'money')),
           Card(
@@ -501,6 +539,67 @@ class SettingsScreen extends StatelessWidget {
                   groupValue: settings.themePreset,
                   onChanged: (val) => settings.setThemePreset(val!),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Radio<String>(
+                    value: 'custom',
+                    groupValue: settings.themePreset,
+                    onChanged: (_) {},
+                  ),
+                  title: Text(S.of(context, 'myPhoto')),
+                  trailing: const Icon(Icons.photo_outlined,
+                      color: Colors.purple),
+                  onTap: () async {
+                    if (settings.themePreset == 'custom') {
+                      final change = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          content: Text(S.tr(
+                              context.read<SettingsProvider>().isArabic,
+                              'changeBackground')),
+                          actions: [
+                            TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: Text(S.tr(
+                                    context.read<SettingsProvider>().isArabic,
+                                    'cancel'))),
+                            TextButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: Text(S.tr(
+                                    context.read<SettingsProvider>().isArabic,
+                                    'yes'))),
+                          ],
+                        ),
+                      );
+                      if (change != true) return;
+                    }
+                    final picked = await ImagePicker()
+                        .pickImage(source: ImageSource.gallery);
+                    if (picked == null) return;
+                    final dir = await getApplicationDocumentsDirectory();
+                    final dest =
+                        '${dir.path}/custom_bg_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                    await File(picked.path).copy(dest);
+                    settings.setCustomBg(dest);
+                    settings.setThemePreset('custom');
+                  },
+                ),
+                if (settings.themePreset == 'custom') ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Row(children: [
+                      Text(S.of(context, 'dimBackground')),
+                      Expanded(
+                        child: Slider(
+                          value: settings.bgDim,
+                          min: 0,
+                          max: 0.85,
+                          onChanged: settings.setBgDim,
+                        ),
+                      ),
+                    ]),
+                  ),
+                ],
               ],
             ),
           ),

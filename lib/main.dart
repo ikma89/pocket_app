@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -244,7 +245,20 @@ class PocketApp extends StatelessWidget {
               .copyWith(textScaler: TextScaler.linear(settings.textScale)),
           child: Stack(
             children: [
-              if (settings.themePreset == 'dirham')
+              if (settings.themePreset == 'custom' &&
+                  settings.customBgPath != null &&
+                  File(settings.customBgPath!).existsSync()) ...[
+                Positioned.fill(
+                  child: Image.file(File(settings.customBgPath!),
+                      fit: BoxFit.cover),
+                ),
+                Positioned.fill(
+                  child: Container(
+                      color: (dark ? Colors.black : Colors.white)
+                          .withValues(alpha: settings.bgDim)),
+                ),
+              ] else if (settings.themePreset == 'dirham' ||
+                  settings.themePreset == 'custom')
                 Positioned.fill(
                   child: Image.asset(
                     dark
