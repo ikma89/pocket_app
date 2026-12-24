@@ -137,7 +137,7 @@ class BankNotificationService extends ChangeNotifier {
   }
 
   Future<void> refreshInbox() async {
-    await ensureServiceRunning();
+    await ensureServiceRunning(forcePromote: true);
     await _mergeInbox();
   }
 
