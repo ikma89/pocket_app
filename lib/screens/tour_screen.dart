@@ -30,7 +30,12 @@ class _TourScreenState extends State<TourScreen> {
   Future<void> _finish() async {
     final box = await Hive.openBox('onboarding');
     await box.put('tourDone', true);
-    if (mounted) Navigator.of(context).pushReplacementNamed('/home');
+    if (!mounted) return;
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushReplacementNamed('/home');
+    }
   }
 
   @override
