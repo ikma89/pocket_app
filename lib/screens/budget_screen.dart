@@ -41,7 +41,7 @@ class BudgetScreen extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(currentBudget == null
                   ? S.of(context, 'noBudgetSet')
-                  : 'AED ${currentBudget.monthlyLimit.toStringAsFixed(2)} ${S.of(context, 'perMonth')}'),
+                  : '\u20C3 ${currentBudget.monthlyLimit.toStringAsFixed(2)} ${S.of(context, 'perMonth')}'),
               trailing: IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: () =>
@@ -81,7 +81,7 @@ class BudgetScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(prefixText: 'AED ', labelText: S.tr(ar, 'amount'), border: const OutlineInputBorder())),
+              decoration: InputDecoration(prefixText: '\u20C3 ', labelText: S.tr(ar, 'amount'), border: const OutlineInputBorder())),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(S.tr(ar, 'cancel'))),
@@ -123,7 +123,7 @@ class BudgetScreen extends StatelessWidget {
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
-              prefixText: 'AED ', border: OutlineInputBorder()),
+              prefixText: '\u20C3 ', border: OutlineInputBorder()),
         ),
         actions: [
           TextButton(

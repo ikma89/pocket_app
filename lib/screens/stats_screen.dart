@@ -129,7 +129,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     Text(S.tr(ar, 'totalSpent'),
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
-                    Text('AED ${formatMoney(total)}',
+                    Text('\u20C3 ${formatMoney(total)}',
                         style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
@@ -139,7 +139,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(S.tr(ar, 'dailyAverage')),
-                        Text('AED ${formatMoney(dailyAvg)}',
+                        Text('\u20C3 ${formatMoney(dailyAvg)}',
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold)),
                       ],
@@ -150,7 +150,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       children: [
                         Text(
                             '${S.tr(ar, 'highestDay')}${highestDate == null ? '' : ' (${DateFormat('d MMM', ar ? 'ar' : 'en').format(highestDate!)})'}'),
-                        Text('AED ${formatMoney(highestDay)}',
+                        Text('\u20C3 ${formatMoney(highestDay)}',
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold)),
                       ],
@@ -200,7 +200,7 @@ class _StatsScreenState extends State<StatsScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text('AED ${formatMoney(value)}',
+                      Text('\u20C3 ${formatMoney(value)}',
                           style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
@@ -249,7 +249,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(child: Text(S.category(ar, c.key))),
-                          Text('AED ${formatMoney(c.value)}',
+                          Text('\u20C3 ${formatMoney(c.value)}',
                               style:
                                   const TextStyle(fontWeight: FontWeight.bold)),
                         ],
@@ -326,7 +326,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold)),
                               Text(
-                                  'AED ${formatMoney(monthlyTotal)} ${S.tr(ar, 'perMonth')}',
+                                  '\u20C3 ${formatMoney(monthlyTotal)} ${S.tr(ar, 'perMonth')}',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: Colors.orange)),
@@ -348,7 +348,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                       size: 16, color: Colors.green),
                                   const SizedBox(width: 6),
                                   Text(
-                                      'AED ${formatMoney(monthlyOf(i))}',
+                                      '\u20C3 ${formatMoney(monthlyOf(i))}',
                                       style: const TextStyle(
                                           fontWeight: FontWeight.bold)),
                                 ],
@@ -369,7 +369,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                       style:
                                           const TextStyle(color: Colors.grey)),
                                   Text(
-                                      'AED ${formatMoney(list.first.amount)}',
+                                      '\u20C3 ${formatMoney(list.first.amount)}',
                                       style: const TextStyle(
                                           fontWeight: FontWeight.bold)),
                                 ],
@@ -399,7 +399,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       : e.note),
                   subtitle: Text(DateFormat('d MMM yyyy', ar ? 'ar' : 'en')
                       .format(e.date)),
-                  trailing: Text('AED ${formatMoney(e.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(e.amount)}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),

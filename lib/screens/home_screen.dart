@@ -130,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                      prefixText: 'AED ',
+                      prefixText: '\u20C3 ',
                       border: const OutlineInputBorder(),
                       labelText: S.of(context, 'actualBalance'))),
               actions: [
@@ -545,7 +545,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text('${db.activeCurrency} ${formatMoney(perDay)}',
+                    Text('${currencyLabel(db.activeCurrency)} ${formatMoney(perDay)}',
                         style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
@@ -564,7 +564,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                        '${S.of(context, 'spentToday')}: AED ${formatMoney(spentToday)}',
+                        '${S.of(context, 'spentToday')}: \u20C3 ${formatMoney(spentToday)}',
                         style: const TextStyle(fontSize: 12)),
                   ],
                 ),
@@ -574,14 +574,14 @@ class _HomeScreenState extends State<HomeScreen> {
               _summaryCard(
                   context,
                   S.tr(context.watch<SettingsProvider>().isArabic, 'spent'),
-                  '${db.activeCurrency} ${formatMoney(totalSpent)}',
+                  '${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
                   const Color(0xFFD62828)),
               const SizedBox(width: 12),
               _summaryCard(
                   context,
                   S.tr(context.watch<SettingsProvider>().isArabic,
                       'leftInBudget'),
-                  '${db.activeCurrency} ${formatMoney(remaining)}',
+                  '${currencyLabel(db.activeCurrency)} ${formatMoney(remaining)}',
                   const Color(0xFF2D6A4F)),
             ]),
             const SizedBox(height: 20),
@@ -607,7 +607,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(S.of(context, 'actualIncomeLogged')),
                       Row(
                         children: [
-                          Text('${db.activeCurrency} ${formatMoney(actualIncome)}',
+                          Text('${currencyLabel(db.activeCurrency)} ${formatMoney(actualIncome)}',
                               style: const TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.bold)),
@@ -650,7 +650,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(S.of(context, 'carriedOver')),
-                          Text('${db.activeCurrency} ${formatMoney(carriedOver)}',
+                          Text('${currencyLabel(db.activeCurrency)} ${formatMoney(carriedOver)}',
                               style: TextStyle(
                                   color: carriedOver < 0
                                       ? Colors.red
@@ -664,7 +664,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(S.of(context, 'billsPaid')),
                         Text(
-                            '${db.activeCurrency} ${formatMoney(db.totalPaidBills(_selectedMonth))}',
+                            '${currencyLabel(db.activeCurrency)} ${formatMoney(db.totalPaidBills(_selectedMonth))}',
                             style: const TextStyle(
                                 color: Colors.red, fontWeight: FontWeight.bold))
                       ]),
@@ -673,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(S.of(context, 'dailyExpenses')),
-                        Text('${db.activeCurrency} ${formatMoney(totalSpent)}',
+                        Text('${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
                             style: const TextStyle(
                                 color: Colors.orange,
                                 fontWeight: FontWeight.bold))
@@ -684,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(S.of(context, 'netCash'),
                             style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text('${db.activeCurrency} ${formatMoney(netCash)}',
+                        Text('${currencyLabel(db.activeCurrency)} ${formatMoney(netCash)}',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -779,8 +779,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       '${S.of(context, 'rentChequeDue')} $daysLeft ${S.of(context, 'days')}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
-                      '${S.of(context, 'setAsidePerDay')}: AED ${formatMoney(perDay)}'),
-                  trailing: Text('${db.activeCurrency} ${formatMoney(cheque.amount)}',
+                      '${S.of(context, 'setAsidePerDay')}: \u20C3 ${formatMoney(perDay)}'),
+                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(cheque.amount)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.orange)),
@@ -808,7 +808,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       '${S.of(context, 'savingsNudge')}: ${goal.name}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(S.of(context, 'moveToSavings')),
-                  trailing: Text('${db.activeCurrency} ${formatMoney(suggest)}',
+                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(suggest)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.green)),
                 ),
@@ -873,12 +873,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ]),
                       const SizedBox(height: 10),
                       Text(
-                          '${S.of(context, 'totalSpent')}: AED ${formatMoney(lastSpent)}',
+                          '${S.of(context, 'totalSpent')}: \u20C3 ${formatMoney(lastSpent)}',
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold)),
                       if (biggestCat != null)
                         Text(
-                            '${S.of(context, 'biggestCategory')}: ${S.category(ar, biggestCat.key)} — AED ${formatMoney(biggestCat.value)}'),
+                            '${S.of(context, 'biggestCategory')}: ${S.category(ar, biggestCat.key)} — \u20C3 ${formatMoney(biggestCat.value)}'),
                       if (diffPct != null)
                         Text(
                           '${diffPct.abs()}% ${S.of(context, diffPct <= 0 ? 'vsBeforeLess' : 'vsBeforeMore')}',
@@ -927,8 +927,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       '${S.of(context, 'unusualSpend')}: ${biggest!.note.isEmpty ? S.category(context.watch<SettingsProvider>().isArabic, biggest!.category) : biggest!.note}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
-                      '${db.activeCurrency} ${formatMoney(avg)} ${S.of(context, 'usualFor')} ${S.category(context.watch<SettingsProvider>().isArabic, biggest!.category)}'),
-                  trailing: Text('${db.activeCurrency} ${formatMoney(biggest!.amount)}',
+                      '${currencyLabel(db.activeCurrency)} ${formatMoney(avg)} ${S.of(context, 'usualFor')} ${S.category(context.watch<SettingsProvider>().isArabic, biggest!.category)}'),
+                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(biggest!.amount)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.purple)),
                 ),
@@ -1029,7 +1029,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(
                             '${DateFormat('MMM dd').format(db.getNextDueDate(b))}${b.paymentCount != null ? ' • ${b.paymentsMade}/${b.paymentCount}' : ''}'),
-                        trailing: Text('${db.activeCurrency} ${formatMoney(b.amount)}',
+                        trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(b.amount)}',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color:
@@ -1049,7 +1049,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(S.of(context, 'total'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold)),
-                            Text('${db.activeCurrency} ${formatMoney(db.totalUnpaidBills())}',
+                            Text('${currencyLabel(db.activeCurrency)} ${formatMoney(db.totalUnpaidBills())}',
                                 style: const TextStyle(
                                     color: Colors.orange,
                                     fontWeight: FontWeight.bold))
@@ -1118,7 +1118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: Text(e.note.isEmpty ? e.category : e.note,
                             maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(DateFormat('MMM dd').format(e.date)),
-                        trailing: Text('${db.activeCurrency} ${formatMoney(e.amount)}',
+                        trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(e.amount)}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.red)),
@@ -1133,7 +1133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(S.of(context, 'total'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold)),
-                            Text('${db.activeCurrency} ${formatMoney(totalSpent)}',
+                            Text('${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
                                 style: const TextStyle(
                                     color: Colors.red,
                                     fontWeight: FontWeight.bold))
@@ -1317,18 +1317,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                 .clamp(1, 62);
                             return Column(children: [
                               row(S.of(ctx, 'spent'),
-                                  '${db.activeCurrency} ${formatMoney(spent)}'),
+                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(spent)}'),
                               row(S.of(ctx, 'budgets'),
-                                  '${db.activeCurrency} ${formatMoney(budget.monthlyLimit)}'),
+                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(budget.monthlyLimit)}'),
                               row(
                                   S.of(ctx, isOver ? 'overBy' : 'leftAmount'),
-                                  '${db.activeCurrency} ${formatMoney(left.abs())}',
+                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(left.abs())}',
                                   isOver ? Colors.red : Colors.green),
                               const Divider(height: 20),
                               row(S.of(ctx, 'daysLeft'), '$daysLeft'),
                               if (!isOver)
                                 row(S.of(ctx, 'safeToday'),
-                                    '${db.activeCurrency} ${formatMoney(left / daysLeft)} ${S.of(ctx, 'perDay')}',
+                                    '${currencyLabel(db.activeCurrency)} ${formatMoney(left / daysLeft)} ${S.of(ctx, 'perDay')}',
                                     Colors.green),
                             ]);
                           }),

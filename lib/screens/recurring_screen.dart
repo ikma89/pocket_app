@@ -122,7 +122,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                             style: const TextStyle(color: Colors.grey, fontSize: 13)),
                       ])),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('AED ${formatMoney(item.amount)}',
+                        Text('\u20C3 ${formatMoney(item.amount)}',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
                         const SizedBox(height: 6),
                         Container(
@@ -162,7 +162,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                         Text(DateFormat('MMM dd, yyyy').format(income.date),
                             style: const TextStyle(color: Colors.grey, fontSize: 13)),
                       ])),
-                      Text('AED ${formatMoney(income.amount)}',
+                      Text('\u20C3 ${formatMoney(income.amount)}',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
                     ]),
                   ),
@@ -219,7 +219,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                       style: const TextStyle(color: Colors.grey, fontSize: 13)),
                 ])),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('AED ${formatMoney(item.amount)}',
+                  Text('\u20C3 ${formatMoney(item.amount)}',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                   const SizedBox(height: 6),
                   Container(

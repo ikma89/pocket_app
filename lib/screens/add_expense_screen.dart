@@ -236,7 +236,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                      prefixText: 'AED ',
+                      prefixText: '\u20C3 ',
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.calculate_outlined),

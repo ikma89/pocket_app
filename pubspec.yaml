@@ -1,5 +1,5 @@
 name: pocket_app
-description: "Pocket — a private, local-only personal finance app with wallets, budgets, goals, recurring bills, and automatic bank-alert capture for UAE banks."
+description: "Dirhami — a private, local-first personal finance app with wallets, budgets, goals, recurring bills, and automatic bank-alert capture for UAE banks."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -54,10 +54,14 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-  - assets/app_icon.png
-  - assets/images/
-  - assets/sounds/
-  - assets/icons/
+    - assets/app_icon.png
+    - assets/images/
+    - assets/sounds/
+    - assets/icons/
+  fonts:
+    - family: DirhamSign
+      fonts:
+        - asset: assets/fonts/dirham_sign.ttf
 
 flutter_launcher_icons:
   android: "launcher_icon"

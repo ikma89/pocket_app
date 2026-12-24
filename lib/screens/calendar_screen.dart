@@ -170,7 +170,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   title: Text(r.description,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(r.frequency),
-                  trailing: Text('AED ${formatMoney(r.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(r.amount)}',
                       style: TextStyle(
                           color: r.isIncome ? Colors.green : Colors.orange,
                           fontWeight: FontWeight.bold)),
@@ -184,7 +184,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.receipt, color: Colors.red),
                   title: Text(e.note.isEmpty ? e.category : e.note),
-                  trailing: Text('AED ${formatMoney(e.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(e.amount)}',
                       style: const TextStyle(
                           color: Colors.red, fontWeight: FontWeight.bold)),
                 ),
@@ -198,7 +198,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   leading: const Icon(Icons.account_balance_wallet,
                       color: Colors.green),
                   title: Text(i.source),
-                  trailing: Text('AED ${formatMoney(i.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(i.amount)}',
                       style: const TextStyle(
                           color: Colors.green, fontWeight: FontWeight.bold)),
                 ),
@@ -277,7 +277,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     title: Text(b.description,
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Text('${S.of(context, 'day')} ${b.triggerDay} • ${S.tr(context.read<SettingsProvider>().isArabic, b.frequency.toLowerCase())}'),
-                    trailing: Text('AED ${formatMoney(b.amount)}',
+                    trailing: Text('\u20C3 ${formatMoney(b.amount)}',
                         style: const TextStyle(
                             color: Colors.orange, fontWeight: FontWeight.bold)),
                   ))
@@ -293,7 +293,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     title: Text(e.note.isEmpty ? e.category : e.note,
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Text(DateFormat('MMM dd').format(e.date)),
-                    trailing: Text('AED ${formatMoney(e.amount)}',
+                    trailing: Text('\u20C3 ${formatMoney(e.amount)}',
                         style: const TextStyle(
                             color: Colors.red, fontWeight: FontWeight.bold)),
                   ))
@@ -309,7 +309,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   title: Text(i.source,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(DateFormat('MMM dd').format(i.date)),
-                  trailing: Text('AED ${formatMoney(i.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(i.amount)}',
                       style: const TextStyle(
                           color: Colors.green, fontWeight: FontWeight.bold)),
                 )),
@@ -317,7 +317,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   title: Text(i.description,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text('${S.of(context, 'recurring')} • ${S.of(context, 'day')} ${i.triggerDay}'),
-                  trailing: Text('AED ${formatMoney(i.amount)}',
+                  trailing: Text('\u20C3 ${formatMoney(i.amount)}',
                       style: const TextStyle(
                           color: Colors.green, fontWeight: FontWeight.bold)),
                 )),

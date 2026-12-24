@@ -28,7 +28,7 @@ class MoreScreen extends StatelessWidget {
       ('house', 'rentCheques', const RentChequesScreen()),
       ('coins', 'zakat', const ZakatScreen()),
       ('send', 'moneySentAbroad', const RemittancesScreen()),
-      ('scale', 'debts', const DebtsScreen()),
+      ('people', 'debts', const DebtsScreen()),
       ('growth', 'stats', const StatsScreen()),
       ('shield', 'moneyAdvisor', const MoneyAdvisorScreen()),
       ('balance', 'netWorth', const NetWorthScreen()),

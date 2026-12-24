@@ -30,7 +30,7 @@ class RemittancesScreen extends StatelessWidget {
           Card(
             child: ListTile(
               title: Text(
-                  '${S.of(context, 'sentThisYear')}: AED ${formatMoney(svc.totalSentThisYear)}'),
+                  '${S.of(context, 'sentThisYear')}: \u20C3 ${formatMoney(svc.totalSentThisYear)}'),
               subtitle: Text(S.of(context, 'includingFees')),
             ),
           ),
@@ -45,9 +45,9 @@ class RemittancesScreen extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.send_outlined),
                 title: Text(
-                    'AED ${formatMoney(r.sentAed)} → ${r.currency} ${formatMoney(r.received)}'),
+                    '\u20C3 ${formatMoney(r.sentAed)} → ${r.currency} ${formatMoney(r.received)}'),
                 subtitle: Text(
-                    '${r.recipient} • ${DateFormat('d MMM yyyy', context.watch<SettingsProvider>().language).format(r.date)}\n${S.of(context, 'rate')} ${r.rate.toStringAsFixed(4)} • ${S.of(context, 'fee')} AED ${formatMoney(r.fee)}'),
+                    '${r.recipient} • ${DateFormat('d MMM yyyy', context.watch<SettingsProvider>().language).format(r.date)}\n${S.of(context, 'rate')} ${r.rate.toStringAsFixed(4)} • ${S.of(context, 'fee')} \u20C3 ${formatMoney(r.fee)}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
                   onPressed: () => svc.delete(r.id),

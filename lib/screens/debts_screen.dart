@@ -36,7 +36,7 @@ class DebtsScreen extends StatelessWidget {
                         Text(S.tr(ar, 'totalIOwe'),
                             style: const TextStyle(fontSize: 12)),
                         const SizedBox(height: 6),
-                        Text('AED ${formatMoney(debts.totalIOwe)}',
+                        Text('\u20C3 ${formatMoney(debts.totalIOwe)}',
                             style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -57,7 +57,7 @@ class DebtsScreen extends StatelessWidget {
                         Text(S.tr(ar, 'totalOwedToMe'),
                             style: const TextStyle(fontSize: 12)),
                         const SizedBox(height: 6),
-                        Text('AED ${formatMoney(debts.totalOwedToMe)}',
+                        Text('\u20C3 ${formatMoney(debts.totalOwedToMe)}',
                             style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -106,7 +106,7 @@ class DebtsScreen extends StatelessWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('AED ${formatMoney(d.amount)}',
+                    Text('\u20C3 ${formatMoney(d.amount)}',
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                     IconButton(
                       icon: Icon(d.settled
@@ -166,7 +166,7 @@ class DebtsScreen extends StatelessWidget {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                     labelText: S.tr(ar, 'amount'),
-                    prefixText: 'AED ',
+                    prefixText: '\u20C3 ',
                     border: const OutlineInputBorder()),
               ),
               const SizedBox(height: 12),

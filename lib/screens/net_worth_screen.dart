@@ -20,7 +20,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
   bool _hidden = false;
   String _base = 'AED';
   Map<String, double> _rates = {};
-  String _m(double v) => _hidden ? '••••' : '$_base ${formatMoney(v)}';
+  String _m(double v) => _hidden ? '••••' : '${currencyLabel(_base)} ${formatMoney(v)}';
 
   @override
   void initState() {

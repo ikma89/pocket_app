@@ -60,7 +60,7 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
       return PieChartSectionData(
         color: color,
         value: entry.value,
-        title: isTouched ? 'AED ${formatMoney(entry.value)}' : '',
+        title: isTouched ? '\u20C3 ${formatMoney(entry.value)}' : '',
         radius: radius,
         titlePositionPercentageOffset: 1.35,
         titleStyle: TextStyle(
@@ -120,7 +120,7 @@ class _SpendingPieChartState extends State<SpendingPieChart> {
                         BoxDecoration(color: color, shape: BoxShape.circle)),
                 const SizedBox(width: 4),
                 Text(
-                    '${S.category(context.watch<SettingsProvider>().isArabic, cat)} (AED ${formatMoney(amount)})',
+                    '${S.category(context.watch<SettingsProvider>().isArabic, cat)} (\u20C3 ${formatMoney(amount)})',
                     style: const TextStyle(fontSize: 12)),
               ],
             );

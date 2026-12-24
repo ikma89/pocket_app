@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                   labelText: S.tr(ar, 'onboardSalary'),
-                  prefixText: 'AED ',
+                  prefixText: '\u20C3 ',
                   border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 16),
@@ -112,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                   labelText: S.tr(ar, 'onboardBalance'),
-                  prefixText: 'AED ',
+                  prefixText: '\u20C3 ',
                   border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 32),

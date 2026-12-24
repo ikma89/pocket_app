@@ -212,7 +212,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                       labelText: S.tr(ar, 'amount'),
-                      prefixText: 'AED ',
+                      prefixText: '\u20C3 ',
                       border: OutlineInputBorder()),
                   onChanged: (_) => setState(() {}),
                   validator: (v) => double.tryParse(v ?? '') == null
@@ -270,7 +270,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                       labelText: S.tr(ar, 'baseAmount'),
-                      prefixText: 'AED ',
+                      prefixText: '\u20C3 ',
                       border: OutlineInputBorder()),
                   onChanged: (_) => setState(() {}),
                   validator: (v) => double.tryParse(v ?? '') == null
@@ -337,10 +337,10 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                   child: Column(
                     children: [
                       _row(context, S.tr(ar, 'totalToPay'),
-                          'AED ${formatMoney(totalAmount)}'),
+                          '\u20C3 ${formatMoney(totalAmount)}'),
                       const SizedBox(height: 4),
                       _row(context, S.tr(ar, 'monthlyPayment'),
-                          'AED ${formatMoney(monthlyAmount)}',
+                          '\u20C3 ${formatMoney(monthlyAmount)}',
                           isBold: true),
                       const SizedBox(height: 4),
                       _row(context, S.tr(ar, 'endsOn'),

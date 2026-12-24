@@ -46,7 +46,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${S.tr(_ar, 'savedFor')} AED $amount ${S.tr(_ar, 'forCategory')} ${S.category(_ar, _category)}'),
+        content: Text('${S.tr(_ar, 'savedFor')} \u20C3 $amount ${S.tr(_ar, 'forCategory')} ${S.category(_ar, _category)}'),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
@@ -94,7 +94,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             decoration: const InputDecoration(
-              prefixText: 'AED ',
+              prefixText: '\u20C3 ',
               hintText: '0.00',
               border: OutlineInputBorder(),
             ),

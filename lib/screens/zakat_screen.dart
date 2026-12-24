@@ -81,15 +81,15 @@ class _ZakatScreenState extends State<ZakatScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      '${S.of(context, 'zakatableWealth')}: AED ${formatMoney(total)}'),
+                      '${S.of(context, 'zakatableWealth')}: \u20C3 ${formatMoney(total)}'),
                   const SizedBox(height: 6),
                   Text(nisab > 0
-                      ? '${S.of(context, 'nisabGold')}: AED ${formatMoney(nisab)}'
+                      ? '${S.of(context, 'nisabGold')}: \u20C3 ${formatMoney(nisab)}'
                       : S.of(context, 'enterGoldPrice')),
                   const SizedBox(height: 12),
                   Text(
                     due
-                        ? '${S.of(context, 'zakatDue')}: AED ${formatMoney(zakat)}'
+                        ? '${S.of(context, 'zakatDue')}: \u20C3 ${formatMoney(zakat)}'
                         : S.of(context, 'noZakatDue'),
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.bold),

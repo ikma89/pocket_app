@@ -172,6 +172,7 @@ class PocketApp extends StatelessWidget {
         _ => Colors.transparent, // dirham: background image shows through
       },
       fontFamily: GoogleFonts.inter().fontFamily,
+      fontFamilyFallback: const ['DirhamSign'],
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: dark ? Colors.white : Colors.black,

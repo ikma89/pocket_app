@@ -109,7 +109,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                    prefixText: 'AED ',
+                    prefixText: '\u20C3 ',
                     border: const OutlineInputBorder(),
                     labelText: S.of(context, 'amount')),
                 validator: (v) =>

@@ -28,9 +28,9 @@ class RentChequesScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     title: Text(
-                        '${S.of(context, 'yearlyRent')}: AED ${formatMoney(svc.annualRent)}'),
+                        '${S.of(context, 'yearlyRent')}: \u20C3 ${formatMoney(svc.annualRent)}'),
                     subtitle: Text(
-                        '${S.of(context, 'setAside')} AED ${formatMoney(svc.monthlySetAside)} ${S.of(context, 'everyMonth')}'),
+                        '${S.of(context, 'setAside')} \u20C3 ${formatMoney(svc.monthlySetAside)} ${S.of(context, 'everyMonth')}'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -45,7 +45,7 @@ class RentChequesScreen extends StatelessWidget {
                             ? Colors.green
                             : Colors.orange,
                       ),
-                      title: Text('AED ${formatMoney(svc.cheques[i].amount)}'),
+                      title: Text('\u20C3 ${formatMoney(svc.cheques[i].amount)}'),
                       subtitle: Text(DateFormat('d MMM yyyy',
                               context.watch<SettingsProvider>().language)
                           .format(svc.cheques[i].date)),

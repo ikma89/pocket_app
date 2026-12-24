@@ -57,9 +57,9 @@ class ForecastScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 120), children: [
         Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
           Text(S.tr(ar, 'next30Days'), style: const TextStyle(color: Colors.grey)),
-          Text('AED ${formatMoney(running)}', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: running < 0 ? Colors.red : Colors.green)),
+          Text('\u20C3 ${formatMoney(running)}', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: running < 0 ? Colors.red : Colors.green)),
           if (lowestDate != null)
-            Text('${S.tr(ar, 'lowestBalance')}: AED ${formatMoney(lowest)} • ${DateFormat('d MMM', lang).format(lowestDate)}',
+            Text('${S.tr(ar, 'lowestBalance')}: \u20C3 ${formatMoney(lowest)} • ${DateFormat('d MMM', lang).format(lowestDate)}',
                 style: TextStyle(color: lowest < 0 ? Colors.red : Colors.grey)),
         ]))),
         const SizedBox(height: 12),
@@ -73,8 +73,8 @@ class ForecastScreen extends StatelessWidget {
                 title: Text(r.$2),
                 subtitle: Text(DateFormat('EEE d MMM', lang).format(r.$1)),
                 trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('${r.$3 >= 0 ? '+' : ''}AED ${formatMoney(r.$3)}', style: TextStyle(color: r.$3 >= 0 ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
-                  Text('AED ${formatMoney(r.$4)}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  Text('${r.$3 >= 0 ? '+' : ''}\u20C3 ${formatMoney(r.$3)}', style: TextStyle(color: r.$3 >= 0 ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
+                  Text('\u20C3 ${formatMoney(r.$4)}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
                 ]),
               ),
           ])),

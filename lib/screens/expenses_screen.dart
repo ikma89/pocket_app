@@ -119,7 +119,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('${expenses.length} ${S.of(context, 'transactions')}'),
-                Text('AED ${formatMoney(total)}',
+                Text('\u20C3 ${formatMoney(total)}',
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16)),
               ],

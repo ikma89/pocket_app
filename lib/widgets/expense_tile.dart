@@ -29,7 +29,7 @@ class ExpenseTile extends StatelessWidget {
       subtitle: Text(
           '${expense.category} • ${DateFormat('MMM dd').format(expense.date)}'),
       trailing: Text(
-        'AED ${formatMoney(expense.amount)}', // Uses formatter
+        '\u20C3 ${formatMoney(expense.amount)}', // Uses formatter
         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
     );

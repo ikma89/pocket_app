@@ -75,27 +75,27 @@ class MoneyAdvisorScreen extends StatelessWidget {
       final avg = others.fold(0.0, (s, o) => s + o.amount) / others.length;
       if (avg > 0 && e.amount >= avg * 3) {
         unusual =
-            '${e.note} ${db.activeCurrency} ${formatMoney(e.amount)}';
+            '${e.note} ${currencyLabel(db.activeCurrency)} ${formatMoney(e.amount)}';
         break;
       }
     }
 
     final cards = <Widget>[
       _card(context, 'shield', S.of(context, 'safeToday'),
-          '${db.activeCurrency} ${formatMoney(perDay.toDouble())} ${S.of(context, 'perDay')} • $daysLeft ${S.of(context, 'daysLeft')}'),
+          '${currencyLabel(db.activeCurrency)} ${formatMoney(perDay.toDouble())} ${S.of(context, 'perDay')} • $daysLeft ${S.of(context, 'daysLeft')}'),
       if (cheque != null && chequeDays != null && chequeDays <= 30)
         _card(context, 'house', S.of(context, 'rentChequeDue'),
-            '$chequeDays ${S.of(context, 'days')} • ${db.activeCurrency} ${formatMoney(cheque.amount)}'),
+            '$chequeDays ${S.of(context, 'days')} • ${currencyLabel(db.activeCurrency)} ${formatMoney(cheque.amount)}'),
       if (unusual != null)
         _card(context, 'growth', S.of(context, 'unusualSpend'), unusual),
       _card(context, 'coins', S.of(context, 'salarySplit'),
           '${S.of(context, 'needs')} ${pct(needs)} • ${S.of(context, 'wants')} ${pct(wants)} • ${S.of(context, 'savings')} ${pct(savings)}'),
       if (subTotal > 0)
         _card(context, 'receipt', S.of(context, 'subscriptionHunter'),
-            '${db.activeCurrency} ${formatMoney(subTotal)} / ${S.of(context, 'monthly')}'),
+            '${currencyLabel(db.activeCurrency)} ${formatMoney(subTotal)} / ${S.of(context, 'monthly')}'),
       if (netCash >= 500)
         _card(context, 'target', S.of(context, 'savingsNudge'),
-            '${db.activeCurrency} ${formatMoney(netCash * 0.1)}'),
+            '${currencyLabel(db.activeCurrency)} ${formatMoney(netCash * 0.1)}'),
     ];
 
     return Scaffold(

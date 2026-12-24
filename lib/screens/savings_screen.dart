@@ -63,7 +63,7 @@ class SavingsScreen extends StatelessWidget {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                  labelText: S.of(context, 'targetAmount'), prefixText: 'AED '),
+                  labelText: S.of(context, 'targetAmount'), prefixText: '\u20C3 '),
             ),
             const SizedBox(height: 10),
             TextField(

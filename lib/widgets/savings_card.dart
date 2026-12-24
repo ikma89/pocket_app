@@ -82,7 +82,7 @@ class SavingsCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-                'AED ${formatMoney(goal.currentAmount)} / AED ${formatMoney(goal.targetAmount)}'),
+                '\u20C3 ${formatMoney(goal.currentAmount)} / \u20C3 ${formatMoney(goal.targetAmount)}'),
             if (goal.remarks.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
@@ -131,7 +131,7 @@ class SavingsCard extends StatelessWidget {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                      prefixText: 'AED ',
+                      prefixText: '\u20C3 ',
                       labelText: S.of(context, 'amount'),
                       border: const OutlineInputBorder()),
                 ),
@@ -212,7 +212,7 @@ class SavingsCard extends StatelessWidget {
                                 decimal: true),
                             decoration: InputDecoration(
                                 labelText: S.of(context, 'target'),
-                                prefixText: 'AED '))),
+                                prefixText: '\u20C3 '))),
                     const SizedBox(width: 8),
                     Expanded(
                         child: TextField(
@@ -221,7 +221,7 @@ class SavingsCard extends StatelessWidget {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                           labelText: S.of(context, 'saved'),
-                          prefixText: 'AED '),
+                          prefixText: '\u20C3 '),
                       onChanged: (_) => setState(() {}),
                     )),
                   ],

@@ -30,3 +30,7 @@ const Map<String, String> currencyFlags = {
   'NPR': '🇳🇵',
   'IDR': '🇮🇩',
 };
+
+const String dirhamSign = '\u20C3';
+
+String currencyLabel(String code) => code == 'AED' ? dirhamSign : code;

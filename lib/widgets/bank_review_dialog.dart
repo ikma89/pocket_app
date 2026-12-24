@@ -60,7 +60,7 @@ Future<void> showBankReviewDialog(BuildContext context) async {
                           color: isIncome ? Colors.green : Colors.red,
                         ),
                         title: Text(
-                            '${isIncome ? '+' : '-'} AED ${formatMoney(amount)}'),
+                            '${isIncome ? '+' : '-'} \u20C3 ${formatMoney(amount)}'),
                         subtitle: isTransfer
                             ? Text(
                                 '$merchant\n${S.tr(ar, 'transferDismiss')}')
