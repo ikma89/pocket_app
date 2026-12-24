@@ -17,7 +17,14 @@ class BudgetScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
           title: Text(
-              '${S.of(context, 'budgetsFor')} ${DateFormat('MMM yyyy', context.watch<SettingsProvider>().language).format(now)}')),
+              '${S.of(context, 'budgetsFor')} ${DateFormat('MMM yyyy', context.watch<SettingsProvider>().language).format(now)}'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.swap_horiz),
+              tooltip: S.of(context, 'moveBudget'),
+              onPressed: () => _showMoveDialog(context, db),
+            ),
+          ]),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: db.categories.length,
@@ -43,6 +50,61 @@ class BudgetScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _showMoveDialog(BuildContext context, LocalDb db) {
+    final ar = context.read<SettingsProvider>().isArabic;
+    final cats = db.categories;
+    String from = cats.first;
+    String to = cats.length > 1 ? cats[1] : cats.first;
+    final ctrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: Text(S.tr(ar, 'moveBudget')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: from,
+              decoration: InputDecoration(labelText: S.tr(ar, 'fromCategory')),
+              items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(S.category(ar, c)))],
+              onChanged: (v) => setSt(() => from = v!),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: to,
+              decoration: InputDecoration(labelText: S.tr(ar, 'toCategory')),
+              items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(S.category(ar, c)))],
+              onChanged: (v) => setSt(() => to = v!),
+            ),
+            const SizedBox(height: 12),
+            TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(prefixText: 'AED ', labelText: S.tr(ar, 'amount'), border: const OutlineInputBorder())),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(S.tr(ar, 'cancel'))),
+            FilledButton(
+              onPressed: () {
+                final amt = double.tryParse(ctrl.text) ?? 0;
+                if (amt > 0 && from != to) {
+                  final now = DateTime.now();
+                  final start = db.cycleStart(now);
+                  final fromB = db.getBudgetForMonth(from, now);
+                  final toB = db.getBudgetForMonth(to, now);
+                  final move = amt.clamp(0, fromB?.monthlyLimit ?? 0).toDouble();
+                  if (move > 0) {
+                    db.setBudget(Budget(category: from, monthlyLimit: (fromB?.monthlyLimit ?? 0) - move, year: start.year, month: start.month, walletId: db.activeWalletId));
+                    db.setBudget(Budget(category: to, monthlyLimit: (toB?.monthlyLimit ?? 0) + move, year: start.year, month: start.month, walletId: db.activeWalletId));
+                  }
+                }
+                Navigator.pop(ctx);
+              },
+              child: Text(S.tr(ar, 'save')),
+            ),
+          ],
+        ),
       ),
     );
   }

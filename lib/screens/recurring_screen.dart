@@ -102,36 +102,37 @@ class _RecurringScreenState extends State<RecurringScreen>
                   fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(height: 8),
           ...recurringIncomes.map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: CircleAvatar(
-                      backgroundColor: Colors.green.withAlpha(30),
-                      child: const Icon(Icons.arrow_downward,
-                          color: Colors.green)),
-                  title: Text(item.description,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text(
-                      '${S.of(context, item.frequency.toLowerCase())} (${S.of(context, 'day')} ${item.triggerDay})'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('AED ${formatMoney(item.amount)}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green)),
-                      IconButton(
-                          icon: const Icon(Icons.edit,
-                              size: 20, color: Colors.blue),
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      AddRecurringScreen(existingItem: item)))),
-                      IconButton(
-                          icon: const Icon(Icons.delete,
-                              size: 20, color: Colors.grey),
-                          onPressed: () => db.deleteRecurringItem(item.id)),
-                    ],
+                margin: const EdgeInsets.only(bottom: 10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => db.togglePaidStatus(item),
+                  onLongPress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddRecurringScreen(existingItem: item))),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(children: [
+                      CircleAvatar(radius: 24, backgroundColor: Colors.green,
+                          child: Text(item.description.isEmpty ? '?' : item.description[0].toUpperCase(),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18))),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(item.description, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const SizedBox(height: 2),
+                        Text('${S.of(context, item.frequency.toLowerCase())} • ${S.of(context, 'day')} ${item.triggerDay}',
+                            style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                      ])),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text('AED ${formatMoney(item.amount)}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: (item.isPaid ? Colors.green : Colors.orange).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
+                          child: Text(S.of(context, item.isPaid ? 'received' : 'pending'),
+                              style: TextStyle(color: item.isPaid ? Colors.green : Colors.orange, fontSize: 11, fontWeight: FontWeight.bold)),
+                        ),
+                      ]),
+                    ]),
                   ),
                 ),
               )),
@@ -143,36 +144,27 @@ class _RecurringScreenState extends State<RecurringScreen>
                   fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(height: 8),
           ...manualIncomes.map((income) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: CircleAvatar(
-                      backgroundColor: Colors.green.withAlpha(30),
-                      child: const Icon(Icons.account_balance_wallet,
-                          color: Colors.green)),
-                  title: Text(income.source,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle:
-                      Text(DateFormat('MMM dd, yyyy').format(income.date)),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                margin: const EdgeInsets.only(bottom: 10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onLongPress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddIncomeScreen(income: income))),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(children: [
+                      CircleAvatar(radius: 24, backgroundColor: Colors.green,
+                          child: Text(income.source.isEmpty ? '?' : income.source[0].toUpperCase(),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18))),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(income.source, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const SizedBox(height: 2),
+                        Text(DateFormat('MMM dd, yyyy').format(income.date),
+                            style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                      ])),
                       Text('AED ${formatMoney(income.amount)}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green)),
-                      IconButton(
-                          icon: const Icon(Icons.edit,
-                              size: 20, color: Colors.blue),
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      AddIncomeScreen(income: income)))),
-                      IconButton(
-                          icon: const Icon(Icons.delete,
-                              size: 20, color: Colors.grey),
-                          onPressed: () => db.deleteIncome(income.id)),
-                    ],
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
+                    ]),
                   ),
                 ),
               )),
@@ -204,46 +196,68 @@ class _RecurringScreenState extends State<RecurringScreen>
       itemCount: bills.length,
       itemBuilder: (context, i) {
         final item = bills[i];
+        final color = _providerColor(item.description);
         return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          color: item.isPaid ? Colors.green.withAlpha(10) : null,
-          child: ListTile(
-            // Reverted to Checkbox instead of the Chip
-            leading: Checkbox(
-                value: item.isPaid,
-                onChanged: (val) => db.togglePaidStatus(item)),
-            title: Text(item.description,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    decoration:
-                        item.isPaid ? TextDecoration.lineThrough : null)),
-            subtitle: Text(
-                '${S.of(context, item.frequency.toLowerCase())} (${S.of(context, 'day')} ${item.triggerDay})'),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('AED ${formatMoney(item.amount)}',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: item.isPaid ? Colors.grey : Colors.red)),
-                IconButton(
-                    icon: const Icon(Icons.edit, size: 20, color: Colors.blue),
-                    onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                AddRecurringScreen(existingItem: item)))),
-                IconButton(
-                    icon:
-                        const Icon(Icons.delete, size: 20, color: Colors.grey),
-                    onPressed: () => db.deleteRecurringItem(item.id)),
-              ],
-            ),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
             onTap: () => db.togglePaidStatus(item),
+            onLongPress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddRecurringScreen(existingItem: item))),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                CircleAvatar(radius: 24, backgroundColor: color,
+                    child: Text(item.description.isEmpty ? '?' : item.description[0].toUpperCase(),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18))),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(item.description, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16,
+                          decoration: item.isPaid ? TextDecoration.lineThrough : null)),
+                  const SizedBox(height: 2),
+                  Text('${S.of(context, item.frequency.toLowerCase())} • ${S.of(context, 'day')} ${item.triggerDay}',
+                      style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                ])),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text('AED ${formatMoney(item.amount)}',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (item.isPaid ? Colors.green : Colors.red).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(S.of(context, item.isPaid ? 'paid' : 'unpaid'),
+                        style: TextStyle(color: item.isPaid ? Colors.green : Colors.red, fontSize: 11, fontWeight: FontWeight.bold)),
+                  ),
+                ]),
+              ]),
+            ),
           ),
         );
       },
     );
+  }
+
+
+  Color _providerColor(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('dewa')) return const Color(0xFF007A3D);
+    if (n.contains('taqa')) return const Color(0xFF005EB8);
+    if (n.contains('sewa')) return const Color(0xFF009444);
+    if (n.contains('etihad')) return const Color(0xFF00A651);
+    if (n.contains('e&') || n.contains('etisalat')) return const Color(0xFFE4002B);
+    if (n.contains('du')) return const Color(0xFF00B2A9);
+    if (n.contains('empower')) return const Color(0xFFED8B00);
+    if (n.contains('emicool')) return const Color(0xFF00A9CE);
+    if (n.contains('salik')) return const Color(0xFF6CACE4);
+    if (n.contains('darb')) return const Color(0xFF007A87);
+    if (n.contains('netflix')) return const Color(0xFFE50914);
+    if (n.contains('spotify')) return const Color(0xFF1DB954);
+    if (n.contains('rent')) return const Color(0xFF8E6B00);
+    if (n.contains('school')) return const Color(0xFF5B4CAD);
+    return const Color(0xFF0F766E);
   }
 
   Widget _emptyState({

@@ -90,13 +90,19 @@ class _StatsScreenState extends State<StatsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         children: [
-          SegmentedButton<int>(
-            segments: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
               for (var i = 0; i < labels.length; i++)
-                ButtonSegment(value: i, label: Text(S.tr(ar, labels[i]))),
-            ],
-            selected: {_period},
-            onSelectionChanged: (s) => setState(() => _period = s.first),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ChoiceChip(
+                    label: Text(S.tr(ar, labels[i])),
+                    selected: _period == i,
+                    onSelected: (_) => setState(() => _period = i),
+                  ),
+                ),
+            ]),
           ),
           const SizedBox(height: 16),
           if (expenses.isEmpty)

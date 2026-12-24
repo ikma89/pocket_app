@@ -138,6 +138,41 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
           key: _formKey,
           child: ListView(
             children: [
+              if (!_isIncome && widget.existingItem == null) ...[
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final p in const [
+                    ('DEWA', Color(0xFF007A3D)), ('TAQA', Color(0xFF005EB8)),
+                    ('SEWA', Color(0xFF009444)), ('EtihadWE', Color(0xFF00A651)),
+                    ('e&', Color(0xFFE4002B)), ('du', Color(0xFF00B2A9)),
+                    ('Empower', Color(0xFFED8B00)), ('Emicool', Color(0xFF00A9CE)),
+                    ('Salik', Color(0xFF6CACE4)), ('Darb', Color(0xFF007A87)),
+                    ('Netflix', Color(0xFFE50914)), ('Spotify', Color(0xFF1DB954)),
+                    ('Rent', Color(0xFF8E6B00)), ('School fees', Color(0xFF5B4CAD)),
+                  ])
+                    InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => setState(() {
+                        _descCtrl.text = p.$1;
+                        if (p.$1 == 'Netflix' || p.$1 == 'Spotify') _isSubscription = true;
+                      }),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: p.$2.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: p.$2.withValues(alpha: 0.6)),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          CircleAvatar(radius: 11, backgroundColor: p.$2,
+                              child: Text(p.$1[0], style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold))),
+                          const SizedBox(width: 6),
+                          Text(p.$1, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        ]),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 20),
+              ],
               TextFormField(
                 controller: _descCtrl,
                 decoration: InputDecoration(

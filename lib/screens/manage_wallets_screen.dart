@@ -55,8 +55,10 @@ class ManageWalletsScreen extends StatelessWidget {
               title: Text(S.of(context, 'newWallet')),
               content: TextField(
                 controller: ctrl,
+                maxLength: 20,
                 decoration: InputDecoration(
                     labelText: S.of(context, 'walletName'),
+                    counterText: '',
                     border: const OutlineInputBorder()),
                 textCapitalization: TextCapitalization.words,
               ),
@@ -162,8 +164,10 @@ class ManageWalletsScreen extends StatelessWidget {
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
+          maxLength: 20,
           decoration: InputDecoration(
             labelText: S.of(context, 'walletName'),
+                    counterText: '',
             border: const OutlineInputBorder(),
           ),
         ),

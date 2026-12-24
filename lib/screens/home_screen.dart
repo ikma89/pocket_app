@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
+import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
@@ -16,6 +18,10 @@ import '../widgets/spending_pie_chart.dart';
 import '../widgets/quick_add_sheet.dart';
 import '../widgets/calculator_sheet.dart';
 import '../widgets/tips_card.dart';
+import '../widgets/shortcut_wheel.dart';
+import 'stats_screen.dart';
+import 'money_advisor_screen.dart';
+import 'credit_cards_screen.dart';
 import '../utils/category_style.dart';
 import '../widgets/pocket_icon.dart';
 import '../models/savings_goal.dart';
@@ -289,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 214,
+        toolbarHeight: 196,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -337,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                             fontSize: 22, fontWeight: FontWeight.bold)),
                     Text(
-                        DateFormat('EEEE, d MMMM yyyy',
+                        DateFormat('EEE, d MMM',
                                 context.watch<SettingsProvider>().language)
                             .format(DateTime.now()),
                         maxLines: 1,
@@ -351,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ]),
             const SizedBox(height: 12),
-            Row(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               InkWell(
                 borderRadius: BorderRadius.circular(20),
                 onTap: () => _showWalletMenu(context, db),
@@ -368,14 +374,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(currencyFlags[db.activeCurrency] ?? '', style: const TextStyle(fontSize: 14)),
                     const SizedBox(width: 4),
-                    Text(currentWallet.name,
+                    Flexible(child: Text(currentWallet.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.bold)),
+                            fontSize: 13, fontWeight: FontWeight.bold))),
                     const Icon(Icons.arrow_drop_down, size: 16),
                   ]),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(height: 8),
               InkWell(
                 borderRadius: BorderRadius.circular(20),
                 onTap: () async {
@@ -407,36 +413,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ]),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _headerAction(
-                  context,
-                  const PocketIcon('pie', size: 22),
-                  S.of(context, 'budgets'),
-                  () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const BudgetScreen())),
-                ),
-                _headerAction(
-                  context,
-                  const PocketIcon('calculator', size: 22),
-                  S.of(context, 'calculator'),
-                  () => showCalculatorSheet(context),
-                ),
-                _headerAction(
-                  context,
-                  const PocketIcon('receipt', size: 22),
-                  S.of(context, 'incomeBills'),
-                  () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const RecurringScreen())),
-                ),
-              ],
-            ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.apps, size: 26),
+            onPressed: () {
+              final ar = context.read<SettingsProvider>().isArabic;
+              showShortcutWheel(context, [
+              WheelItem('pie', S.tr(ar, 'budgets'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BudgetScreen()))),
+              WheelItem('calculator', S.tr(ar, 'calculator'), () => showCalculatorSheet(context)),
+              WheelItem('receipt', S.tr(ar, 'incomeBills'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecurringScreen()))),
+              WheelItem('card', S.tr(ar, 'creditCards'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreditCardsScreen()))),
+              WheelItem('growth', S.tr(ar, 'stats'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen()))),
+              WheelItem('shield', S.tr(ar, 'moneyAdvisor'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MoneyAdvisorScreen()))),
+            ]);
+            },
+          ),
+        ],
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -937,6 +931,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   trailing: Text('${db.activeCurrency} ${formatMoney(biggest!.amount)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.purple)),
+                ),
+              );
+            }),
+            const SizedBox(height: 16),
+            Builder(builder: (context) {
+              if (!Hive.isBoxOpen('app_settings')) return const SizedBox.shrink();
+              final raw = Hive.box('app_settings').get('creditCards', defaultValue: '[]') as String;
+              final cards = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+              final warnings = <String>[];
+              final today = DateTime.now().day;
+              for (final c in cards) {
+                final limit = (c['limit'] as num).toDouble();
+                final used = (c['used'] as num).toDouble();
+                final due = c['due'] as int;
+                final daysToDue = due >= today ? due - today : due + 30 - today;
+                if (limit > 0 && used / limit >= 0.8) {
+                  warnings.add('${c['name']}: ${(used / limit * 100).round()}%');
+                } else if (daysToDue <= 7 && used > 0) {
+                  warnings.add('${c['name']}: ${S.of(context, 'dueDay')} $due');
+                }
+              }
+              if (warnings.isEmpty) return const SizedBox.shrink();
+              return Card(
+                color: Colors.red.withValues(alpha: 0.14),
+                child: ListTile(
+                  leading: const PocketIcon('card', color: Colors.red, size: 30),
+                  title: Text(S.of(context, 'creditCards'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(warnings.join('  •  ')),
                 ),
               );
             }),

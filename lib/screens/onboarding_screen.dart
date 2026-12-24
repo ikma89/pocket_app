@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tour_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:hive/hive.dart';
 import '../models/income.dart';
@@ -48,7 +49,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final box = await Hive.openBox('onboarding');
     await box.put('done', true);
     if (mounted) {
-      Navigator.of(context).pushReplacementNamed('/home');
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const TourScreen()));
     }
   }
 

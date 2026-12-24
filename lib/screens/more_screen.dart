@@ -11,6 +11,9 @@ import 'settings_screen.dart';
 import 'stats_screen.dart';
 import 'money_advisor_screen.dart';
 import 'debts_screen.dart';
+import 'net_worth_screen.dart';
+import 'forecast_screen.dart';
+import 'credit_cards_screen.dart';
 import '../widgets/pocket_icon.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -28,6 +31,9 @@ class MoreScreen extends StatelessWidget {
       ('scale', 'debts', const DebtsScreen()),
       ('growth', 'stats', const StatsScreen()),
       ('shield', 'moneyAdvisor', const MoneyAdvisorScreen()),
+      ('balance', 'netWorth', const NetWorthScreen()),
+      ('forecast', 'cashflowForecast', const ForecastScreen()),
+      ('card', 'creditCards', const CreditCardsScreen()),
       ('gear', 'settings', const SettingsScreen()),
     ];
     return Scaffold(
