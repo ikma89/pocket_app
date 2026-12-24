@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:read_pdf_text/read_pdf_text.dart';
 import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/expense.dart';
@@ -27,6 +28,7 @@ class StatementImportScreen extends StatefulWidget {
 class _StatementImportScreenState extends State<StatementImportScreen> {
   List<_Row> _rows = [];
   bool _picked = false;
+  String _debug = '';
 
   List<String> _splitCsv(String line) {
     final out = <String>[];
@@ -76,7 +78,78 @@ class _StatementImportScreenState extends State<StatementImportScreen> {
   Future<void> _pick() async {
     final result = await FilePicker.platform.pickFiles(type: FileType.any);
     if (result == null || result.files.single.path == null) return;
-    final text = await File(result.files.single.path!).readAsString();
+    final path = result.files.single.path!;
+    if (path.toLowerCase().endsWith('.pdf')) {
+      String text = '';
+      try {
+        text = await ReadPdfText.getPDFtext(path);
+      } catch (_) {}
+      final rows = <_Row>[];
+      final dateRe = RegExp(r'(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})');
+      final moneyRe = RegExp(r'-?[\d,]+\.\d{2}');
+      for (final line in text.split('\n')) {
+        final dm = dateRe.firstMatch(line);
+        if (dm == null) continue;
+        final date = _date(dm.group(0)!);
+        if (date == null) continue;
+        final amounts = moneyRe
+            .allMatches(line.substring(dm.end))
+            .map((m) => _num(m.group(0)!))
+            .whereType<double>()
+            .where((v) => v != 0)
+            .toList();
+        if (amounts.isEmpty) continue;
+        // last amount is often balance; take first as transaction
+        var amount = amounts.first;
+        final lower = line.toLowerCase();
+        final isCredit = lower.contains('credit') ||
+            lower.contains('salary') ||
+            lower.contains('deposit');
+        if (!isCredit && amount > 0) amount = -amount;
+        var note = line
+            .substring(dm.end)
+            .replaceAll(moneyRe, '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        if (note.isEmpty) note = 'Bank';
+        rows.add(_Row(date, note, amount));
+      }
+      if (rows.isEmpty) {
+        // Columns may be split across lines: search whole text
+        final flat = text.replaceAll('\n', ' ');
+        for (final dm in dateRe.allMatches(flat)) {
+          final date = _date(dm.group(0)!);
+          if (date == null) continue;
+          final end =
+              (dm.end + 220) < flat.length ? dm.end + 220 : flat.length;
+          final chunk = flat.substring(dm.end, end);
+          final amounts = moneyRe
+              .allMatches(chunk)
+              .map((m) => _num(m.group(0)!))
+              .whereType<double>()
+              .where((v) => v != 0)
+              .toList();
+          if (amounts.isEmpty) continue;
+          var note = chunk
+              .substring(0, chunk.indexOf(moneyRe))
+              .replaceAll(RegExp(r'[^A-Za-z ]'), ' ')
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim();
+          if (note.length < 3) continue;
+          if (note.length > 40) note = note.substring(0, 40);
+          rows.add(_Row(date, note, -amounts.last.abs()));
+        }
+      }
+      setState(() {
+        _rows = rows;
+        _picked = true;
+        _debug = rows.isEmpty
+            ? (text.length > 500 ? text.substring(0, 500) : text)
+            : '';
+      });
+      return;
+    }
+    final text = await File(path).readAsString();
     final lines = text.split('\n').where((l) => l.trim().isNotEmpty).toList();
     if (lines.isEmpty) return;
     final header = _splitCsv(lines.first).map((h) => h.toLowerCase()).toList();
@@ -164,6 +237,14 @@ class _StatementImportScreenState extends State<StatementImportScreen> {
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (_picked) Text(S.of(context, 'importNone')),
+                if (_debug.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(_debug,
+                        style: const TextStyle(fontSize: 11),
+                        maxLines: 12,
+                        overflow: TextOverflow.ellipsis),
+                  ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: _pick,
