@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../utils/strings.dart';
 import 'statement_import_screen.dart';
 import 'tour_screen.dart';
+import 'faq_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -792,6 +793,15 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const TourScreen())),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.help_outline, color: Colors.orange),
+              title: const Text('FAQ'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const FaqScreen())),
             ),
           ),
           Card(
