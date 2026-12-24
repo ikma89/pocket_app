@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../services/settings_provider.dart';
+import '../utils/strings.dart';
 
-Future<void> showCalculatorSheet(BuildContext context) {
+Future<void> showCalculatorSheet(BuildContext context,
+    {void Function(double)? onResult}) {
   return showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-    builder: (_) => const _CalculatorSheet(),
+    builder: (_) => _CalculatorSheet(onResult: onResult),
   );
 }
 
 class _CalculatorSheet extends StatefulWidget {
-  const _CalculatorSheet();
+  final void Function(double)? onResult;
+  const _CalculatorSheet({this.onResult});
 
   @override
   State<_CalculatorSheet> createState() => _CalculatorSheetState();
@@ -195,6 +201,22 @@ class _CalculatorSheetState extends State<_CalculatorSheet> {
             _btn('.', _dot),
             const Expanded(child: SizedBox()),
           ]),
+          if (widget.onResult != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  _equals();
+                  final v = double.tryParse(_display) ?? 0;
+                  widget.onResult!(v);
+                  Navigator.pop(context);
+                },
+                child: Text(S.tr(
+                    context.read<SettingsProvider>().isArabic, 'useAmount')),
+              ),
+            ),
+          ],
         ],
       ),
     );

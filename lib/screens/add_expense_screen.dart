@@ -10,6 +10,7 @@ import '../services/local_db.dart';
 import '../services/settings_provider.dart';
 import '../models/expense.dart';
 import '../utils/strings.dart';
+import '../widgets/calculator_sheet.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Expense? expense;
@@ -234,8 +235,18 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   controller: _amountCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      prefixText: 'AED ', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      prefixText: 'AED ',
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.calculate_outlined),
+                        tooltip: S.tr(
+                            context.read<SettingsProvider>().isArabic,
+                            'calculator'),
+                        onPressed: () => showCalculatorSheet(context,
+                            onResult: (v) => setState(() =>
+                                _amountCtrl.text = v.toStringAsFixed(2))),
+                      )),
                   validator: (v) {
                     final n = double.tryParse(v ?? '');
                     if (n == null || n <= 0) return 'Enter a valid amount';

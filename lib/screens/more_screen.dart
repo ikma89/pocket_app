@@ -9,6 +9,7 @@ import 'zakat_screen.dart';
 import 'remittances_screen.dart';
 import 'settings_screen.dart';
 import 'stats_screen.dart';
+import 'money_advisor_screen.dart';
 import 'debts_screen.dart';
 import '../widgets/pocket_icon.dart';
 
@@ -26,6 +27,7 @@ class MoreScreen extends StatelessWidget {
       ('send', 'moneySentAbroad', const RemittancesScreen()),
       ('scale', 'debts', const DebtsScreen()),
       ('growth', 'stats', const StatsScreen()),
+      ('shield', 'moneyAdvisor', const MoneyAdvisorScreen()),
       ('gear', 'settings', const SettingsScreen()),
     ];
     return Scaffold(
