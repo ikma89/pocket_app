@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/strings.dart';
 import 'statement_import_screen.dart';
+import 'tour_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -782,6 +783,15 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ],
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.play_circle_outline, color: Colors.teal),
+              title: Text(S.of(context, 'tourReplay')),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const TourScreen())),
             ),
           ),
           Card(
