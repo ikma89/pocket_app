@@ -33,6 +33,7 @@ void main() async {
 
   final db = LocalDb();
   await db.init();
+  await db.rescheduleAllReminders();
   updatePocketWidget(db);
   db.addListener(() => updatePocketWidget(db));
 

@@ -816,6 +816,18 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> rescheduleAllReminders() async {
+    for (final r in _reminders.values) {
+      if (r.dateTime.isAfter(DateTime.now())) {
+        await NotificationService.scheduleNotification(
+            r.id.hashCode, 'Pocket Reminder', r.title, r.dateTime);
+      }
+    }
+    for (final item in _recurring.values) {
+      await NotificationService.scheduleRecurringItem(item);
+    }
+  }
+
   Future<void> deleteReminder(String id) async {
     await _reminders.delete(id);
     await NotificationService.cancelNotification(id.hashCode);
