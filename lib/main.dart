@@ -19,6 +19,7 @@ import 'services/widget_service.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/tour_screen.dart';
 import 'package:hive/hive.dart';
 import 'screens/lock_screen.dart';
 import 'screens/add_expense_screen.dart';
@@ -49,6 +50,7 @@ void main() async {
   await debts.init();
   final onboardBox = await Hive.openBox('onboarding');
   final onboardDone = onboardBox.get('done', defaultValue: false) as bool;
+  final tourDone = onboardBox.get('tourDone', defaultValue: false) as bool;
 
   // Auto-lock: if the app stays in the background for over a minute,
 // require the PIN again when it comes back.
@@ -143,15 +145,15 @@ void main() async {
         ChangeNotifierProvider.value(value: rentCheques),
         ChangeNotifierProvider.value(value: remittances),
         ChangeNotifierProvider.value(value: debts),
-        Provider<bool>.value(value: onboardDone),
+        Provider<(bool, bool)>.value(value: (onboardDone, tourDone)),
       ],
-      child: const DirhamiApp(),
+      child: const PocketApp(),
     ),
   );
 }
 
-class DirhamiApp extends StatelessWidget {
-  const DirhamiApp({super.key});
+class PocketApp extends StatelessWidget {
+  const PocketApp({super.key});
 
   ThemeData _pocketTheme(Color seed, Brightness brightness, String preset) {
     final dark = brightness == Brightness.dark;
@@ -224,7 +226,7 @@ class DirhamiApp extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
 
     return MaterialApp(
-      title: 'Dirhami',
+      title: 'Pocket',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       themeMode: settings.themeMode,
@@ -280,9 +282,11 @@ class DirhamiApp extends StatelessWidget {
           ? const RegisterScreen()
           : (auth.isLockEnabled && !auth.isUnlocked
               ? const LockScreen()
-              : (context.read<bool>()
-                  ? const MainNavigationScreen()
-                  : const OnboardingScreen())),
+              : (!context.read<(bool, bool)>().$1
+                  ? const OnboardingScreen()
+                  : (!context.read<(bool, bool)>().$2
+                      ? const TourScreen()
+                      : const MainNavigationScreen()))),
     );
   }
 }
