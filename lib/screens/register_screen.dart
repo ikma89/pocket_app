@@ -50,7 +50,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Icon(Icons.shield,
                   size: 60, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 20),
-              Text(S.of(context, 'welcomePocket'),
+              Text(S.of(context, 'welcomeDirhami'),
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(S.of(context, 'createProfileSub'),

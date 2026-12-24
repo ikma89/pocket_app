@@ -10,17 +10,20 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     context.watch<SettingsProvider>();
     return Scaffold(
-      appBar: AppBar(title: Text(S.of(context, 'aboutPocket'))),
+      appBar: AppBar(title: Text(S.of(context, 'aboutDirhami'))),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 40),
-            Icon(Icons.shield,
-                size: 80, color: Theme.of(context).colorScheme.primary),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset('assets/app_icon.png',
+                  width: 96, height: 96, fit: BoxFit.cover),
+            ),
             const SizedBox(height: 16),
-            const Text('Pocket Finance',
+            const Text('Dirhami',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Text(S.of(context, 'version'), style: const TextStyle(color: Colors.grey)),

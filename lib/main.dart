@@ -145,13 +145,13 @@ void main() async {
         ChangeNotifierProvider.value(value: debts),
         Provider<bool>.value(value: onboardDone),
       ],
-      child: const PocketApp(),
+      child: const DirhamiApp(),
     ),
   );
 }
 
-class PocketApp extends StatelessWidget {
-  const PocketApp({super.key});
+class DirhamiApp extends StatelessWidget {
+  const DirhamiApp({super.key});
 
   ThemeData _pocketTheme(Color seed, Brightness brightness, String preset) {
     final dark = brightness == Brightness.dark;
@@ -224,7 +224,7 @@ class PocketApp extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
 
     return MaterialApp(
-      title: 'Pocket',
+      title: 'Dirhami',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       themeMode: settings.themeMode,

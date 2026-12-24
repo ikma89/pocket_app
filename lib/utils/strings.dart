@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/settings_provider.dart';
 
-/// Pocket translations. Add a key here, use S.t(context, 'key').
+/// Dirhami translations. Add a key here, use S.t(context, 'key').
 /// Missing Arabic falls back to English.
 class S {
   static const _en = <String, String>{
@@ -18,8 +18,8 @@ class S {
     'bankAlerts': 'Bank Alerts',
     'language': 'Language',
     'changeLanguage': 'Change language?',
-    'changeToArabic': 'Pocket will switch to Arabic.',
-    'changeToEnglish': 'Pocket will switch to English.',
+    'changeToArabic': 'Dirhami will switch to Arabic.',
+    'changeToEnglish': 'Dirhami will switch to English.',
     'change': 'Change',
     'allExpenses': 'All Expenses',
     'searchExpenses': 'Search by note or category...',
@@ -87,10 +87,10 @@ class S {
     'cashFlow': 'Cash Flow (This Month)',
     'spendingBreakdown': 'Spending Breakdown',
     '25AboveNisab': "2.5% above nisab",
-    'aboutPocket': "About Pocket",
+    'aboutDirhami': "About Dirhami",
     'addEditOrDeleteExpenseCategories':
         "Add, edit, or delete expense categories",
-    'allowPocketToReadBankAppAlerts': "Allow Pocket to read bank app alerts",
+    'allowDirhamiToReadBankAppAlerts': "Allow Dirhami to read bank app alerts",
     'appLockPin': "App Lock (PIN)",
     'appTheme': "App Theme",
     'appVersionAndInformation': "App version and information",
@@ -166,6 +166,7 @@ class S {
     'importStatement': 'Import bank statement (PDF / CSV)',
     'useAmount': 'Use amount',
     'moneyAdvisor': 'Money Advisor',
+    'appIcon': 'App icon',
     'advisorAllGood': 'All good — no warnings right now',
     'importFound': 'transactions found',
     'importSelected': 'Import selected',
@@ -205,7 +206,7 @@ class S {
     'soundWarning': 'Warning',
     'soundDefault': 'Default',
     'bankWaiting': 'bank transaction(s) waiting',
-    'tapReview': 'Tap to review and add to Pocket',
+    'tapReview': 'Tap to review and add to Dirhami',
     'deleteGoalBody': 'Are you sure you want to delete',
     'listening': 'Listening...',
     'onboardTitle': 'Set up your money',
@@ -283,7 +284,7 @@ class S {
     'close': 'Close',
     'version': 'Version 1.0.0',
     'aboutBody':
-        'Pocket is your personal, 100% offline finance tracker. We believe that your financial data belongs to you and only you. No servers, no tracking, no ads. Just your money, managed your way.',
+        'Dirhami is your personal finance tracker, built for the UAE. Your data stays on your phone by default — no tracking, no ads. Optional online features, like shared wallets, only work when you choose to turn them on. Your money, managed your way.',
     'builtWith': 'Built with 💙',
     'factoryResetBody':
         'EVERYTHING will be deleted: all numbers, custom categories, extra wallets, your PIN and recovery code. The app returns to first-time setup. This cannot be undone.',
@@ -303,9 +304,9 @@ class S {
     'savePin': 'Save PIN',
     'incorrectPin': 'Incorrect PIN',
     'tooManyAttempts': 'Too many attempts. Try again in',
-    'unlockApp': 'Unlock Pocket App',
+    'unlockApp': 'Unlock Dirhami App',
     'verifyResetPin': 'Verify to reset your PIN',
-    'welcomePocket': 'Welcome to Pocket',
+    'welcomeDirhami': 'Welcome to Dirhami',
     'createProfileSub': 'Create your local secure profile to get started.',
     'yourName': 'Your Name',
     'createPinLabel': 'Create a 4-6 digit PIN',
@@ -325,7 +326,7 @@ class S {
     'fetchRate': 'Fetch rate',
     'fetchRateTitle': 'Fetch exchange rate?',
     'fetchRateBody':
-        'Pocket will connect to the internet once to get today\'s rate. Nothing about you or your money is sent.',
+        'Dirhami will connect to the internet once to get today\'s rate. Nothing about you or your money is sent.',
     'dontShowAgain': 'Don\'t show again',
     'fetch': 'Fetch',
     'manualRate': 'Manual rate — not fetched',
@@ -406,7 +407,7 @@ class S {
     'noBudgetSet': 'No budget set',
     'perMonth': '/ month',
     'setBudget': 'Set Budget',
-    'allowPocketToNotifyYouOnTime': 'Allow Pocket to notify you on time',
+    'allowDirhamiToNotifyYouOnTime': 'Allow Dirhami to notify you on time',
     'numbersReset': "Numbers reset.",
     'plainBlackWhiteTealAccent': "Plain black & white, teal accent",
     'recoveryCode': "Recovery Code",
@@ -452,10 +453,10 @@ class S {
     'total': "Total:",
     'upcoming': "Upcoming",
     'voiceExpense': "Voice Expense",
-    'enableAutostartForPocketIfYourPhoneShowsIt':
-        "Enable Autostart for Pocket if your phone shows it",
-    'allowPocketNotificationsAndCheckAlertAccess':
-        "Allow Pocket notifications and check alert access",
+    'enableAutostartForDirhamiIfYourPhoneShowsIt':
+        "Enable Autostart for Dirhami if your phone shows it",
+    'allowDirhamiNotificationsAndCheckAlertAccess':
+        "Allow Dirhami notifications and check alert access",
     'saveACompleteBackupFileToRestoreLater':
         "Save a complete backup file to restore later",
   };
@@ -473,8 +474,8 @@ class S {
     'bankAlerts': 'تنبيهات البنك',
     'language': 'اللغة',
     'changeLanguage': 'تغيير اللغة؟',
-    'changeToArabic': 'سيتحول Pocket إلى العربية.',
-    'changeToEnglish': 'سيتحول Pocket إلى الإنجليزية.',
+    'changeToArabic': 'سيتحول Dirhami إلى العربية.',
+    'changeToEnglish': 'سيتحول Dirhami إلى الإنجليزية.',
     'change': 'تغيير',
     'allExpenses': 'كل المصروفات',
     'searchExpenses': 'ابحث بالملاحظة أو الفئة...',
@@ -540,10 +541,10 @@ class S {
     'cashFlow': 'التدفق النقدي (هذا الشهر)',
     'spendingBreakdown': 'توزيع المصروفات',
     '25AboveNisab': "2.5٪ فوق النصاب",
-    'aboutPocket': "حول بوكيت",
+    'aboutDirhami': "حول درهمي",
     'addEditOrDeleteExpenseCategories': "أضف أو عدّل أو احذف فئات المصروفات",
-    'allowPocketToReadBankAppAlerts':
-        "اسمح لبوكيت بقراءة تنبيهات تطبيقات البنوك",
+    'allowDirhamiToReadBankAppAlerts':
+        "اسمح لدرهمي بقراءة تنبيهات تطبيقات البنوك",
     'appLockPin': "قفل التطبيق (الرقم السري)",
     'appTheme': "مظهر التطبيق",
     'appVersionAndInformation': "إصدار التطبيق والمعلومات",
@@ -617,6 +618,7 @@ class S {
     'importStatement': 'استيراد كشف حساب (PDF / CSV)',
     'useAmount': 'استخدام المبلغ',
     'moneyAdvisor': 'المستشار المالي',
+    'appIcon': 'أيقونة التطبيق',
     'advisorAllGood': 'كل شيء جيد — لا تحذيرات الآن',
     'importFound': 'معاملة وُجدت',
     'importSelected': 'استيراد المحدد',
@@ -659,7 +661,7 @@ class S {
     'soundWarning': 'تحذير',
     'soundDefault': 'الافتراضي',
     'bankWaiting': 'معاملة بنكية بانتظار المراجعة',
-    'tapReview': 'اضغط للمراجعة والإضافة إلى Pocket',
+    'tapReview': 'اضغط للمراجعة والإضافة إلى Dirhami',
     'deleteGoalBody': 'هل أنت متأكد من حذف',
     'listening': 'جارٍ الاستماع...',
     'onboardTitle': 'إعداد أموالك',
@@ -769,7 +771,7 @@ class S {
     'close': 'إغلاق',
     'version': 'الإصدار 1.0.0',
     'aboutBody':
-        'Pocket هو متتبع أموالك الشخصي، يعمل 100% بدون إنترنت. نؤمن أن بياناتك المالية ملكك وحدك. لا خوادم، لا تتبع، لا إعلانات. فقط أموالك، تُدار بطريقتك.',
+        'درهمي هو متتبع أموالك الشخصي، صُنع للإمارات. بياناتك تبقى على هاتفك افتراضياً — لا تتبع، لا إعلانات. الميزات الاختيارية عبر الإنترنت، مثل المحافظ المشتركة، تعمل فقط عندما تختار تفعيلها. أموالك، تُدار بطريقتك.',
     'builtWith': 'صُنع بـ 💙',
     'factoryResetBody':
         'سيتم حذف كل شيء: كل الأرقام، الفئات المخصصة، المحافظ الإضافية، الرقم السري ورمز الاسترداد. يعود التطبيق إلى الإعداد لأول مرة. لا يمكن التراجع.',
@@ -791,7 +793,7 @@ class S {
     'tooManyAttempts': 'محاولات كثيرة. حاول مرة أخرى بعد',
     'unlockApp': 'فتح قفل التطبيق',
     'verifyResetPin': 'تحقق لإعادة تعيين الرقم السري',
-    'welcomePocket': 'مرحباً بك في Pocket',
+    'welcomeDirhami': 'مرحباً بك في Dirhami',
     'createProfileSub': 'أنشئ ملفك المحلي الآمن للبدء.',
     'yourName': 'اسمك',
     'createPinLabel': 'أنشئ رقماً سرياً من 4-6 أرقام',
@@ -892,7 +894,7 @@ class S {
     'noBudgetSet': 'لا توجد ميزانية',
     'perMonth': '/ شهرياً',
     'setBudget': 'تعيين ميزانية',
-    'allowPocketToNotifyYouOnTime': 'اسمح لبوكيت بتنبيهك في الوقت المحدد',
+    'allowDirhamiToNotifyYouOnTime': 'اسمح لدرهمي بتنبيهك في الوقت المحدد',
     'numbersReset': "تمت إعادة تعيين الأرقام.",
     'plainBlackWhiteTealAccent': "أسود وأبيض بسيط مع لمسة فيروزية",
     'recoveryCode': "رمز الاسترداد",
@@ -937,10 +939,10 @@ class S {
     'total': "المجموع:",
     'upcoming': "القادم",
     'voiceExpense': "مصروف صوتي",
-    'enableAutostartForPocketIfYourPhoneShowsIt':
-        "فعّل التشغيل التلقائي لبوكيت إن ظهر في هاتفك",
-    'allowPocketNotificationsAndCheckAlertAccess':
-        "اسمح بإشعارات بوكيت وتحقق من الوصول للتنبيهات",
+    'enableAutostartForDirhamiIfYourPhoneShowsIt':
+        "فعّل التشغيل التلقائي لدرهمي إن ظهر في هاتفك",
+    'allowDirhamiNotificationsAndCheckAlertAccess':
+        "اسمح بإشعارات درهمي وتحقق من الوصول للتنبيهات",
     'saveACompleteBackupFileToRestoreLater':
         "احفظ ملف نسخة احتياطية كاملاً للاستعادة لاحقاً",
   };

@@ -812,7 +812,7 @@ class LocalDb extends ChangeNotifier {
   Future<void> addReminder(Reminder r) async {
     await _reminders.put(r.id, r);
     await NotificationService.scheduleNotification(
-        r.id.hashCode, 'Pocket Reminder', r.title, r.dateTime);
+        r.id.hashCode, 'Dirhami Reminder', r.title, r.dateTime);
     notifyListeners();
   }
 
@@ -820,7 +820,7 @@ class LocalDb extends ChangeNotifier {
     for (final r in _reminders.values) {
       if (r.dateTime.isAfter(DateTime.now())) {
         await NotificationService.scheduleNotification(
-            r.id.hashCode, 'Pocket Reminder', r.title, r.dateTime);
+            r.id.hashCode, 'Dirhami Reminder', r.title, r.dateTime);
       }
     }
     for (final item in _recurring.values) {
@@ -908,7 +908,7 @@ class LocalDb extends ChangeNotifier {
     ];
 
     if (!sections.any(data.containsKey)) {
-      throw FormatException('This file is not a Pocket backup.');
+      throw FormatException('This file is not a Dirhami backup.');
     }
 
     for (final section in sections) {

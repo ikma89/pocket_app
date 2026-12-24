@@ -13,7 +13,7 @@ import '../models/income.dart';
 import '../utils/bank_alert_parser.dart';
 import 'local_db.dart';
 
-/// Bank app package names whose notifications Pocket may capture.
+/// Bank app package names whose notifications Dirhami may capture.
 /// Only these apps are ever read; everything else is ignored.
 const bankPackages = <String>{
   'ae.ahb.digital', // Al Hilal Bank
@@ -33,7 +33,7 @@ const bankPackages = <String>{
 
 const _inboxFileName = 'bank_alerts_inbox.jsonl';
 
-/// Runs in a background isolate, even if the Pocket UI was swiped away.
+/// Runs in a background isolate, even if the Dirhami UI was swiped away.
 /// Only appends bank alerts to an inbox file; the UI merges them into
 /// Hive next time it runs. Hive is never touched from here, so the two
 /// isolates cannot corrupt each other's storage.
@@ -112,7 +112,7 @@ class BankNotificationService extends ChangeNotifier {
 
   /// Call when the app returns to the foreground.
   /// Start the watcher service if it is not running.
-  /// Called at app start and every time Pocket returns to the screen,
+  /// Called at app start and every time Dirhami returns to the screen,
   /// so a killed service restarts itself.
   Future<void> ensureServiceRunning({bool forcePromote = false}) async {
     if (!Platform.isAndroid) return;
@@ -124,13 +124,13 @@ class BankNotificationService extends ChangeNotifier {
     if (!running) {
       await NotificationsListener.startService(
         foreground: true,
-        title: 'Pocket bank alerts',
+        title: 'Dirhami bank alerts',
         description: 'Watching for bank transactions to review',
       );
     } else if (forcePromote) {
       // Notification may have been swiped away; bring it back.
       await NotificationsListener.promoteToForeground(
-        'Pocket bank alerts',
+        'Dirhami bank alerts',
         description: 'Watching for bank transactions to review',
       );
     }

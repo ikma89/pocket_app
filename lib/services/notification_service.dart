@@ -62,7 +62,7 @@ class NotificationService {
         NotificationDetails(
           android: AndroidNotificationDetails(
             'pocket_reminders_${_soundFor('reminderSound', 'pocket_reminder')}',
-            'Pocket Reminders',
+            'Dirhami Reminders',
             importance: Importance.max,
             priority: Priority.high,
             sound: _rawSound('reminderSound', 'pocket_reminder'),

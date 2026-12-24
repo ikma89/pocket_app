@@ -238,7 +238,7 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.teal),
                   title: Text(S.of(context, 'notificationAccess')),
                   subtitle:
-                      Text(S.of(context, 'allowPocketToReadBankAppAlerts')),
+                      Text(S.of(context, 'allowDirhamiToReadBankAppAlerts')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => bankAlerts.requestPermission(),
                 ),
@@ -258,7 +258,7 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.deepOrange),
                   title: Text(S.of(context, 'autostartAppInfo')),
                   subtitle: Text(S.of(
-                      context, 'enableAutostartForPocketIfYourPhoneShowsIt')),
+                      context, 'enableAutostartForDirhamiIfYourPhoneShowsIt')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(),
                 ),
@@ -267,7 +267,7 @@ class SettingsScreen extends StatelessWidget {
                   leading: const Icon(Icons.notifications, color: Colors.blue),
                   title: Text(S.of(context, 'notificationSettings')),
                   subtitle: Text(S.of(
-                      context, 'allowPocketNotificationsAndCheckAlertAccess')),
+                      context, 'allowDirhamiNotificationsAndCheckAlertAccess')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => AppSettings.openAppSettings(
                       type: AppSettingsType.notification),
@@ -276,7 +276,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.alarm, color: Colors.deepPurple),
                   title: Text(S.of(context, 'alarmsReminders')),
-                  subtitle: Text(S.of(context, 'allowPocketToNotifyYouOnTime')),
+                  subtitle: Text(S.of(context, 'allowDirhamiToNotifyYouOnTime')),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () => Permission.scheduleExactAlarm.request(),
                 ),
@@ -615,6 +615,33 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
 
+          // --- APP ICON ---
+          _sectionTitle(S.of(context, 'appIcon')),
+          Card(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final name in ['symbol', 'wallet', 'wallet_circle', 'coin'])
+                  InkWell(
+                    onTap: () async {
+                      try {
+                        await const MethodChannel('dirhami/icon')
+                            .invokeMethod('setIcon', name);
+                      } catch (_) {}
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset('assets/icons/icon_$name.png',
+                            width: 56, height: 56, fit: BoxFit.cover),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
           // --- FONT SIZE ---
           _sectionTitle(S.of(context, 'fontSize')),
           Card(
@@ -760,7 +787,7 @@ class SettingsScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.info_outline, color: Colors.blue),
-              title: Text(S.of(context, 'aboutPocket')),
+              title: Text(S.of(context, 'aboutDirhami')),
               subtitle: Text(S.of(context, 'appVersionAndInformation')),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => Navigator.push(context,

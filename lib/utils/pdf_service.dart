@@ -34,7 +34,7 @@ class PdfService {
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Text('Pocket Finance Report',
+                  pw.Text('Dirhami Finance Report',
                       style: pw.TextStyle(
                           fontSize: 24, fontWeight: pw.FontWeight.bold)),
                   pw.Text(monthName,
@@ -131,7 +131,7 @@ class PdfService {
 
     // Open the native share/print dialog
     await Printing.sharePdf(
-        bytes: await pdf.save(), filename: 'Pocket_Report_$monthName.pdf');
+        bytes: await pdf.save(), filename: 'Dirhami_Report_$monthName.pdf');
   }
 
   static pw.Widget _summaryRow(String label, String value, PdfColor color,

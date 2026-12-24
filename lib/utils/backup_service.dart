@@ -12,13 +12,13 @@ class BackupService {
     final jsonString = jsonEncode(data);
 
     final directory = await getTemporaryDirectory();
-    final path = '${directory.path}/Pocket_Backup.json';
+    final path = '${directory.path}/Dirhami_Backup.json';
     final file = File(path);
     await file.writeAsString(jsonString);
 
     await Share.shareXFiles(
       [XFile(path)],
-      subject: 'Pocket App Backup',
+      subject: 'Dirhami App Backup',
       text: 'Keep this file safe to restore your data later.',
     );
   }
@@ -29,9 +29,9 @@ class BackupService {
     final jsonString = jsonEncode(data);
     final stamp = DateTime.now();
     final name =
-        'Pocket_Backup_${stamp.year}-${stamp.month.toString().padLeft(2, '0')}-${stamp.day.toString().padLeft(2, '0')}.json';
+        'Dirhami_Backup_${stamp.year}-${stamp.month.toString().padLeft(2, '0')}-${stamp.day.toString().padLeft(2, '0')}.json';
     final path = await FilePicker.platform.saveFile(
-      dialogTitle: 'Save Pocket backup',
+      dialogTitle: 'Save Dirhami backup',
       fileName: name,
       bytes: utf8.encode(jsonString),
     );

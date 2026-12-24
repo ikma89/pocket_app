@@ -47,11 +47,57 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"/>
 
+        </activity>
+
+        <activity-alias
+            android:name=".IconWallet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_wallet"
+            android:label="Dirhami"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSymbol"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/icon_symbol"
+            android:label="Dirhami"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCoin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_coin"
+            android:label="Dirhami"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconWalletCircle"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_wallet_circle"
+            android:label="Dirhami"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
 
         <!-- Notification receivers -->
         <receiver
@@ -74,13 +120,13 @@
             <!-- Bank notification capture (foreground service, survives swipe/reboot) -->
 <service
     android:name="com.akhilg.flutter_notification_listener_plus.NotificationsHandlerService"
-    android:label="Pocket bank alerts"
+    android:label="Dirhami bank alerts"
     android:foregroundServiceType="specialUse"
     android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
     android:exported="true">
     <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Listening for bank transaction alerts the user asked Pocket to capture" />
+        android:value="Listening for bank transaction alerts the user asked Dirhami to capture" />
     <intent-filter>
         <action android:name="android.service.notification.NotificationListenerService" />
     </intent-filter>
@@ -96,7 +142,7 @@
 <receiver
     android:name=".PocketWidgetProvider"
     android:exported="true"
-    android:label="Pocket — Left to Spend">
+    android:label="Dirhami — Left to Spend">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
     </intent-filter>

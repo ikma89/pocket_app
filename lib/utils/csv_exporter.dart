@@ -57,14 +57,14 @@ class CsvExporter {
     // 3. Save to a temporary file
     final directory = await getTemporaryDirectory();
     final path =
-        '${directory.path}/Pocket_Backup_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.csv';
+        '${directory.path}/Dirhami_Backup_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.csv';
     final file = File(path);
     await file.writeAsString(csvData);
 
     // 4. Share the file
     await Share.shareXFiles(
       [XFile(path)],
-      subject: 'Pocket App Data Backup',
+      subject: 'Dirhami App Data Backup',
       text: 'Here is your exported financial data.',
     );
   }
