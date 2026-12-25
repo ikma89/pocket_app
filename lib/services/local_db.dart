@@ -540,8 +540,18 @@ class LocalDb extends ChangeNotifier {
       .where((i) => inCycleFlagged(i.date, i.countNextCycle, date))
       .toList();
 
+  bool isIncomeReceived(Income i) {
+    final saved = _state.get('incomeReceived_${i.id}');
+    if (saved != null) return saved == true;
+    return !i.isRecurring;
+  }
+
+  Future<void> toggleIncomeReceived(Income i) async {
+    await _state.put('incomeReceived_${i.id}', !isIncomeReceived(i));
+    notifyListeners();
+  }
   double getTotalIncomeForMonth(DateTime date) =>
-      _getMathIncomesForMonth(date).fold(0.0, (sum, i) => sum + i.amount) +
+      _getMathIncomesForMonth(date).where(isIncomeReceived).fold(0.0, (sum, i) => sum + i.amount) +
       getRecurringIncomeForMonth(date);
 
   Future<void> addIncome(Income i) async {
@@ -643,11 +653,14 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> togglePaidStatus(RecurringItem item) async {
-    item.isPaid = !item.isPaid;
-    await _recurring.put(item.id, item);
-    notifyListeners();
-  }
 
+    item.isPaid = !item.isPaid;
+
+    await _recurring.put(item.id, item);
+
+    notifyListeners();
+
+  }
   Future<void> deleteRecurringItem(String id) async {
     await _recurring.delete(id);
     notifyListeners();

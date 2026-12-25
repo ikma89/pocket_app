@@ -114,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     initialCategory: parsed['category'],
                   )));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           SnackBar(content: Text('❌ Error: $e'), backgroundColor: Colors.red));
     }
   }

@@ -208,7 +208,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               HapticFeedback.mediumImpact();
                             }
                             db.deleteExpense(e.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                               SnackBar(
                                   content: Text(S.tr(
                                       context

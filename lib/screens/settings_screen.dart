@@ -62,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
     final correct =
         await context.read<AuthProvider>().loginWithPin(ctrl.text.trim());
     if (!correct && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         SnackBar(content: Text(S.of(context, 'wrongPinResetCancelled'))),
       );
     }
@@ -341,7 +341,7 @@ class SettingsScreen extends StatelessWidget {
                     final saved = await BackupService.saveBackupToFiles(
                         context.read<LocalDb>());
                     if (saved && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                         SnackBar(content: Text(S.of(context, 'backupSaved'))),
                       );
                     }
@@ -380,7 +380,7 @@ class SettingsScreen extends StatelessWidget {
                       final success = await BackupService.importBackup(
                           context.read<LocalDb>(), context);
                       if (success && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                           SnackBar(
                               content: Text(
                                   S.of(context, 'dataRestoredSuccessfully')),
@@ -449,7 +449,7 @@ class SettingsScreen extends StatelessWidget {
                               await Clipboard.setData(
                                   ClipboardData(text: code));
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                                   const SnackBar(
                                       content: Text(
                                           'Recovery code copied. Paste it somewhere safe.')),
@@ -718,7 +718,7 @@ class SettingsScreen extends StatelessWidget {
                         context.mounted) {
                       await context.read<LocalDb>().resetNumbers();
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                           SnackBar(
                               content: Text(S.of(context, 'numbersReset'))),
                         );

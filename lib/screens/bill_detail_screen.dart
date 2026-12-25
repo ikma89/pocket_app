@@ -176,7 +176,7 @@ class BillDetailScreen extends StatelessWidget {
                       ),
                       onPressed: () {
                         db.undoPayment(currentItem);
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                             SnackBar(content: Text(S.tr(ar, 'paymentUndone'))));
                       },
                       icon: const Icon(Icons.undo),
@@ -195,7 +195,7 @@ class BillDetailScreen extends StatelessWidget {
                             ? null
                             : () {
                                 db.recordPayment(currentItem);
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                                     SnackBar(content: Text(S.tr(ar, 'paymentRecorded'))));
                               },
                     icon: const Icon(Icons.check_circle),
@@ -249,7 +249,7 @@ class BillDetailScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () {
                   db.togglePaidStatus(currentItem);
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                     SnackBar(
                         content: Text(currentItem.isPaid
                             ? '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')}'

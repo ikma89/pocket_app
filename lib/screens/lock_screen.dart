@@ -161,7 +161,7 @@ class _LockScreenState extends State<LockScreen> {
                 Navigator.pop(context);
                 _showSetNewPinDialog(newRecoveryCode: newCode);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(persist: false, duration: const Duration(milliseconds: 1500),
                     content: Text(S.tr(_ar, 'incorrectCode')),
                     backgroundColor: Colors.red));
               }
@@ -206,7 +206,7 @@ class _LockScreenState extends State<LockScreen> {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: newRecoveryCode));
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                       SnackBar(
                           content: Text(
                               'New recovery code copied. Paste it somewhere safe.')),

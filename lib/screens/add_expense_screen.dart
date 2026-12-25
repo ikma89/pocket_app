@@ -189,12 +189,12 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       if (total != null && total > 0) {
         setState(() => _amountCtrl.text = total!.toStringAsFixed(2));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
             SnackBar(content: Text(S.of(context, 'scanFailed'))));
       }
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           SnackBar(content: Text(S.of(context, 'scanFailed'))));
     }
   }

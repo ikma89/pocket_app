@@ -24,7 +24,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   void _save() {
     final amount = double.tryParse(_amountCtrl.text);
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           SnackBar(content: Text(S.tr(_ar, 'validAmount'))));
       return;
     }
@@ -45,7 +45,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     ));
 
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
       SnackBar(
         content: Text('${S.tr(_ar, 'savedFor')} \u20C3 $amount ${S.tr(_ar, 'forCategory')} ${S.category(_ar, _category)}'),
         backgroundColor: Colors.green,

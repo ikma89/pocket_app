@@ -63,7 +63,7 @@ class _RecurringScreenState extends State<RecurringScreen>
               context,
               MaterialPageRoute(
                   builder: (_) =>
-                      AddRecurringScreen(initialIsIncome: isIncomeTab)));
+                      isIncomeTab ? const AddIncomeScreen() : const AddRecurringScreen(initialIsIncome: false)));
         },
         icon: const Icon(Icons.add),
         label: Text(_tabController.index == 0
@@ -71,6 +71,21 @@ class _RecurringScreenState extends State<RecurringScreen>
             : S.of(context, 'addBill')),
       ),
     );
+  }
+
+  Future<void> _tapHistoryIncome(
+      BuildContext context, LocalDb db, dynamic income) async {
+    final ar = context.read<SettingsProvider>().isArabic;
+    final wasReceived = db.isIncomeReceived(income);
+    await db.toggleIncomeReceived(income);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(persist: false, duration: const Duration(milliseconds: 1500),
+      content: Text(
+          '${S.tr(ar, wasReceived ? 'logUndone' : 'markedReceived')} ${income.source}'),
+      action: SnackBarAction(
+          label: S.tr(ar, 'undo'),
+          onPressed: () => db.toggleIncomeReceived(income)),
+    ));
   }
 
   // --- INCOME TAB ---
@@ -89,7 +104,7 @@ class _RecurringScreenState extends State<RecurringScreen>
             context,
             MaterialPageRoute(
                 builder: (_) =>
-                    const AddRecurringScreen(initialIsIncome: true))),
+                    const AddIncomeScreen())),
       );
     }
 
@@ -118,7 +133,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                         Text(item.description, maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 2),
-                        Text('${S.of(context, item.frequency.toLowerCase())} • ${S.of(context, 'day')} ${item.triggerDay}',
+                        Text('${S.of(context, item.frequency.toLowerCase())} - ${S.of(context, 'day')} ${item.triggerDay}',
                             style: const TextStyle(color: Colors.grey, fontSize: 13)),
                       ])),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -147,6 +162,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
+                  onTap: () => _tapHistoryIncome(context, db, income),
                   onLongPress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddIncomeScreen(income: income))),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -161,9 +177,20 @@ class _RecurringScreenState extends State<RecurringScreen>
                         const SizedBox(height: 2),
                         Text(DateFormat('MMM dd, yyyy').format(income.date),
                             style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                        Text(S.of(context, db.isIncomeReceived(income) ? 'tapToUndo' : 'tapToMarkReceived'),
+                            style: TextStyle(color: db.isIncomeReceived(income) ? Colors.green : Colors.orange, fontSize: 12, fontWeight: FontWeight.bold)),
                       ])),
-                      Text('\u20C3 ${formatMoney(income.amount)}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text('\u20C3 ${formatMoney(income.amount)}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green)),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: (db.isIncomeReceived(income) ? Colors.green : Colors.orange).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
+                          child: Text(S.of(context, db.isIncomeReceived(income) ? 'received' : 'pending'),
+                              style: TextStyle(color: db.isIncomeReceived(income) ? Colors.green : Colors.orange, fontSize: 11, fontWeight: FontWeight.bold)),
+                        ),
+                      ]),
                     ]),
                   ),
                 ),
@@ -172,7 +199,6 @@ class _RecurringScreenState extends State<RecurringScreen>
       ],
     );
   }
-
   // --- BILLS TAB ---
   Widget _buildBillsTab(BuildContext context, LocalDb db) {
     final bills = db.allRecurringItems().where((i) => !i.isIncome).toList();

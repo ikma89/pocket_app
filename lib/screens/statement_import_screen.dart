@@ -223,7 +223,7 @@ class _StatementImportScreenState extends State<StatementImportScreen> {
       count++;
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(persist: false, duration: const Duration(milliseconds: 1500),
         content: Text('${S.tr(context.read<SettingsProvider>().isArabic, 'importDone')}: $count')));
     Navigator.pop(context);
   }

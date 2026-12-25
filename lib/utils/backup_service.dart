@@ -56,7 +56,7 @@ class BackupService {
       return false;
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           SnackBar(
               content: Text('❌ Restore failed: $e'),
               backgroundColor: Colors.red),
