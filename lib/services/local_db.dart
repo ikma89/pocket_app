@@ -94,6 +94,26 @@ class LocalDb extends ChangeNotifier {
     await _goals.clear();
     await _recurring.clear();
     await _reminders.clear();
+    for (final k in _state.keys.toList()) {
+      final key = k.toString();
+      if (key.startsWith('labels_') ||
+          key.startsWith('incomeReceived_') ||
+          key.startsWith('receipt_') ||
+          key == 'subscriptionIds') {
+        await _state.delete(k);
+      }
+    }
+    if (Hive.isBoxOpen('debts')) await Hive.box('debts').put('items', []);
+    if (Hive.isBoxOpen('remittances')) {
+      await Hive.box('remittances').put('items', []);
+    }
+    if (Hive.isBoxOpen('rent_cheques')) {
+      await Hive.box('rent_cheques').put('annualRent', 0);
+      await Hive.box('rent_cheques').put('cheques', []);
+    }
+    if (Hive.isBoxOpen('app_settings')) {
+      await Hive.box('app_settings').put('creditCards', '[]');
+    }
     notifyListeners();
   }
 
@@ -372,6 +392,7 @@ class LocalDb extends ChangeNotifier {
     _state.put('walletCur_$walletId', code);
     notifyListeners();
   }
+
   String get activeCurrency => walletCurrency(_activeWalletId);
 
   List<String> labelsFor(String expenseId) => List<String>.from(
@@ -395,8 +416,7 @@ class LocalDb extends ChangeNotifier {
   }
 
   bool isSubscription(String id) =>
-      ((_state.get('subscriptionIds', defaultValue: []) as List)
-          .contains(id));
+      ((_state.get('subscriptionIds', defaultValue: []) as List).contains(id));
 
   Future<void> setSubscription(String id, bool value) async {
     final ids = List<String>.from(
@@ -550,8 +570,11 @@ class LocalDb extends ChangeNotifier {
     await _state.put('incomeReceived_${i.id}', !isIncomeReceived(i));
     notifyListeners();
   }
+
   double getTotalIncomeForMonth(DateTime date) =>
-      _getMathIncomesForMonth(date).where(isIncomeReceived).fold(0.0, (sum, i) => sum + i.amount) +
+      _getMathIncomesForMonth(date)
+          .where(isIncomeReceived)
+          .fold(0.0, (sum, i) => sum + i.amount) +
       getRecurringIncomeForMonth(date);
 
   Future<void> addIncome(Income i) async {
@@ -653,14 +676,13 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> togglePaidStatus(RecurringItem item) async {
-
     item.isPaid = !item.isPaid;
 
     await _recurring.put(item.id, item);
 
     notifyListeners();
-
   }
+
   Future<void> deleteRecurringItem(String id) async {
     await _recurring.delete(id);
     notifyListeners();
@@ -1062,6 +1084,7 @@ class LocalDb extends ChangeNotifier {
       'extras': {
         for (final k in _state.keys)
           if (k.toString().startsWith('labels_') ||
+              k.toString().startsWith('incomeReceived_') ||
               k.toString().startsWith('catType_') ||
               k.toString().startsWith('walletCur_') ||
               k == 'subscriptionIds' ||
@@ -1082,6 +1105,14 @@ class LocalDb extends ChangeNotifier {
       'remittances': Hive.isBoxOpen('remittances')
           ? Hive.box('remittances').get('items', defaultValue: [])
           : [],
+      'creditCards': Hive.isBoxOpen('app_settings')
+          ? Hive.box('app_settings').get('creditCards', defaultValue: '[]')
+          : '[]',
+      'categoryIcons': {
+        for (final k in _categoryIcons.keys)
+          k.toString(): _categoryIcons.get(k),
+      },
+      'activeWalletId': _activeWalletId,
     };
   }
 
@@ -1220,6 +1251,16 @@ class LocalDb extends ChangeNotifier {
     if (_categories.isEmpty) {
       await _categories.addAll(['Food', 'Transport', 'Shopping', 'Other']);
     }
+    for (final k in _state.keys.toList()) {
+      final key = k.toString();
+      if (key.startsWith('labels_') ||
+          key.startsWith('incomeReceived_') ||
+          key.startsWith('catType_') ||
+          key.startsWith('walletCur_') ||
+          key == 'subscriptionIds') {
+        await _state.delete(k);
+      }
+    }
     if (data['extras'] is Map) {
       for (final entry in (data['extras'] as Map).entries) {
         await _state.put(entry.key, entry.value);
@@ -1235,6 +1276,20 @@ class LocalDb extends ChangeNotifier {
           .put('cheques', data['rentCheques']['cheques'] ?? []);
     }
     if (data['remittances'] != null && Hive.isBoxOpen('remittances')) {
+      if (data['creditCards'] != null && Hive.isBoxOpen('app_settings')) {
+        await Hive.box('app_settings').put('creditCards', data['creditCards']);
+      }
+      if (data['categoryIcons'] is Map) {
+        await _categoryIcons.clear();
+        for (final entry in (data['categoryIcons'] as Map).entries) {
+          await _categoryIcons.put(entry.key.toString(), entry.value as int);
+        }
+      }
+      if (data['activeWalletId'] is String &&
+          _wallets.containsKey(data['activeWalletId'])) {
+        _activeWalletId = data['activeWalletId'] as String;
+        await _state.put('activeWalletId', _activeWalletId);
+      }
       await Hive.box('remittances').put('items', data['remittances']);
     }
     notifyListeners();
