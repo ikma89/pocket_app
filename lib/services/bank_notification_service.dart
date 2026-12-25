@@ -107,7 +107,7 @@ class BankNotificationService extends ChangeNotifier {
     NotificationsListener.initialize(
         callbackHandle: bankAlertBackgroundCallback);
     NotificationsListener.receivePort?.listen((_) => _mergeInbox());
-    await ensureServiceRunning();
+    await ensureServiceRunning(forcePromote: true);
   }
 
   /// Call when the app returns to the foreground.
@@ -137,7 +137,7 @@ class BankNotificationService extends ChangeNotifier {
   }
 
   Future<void> refreshInbox() async {
-    await ensureServiceRunning(forcePromote: true);
+    await ensureServiceRunning();
     await _mergeInbox();
   }
 
