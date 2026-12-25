@@ -79,15 +79,24 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               ),
             ),
           ),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                _buildFilterChip(context, 'All'),
-                ...db.categories.map((cat) => _buildFilterChip(context, cat)),
-              ],
+          ShaderMask(
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Colors.black, Colors.black, Colors.transparent],
+              stops: [0.0, 0.92, 1.0],
+            ).createShader(rect),
+            blendMode: BlendMode.dstIn,
+            child: SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _buildFilterChip(context, 'All'),
+                  ...db.categories.map((cat) => _buildFilterChip(context, cat)),
+                ],
+              ),
             ),
           ),
           if (db.allLabels.isNotEmpty)
@@ -103,8 +112,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       child: FilterChip(
                         label: Text('#$label'),
                         selected: _selectedLabel == label,
-                        onSelected: (sel) => setState(
-                            () => _selectedLabel = sel ? label : null),
+                        onSelected: (sel) =>
+                            setState(() => _selectedLabel = sel ? label : null),
                       ),
                     ),
                 ],
@@ -173,9 +182,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             context: context,
                             builder: (ctx) => AlertDialog(
                               title: Text(S.tr(
-                                  ctx
-                                      .read<SettingsProvider>()
-                                      .isArabic,
+                                  ctx.read<SettingsProvider>().isArabic,
                                   'deleteExpense')),
                               content: Text(
                                   '${S.tr(ctx.read<SettingsProvider>().isArabic, 'deleteGoalBody')} "${e.note.isEmpty ? e.category : e.note}"?'),
@@ -183,9 +190,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
                                   child: Text(S.tr(
-                                      ctx
-                                          .read<SettingsProvider>()
-                                          .isArabic,
+                                      ctx.read<SettingsProvider>().isArabic,
                                       'cancel')),
                                 ),
                                 FilledButton(
@@ -193,9 +198,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                       backgroundColor: Colors.red),
                                   onPressed: () => Navigator.pop(ctx, true),
                                   child: Text(S.tr(
-                                      ctx
-                                          .read<SettingsProvider>()
-                                          .isArabic,
+                                      ctx.read<SettingsProvider>().isArabic,
                                       'delete')),
                                 ),
                               ],
@@ -208,14 +211,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               HapticFeedback.mediumImpact();
                             }
                             db.deleteExpense(e.id);
-                            ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
-                              SnackBar(
-                                  content: Text(S.tr(
-                                      context
-                                          .read<SettingsProvider>()
-                                          .isArabic,
-                                      'expenseDeleted'))),
-                            );
+                            ScaffoldMessenger.of(context)
+                              ..clearSnackBars()
+                              ..showSnackBar(
+                                SnackBar(
+                                    content: Text(S.tr(
+                                        context
+                                            .read<SettingsProvider>()
+                                            .isArabic,
+                                        'expenseDeleted'))),
+                              );
                           }
                         },
                       );
