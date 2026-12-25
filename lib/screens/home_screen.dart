@@ -114,8 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     initialCategory: parsed['category'],
                   )));
     } catch (e) {
-      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
-          SnackBar(content: Text('❌ Error: $e'), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(
+            content: Text('❌ Error: $e'), backgroundColor: Colors.red));
     }
   }
 
@@ -128,7 +130,8 @@ class _HomeScreenState extends State<HomeScreen> {
               content: TextField(
                   controller: ctrl,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       prefixText: '\u20C3 ',
                       border: const OutlineInputBorder(),
@@ -471,7 +474,7 @@ class _HomeScreenState extends State<HomeScreen> {
           db.syncAutoPayments();
         },
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
           children: [
             Consumer<BankNotificationService>(
               builder: (context, bankAlerts, _) {

@@ -55,7 +55,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(S.of(context, 'createProfileSub'),
-                  style: TextStyle(color: Colors.grey)),
+                  style: TextStyle(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.75),
+                      fontSize: 14)),
               const SizedBox(height: 40),
 
               if (_error.isNotEmpty) ...[
@@ -87,10 +92,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 16),
 
-              Text(
-                S.of(context, 'registerNote'),
-                style: TextStyle(color: Colors.grey),
-              ),
+              Text(S.of(context, 'registerNote'),
+                  style: TextStyle(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.75),
+                      fontSize: 14)),
 
               const SizedBox(
                   height:

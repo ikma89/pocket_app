@@ -72,10 +72,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
             rowHeight: 44,
             headerStyle: const HeaderStyle(
                 formatButtonVisible: false, titleCentered: true),
-            calendarStyle: const CalendarStyle(
-                markersMaxCount: 4,
-                markerDecoration:
-                    BoxDecoration(color: Colors.blue, shape: BoxShape.circle)),
+            calendarStyle: CalendarStyle(
+              markersMaxCount: 1,
+              markerSize: 9,
+              markersAlignment: Alignment.bottomCenter,
+              markerDecoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Theme.of(context).colorScheme.primary, width: 2)),
+              todayDecoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.35),
+                  shape: BoxShape.circle),
+              selectedDecoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  shape: BoxShape.circle),
+            ),
           ),
           const Divider(height: 1),
           Container(
@@ -276,7 +291,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             builder: (_) => BillDetailScreen(item: b))),
                     title: Text(b.description,
                         style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('${S.of(context, 'day')} ${b.triggerDay} • ${S.tr(context.read<SettingsProvider>().isArabic, b.frequency.toLowerCase())}'),
+                    subtitle: Text(
+                        '${S.of(context, 'day')} ${b.triggerDay} • ${S.tr(context.read<SettingsProvider>().isArabic, b.frequency.toLowerCase())}'),
                     trailing: Text('\u20C3 ${formatMoney(b.amount)}',
                         style: const TextStyle(
                             color: Colors.orange, fontWeight: FontWeight.bold)),
@@ -316,7 +332,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ...monthRecurringIncome.map((i) => ListTile(
                   title: Text(i.description,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${S.of(context, 'recurring')} • ${S.of(context, 'day')} ${i.triggerDay}'),
+                  subtitle: Text(
+                      '${S.of(context, 'recurring')} • ${S.of(context, 'day')} ${i.triggerDay}'),
                   trailing: Text('\u20C3 ${formatMoney(i.amount)}',
                       style: const TextStyle(
                           color: Colors.green, fontWeight: FontWeight.bold)),
