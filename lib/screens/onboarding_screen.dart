@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 import 'tour_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:hive/hive.dart';
@@ -87,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             TextField(
               controller: _salaryCtrl,
               keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+                  const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
               decoration: InputDecoration(
                   labelText: S.tr(ar, 'onboardSalary'),
                   prefixText: '\u20C3 ',
@@ -109,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             TextField(
               controller: _balanceCtrl,
               keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+                  const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
               decoration: InputDecoration(
                   labelText: S.tr(ar, 'onboardBalance'),
                   prefixText: '\u20C3 ',

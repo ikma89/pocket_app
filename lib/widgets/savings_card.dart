@@ -129,7 +129,7 @@ class SavingsCard extends StatelessWidget {
                 TextField(
                   controller: controller,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       prefixText: '\u20C3 ',
                       labelText: S.of(context, 'amount'),
@@ -209,7 +209,7 @@ class SavingsCard extends StatelessWidget {
                         child: TextField(
                             controller: targetCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
+                                decimal: true), inputFormatters: [AmountLimitFormatter()],
                             decoration: InputDecoration(
                                 labelText: S.of(context, 'target'),
                                 prefixText: '\u20C3 '))),
@@ -218,7 +218,7 @@ class SavingsCard extends StatelessWidget {
                         child: TextField(
                       controller: currentCtrl,
                       keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                          const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                       decoration: InputDecoration(
                           labelText: S.of(context, 'saved'),
                           prefixText: '\u20C3 '),

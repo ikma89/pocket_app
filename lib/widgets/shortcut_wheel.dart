@@ -45,18 +45,28 @@ class _WheelState extends State<_Wheel> {
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.92),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 2),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.92),
+                  border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25), width: 2),
                 ),
               ),
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.18),
+                  ),
+                  child: const Icon(Icons.close, size: 28),
                 ),
-                child: const Icon(Icons.close, size: 28),
               ),
               for (var i = 0; i < widget.items.length; i++)
                 Builder(builder: (context) {
@@ -84,7 +94,9 @@ class _WheelState extends State<_Wheel> {
                               shape: BoxShape.circle,
                               color: held
                                   ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  : Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest,
                             ),
                             child: Center(
                               child: PocketIcon(widget.items[i].icon,
@@ -97,7 +109,9 @@ class _WheelState extends State<_Wheel> {
                             child: Text(widget.items[i].label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontWeight: held ? FontWeight.bold : FontWeight.normal,
+                                    fontWeight: held
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                                     fontSize: held ? 13 : 11)),
                           ),
                         ],

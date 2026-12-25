@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../utils/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -234,7 +235,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 TextFormField(
                   controller: _amountCtrl,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       prefixText: '\u20C3 ',
                       border: const OutlineInputBorder(),

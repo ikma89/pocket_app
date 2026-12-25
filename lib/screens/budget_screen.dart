@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../services/local_db.dart';
@@ -80,7 +81,7 @@ class BudgetScreen extends StatelessWidget {
               onChanged: (v) => setSt(() => to = v!),
             ),
             const SizedBox(height: 12),
-            TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
               decoration: InputDecoration(prefixText: '\u20C3 ', labelText: S.tr(ar, 'amount'), border: const OutlineInputBorder())),
           ]),
           actions: [
@@ -121,7 +122,7 @@ class BudgetScreen extends StatelessWidget {
             '${S.of(context, 'setBudget')}: ${S.category(context.watch<SettingsProvider>().isArabic, category)}'),
         content: TextField(
           controller: ctrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
           decoration: const InputDecoration(
               prefixText: '\u20C3 ', border: OutlineInputBorder()),
         ),

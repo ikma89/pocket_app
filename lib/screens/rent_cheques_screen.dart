@@ -105,7 +105,7 @@ class RentChequesScreen extends StatelessWidget {
               TextField(
                 controller: rentCtrl,
                 keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                    const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                 decoration:
                     InputDecoration(labelText: S.of(context, 'yearlyRentAed')),
               ),

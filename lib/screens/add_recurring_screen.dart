@@ -209,7 +209,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                 TextFormField(
                   controller: _principalCtrl,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       labelText: S.tr(ar, 'amount'),
                       prefixText: '\u20C3 ',
@@ -267,7 +267,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                 TextFormField(
                   controller: _principalCtrl,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       labelText: S.tr(ar, 'baseAmount'),
                       prefixText: '\u20C3 ',
@@ -284,7 +284,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                       child: TextFormField(
                         controller: _interestCtrl,
                         keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
+                            decimal: true), inputFormatters: [AmountLimitFormatter()],
                         decoration: InputDecoration(
                             labelText: S.tr(ar, 'interest'),
                             suffixText: '%',
@@ -296,7 +296,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _countCtrl,
-                        keyboardType: TextInputType.number,
+                        keyboardType: TextInputType.number, inputFormatters: [AmountLimitFormatter()],
                         decoration: InputDecoration(
                             labelText: S.tr(ar, 'payments'),
                             suffixText: 'mo',

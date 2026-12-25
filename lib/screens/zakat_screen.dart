@@ -43,7 +43,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
         decoration: InputDecoration(labelText: label),
         onChanged: (_) => setState(() {}),
       ),

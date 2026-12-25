@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -107,7 +108,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
               TextFormField(
                 controller: _amountCtrl,
                 keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                    const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                 decoration: InputDecoration(
                     prefixText: '\u20C3 ',
                     border: const OutlineInputBorder(),

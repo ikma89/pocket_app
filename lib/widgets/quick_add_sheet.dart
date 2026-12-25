@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 import '../services/local_db.dart';
@@ -91,7 +92,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           TextField(
             controller: _amountCtrl,
             autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             decoration: const InputDecoration(
               prefixText: '\u20C3 ',

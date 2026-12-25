@@ -163,7 +163,7 @@ class DebtsScreen extends StatelessWidget {
               TextField(
                 controller: amountCtrl,
                 keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                    const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                 decoration: InputDecoration(
                     labelText: S.tr(ar, 'amount'),
                     prefixText: '\u20C3 ',

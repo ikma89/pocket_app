@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
               content: TextField(
                   controller: ctrl,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
                   decoration: InputDecoration(
                       prefixText: '\u20C3 ',
                       border: const OutlineInputBorder(),

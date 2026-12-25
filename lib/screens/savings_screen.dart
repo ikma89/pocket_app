@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/formatters.dart';
 import 'package:provider/provider.dart';
 import '../services/local_db.dart';
 import '../models/savings_goal.dart';
@@ -61,7 +62,7 @@ class SavingsScreen extends StatelessWidget {
             TextField(
               controller: amountCtrl,
               keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+                  const TextInputType.numberWithOptions(decimal: true), inputFormatters: [AmountLimitFormatter()],
               decoration: InputDecoration(
                   labelText: S.of(context, 'targetAmount'), prefixText: '\u20C3 '),
             ),

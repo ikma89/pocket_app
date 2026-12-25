@@ -45,11 +45,11 @@ class _CreditCardsScreenState extends State<CreditCardsScreen> {
         content: StatefulBuilder(builder: (ctx, setLocal) => SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: name, decoration: InputDecoration(labelText: S.tr(ar, 'personName'), border: const OutlineInputBorder())),
           const SizedBox(height: 12),
-          TextField(controller: limit, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: S.tr(ar, 'cardLimit'), prefixText: '\u20C3 ', border: const OutlineInputBorder())),
+          TextField(controller: limit, keyboardType: TextInputType.number, inputFormatters: [AmountLimitFormatter()], decoration: InputDecoration(labelText: S.tr(ar, 'cardLimit'), prefixText: '\u20C3 ', border: const OutlineInputBorder())),
           const SizedBox(height: 12),
-          TextField(controller: used, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: S.tr(ar, 'usedAmount'), prefixText: '\u20C3 ', border: const OutlineInputBorder())),
+          TextField(controller: used, keyboardType: TextInputType.number, inputFormatters: [AmountLimitFormatter()], decoration: InputDecoration(labelText: S.tr(ar, 'usedAmount'), prefixText: '\u20C3 ', border: const OutlineInputBorder())),
           const SizedBox(height: 12),
-          TextField(controller: due, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: S.tr(ar, 'dueDay'), border: const OutlineInputBorder())),
+          TextField(controller: due, keyboardType: TextInputType.number, inputFormatters: [AmountLimitFormatter()], decoration: InputDecoration(labelText: S.tr(ar, 'dueDay'), border: const OutlineInputBorder())),
           const SizedBox(height: 12),
           Text('${S.tr(ar, 'remindAt')} ${remindAt.round()}%', style: const TextStyle(fontWeight: FontWeight.bold)),
           Slider(
