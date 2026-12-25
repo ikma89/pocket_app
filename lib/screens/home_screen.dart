@@ -311,25 +311,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                   .watch<SettingsProvider>()
                                   .avatarPath !=
                               null &&
-                          File(context
-                                  .watch<SettingsProvider>()
-                                  .avatarPath!)
+                          File(context.watch<SettingsProvider>().avatarPath!)
                               .existsSync()
-                      ? FileImage(File(context
-                          .watch<SettingsProvider>()
-                          .avatarPath!))
+                      ? FileImage(
+                          File(context.watch<SettingsProvider>().avatarPath!))
                       : null,
                   child: context.watch<SettingsProvider>().avatarPath != null
                       ? null
                       : Text(
-                    auth.userName.isEmpty
-                        ? '?'
-                        : auth.userName[0].toUpperCase(),
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onPrimary),
-                  ),
+                          auth.userName.isEmpty
+                              ? '?'
+                              : auth.userName[0].toUpperCase(),
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onPrimary),
+                        ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -372,11 +369,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(currencyFlags[db.activeCurrency] ?? '', style: const TextStyle(fontSize: 14)),
+                    Text(currencyFlags[db.activeCurrency] ?? '',
+                        style: const TextStyle(fontSize: 14)),
                     const SizedBox(width: 4),
-                    Flexible(child: Text(currentWallet.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.bold))),
+                    Flexible(
+                        child: Text(currentWallet.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.bold))),
                     const Icon(Icons.arrow_drop_down, size: 16),
                   ]),
                 ),
@@ -421,13 +422,44 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () {
               final ar = context.read<SettingsProvider>().isArabic;
               showShortcutWheel(context, [
-              WheelItem('pie', S.tr(ar, 'budgets'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BudgetScreen()))),
-              WheelItem('calculator', S.tr(ar, 'calculator'), () => showCalculatorSheet(context)),
-              WheelItem('receipt', S.tr(ar, 'incomeBills'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecurringScreen()))),
-              WheelItem('card', S.tr(ar, 'creditCards'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreditCardsScreen()))),
-              WheelItem('growth', S.tr(ar, 'stats'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen()))),
-              WheelItem('shield', S.tr(ar, 'moneyAdvisor'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MoneyAdvisorScreen()))),
-            ]);
+                WheelItem(
+                    'pie',
+                    S.tr(ar, 'budgets'),
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const BudgetScreen()))),
+                WheelItem('calculator', S.tr(ar, 'calculator'),
+                    () => showCalculatorSheet(context)),
+                WheelItem(
+                    'receipt',
+                    S.tr(ar, 'incomeBills'),
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RecurringScreen()))),
+                WheelItem(
+                    'card',
+                    S.tr(ar, 'creditCards'),
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const CreditCardsScreen()))),
+                WheelItem(
+                    'growth',
+                    S.tr(ar, 'stats'),
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const StatsScreen()))),
+                WheelItem(
+                    'shield',
+                    S.tr(ar, 'moneyAdvisor'),
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const MoneyAdvisorScreen()))),
+              ]);
             },
           ),
         ],
@@ -506,8 +538,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ])),
             Builder(builder: (context) {
               final now = DateTime.now();
-              final daysLeft =
-                  db.cycleEnd(now).difference(DateTime(now.year, now.month, now.day)).inDays.clamp(1, 62);
+              final daysLeft = db
+                  .cycleEnd(now)
+                  .difference(DateTime(now.year, now.month, now.day))
+                  .inDays
+                  .clamp(1, 62);
               final perDay = (netCash / daysLeft).clamp(0.0, 999999999.0);
               final spentToday = db
                   .getExpensesForMonth(now)
@@ -534,8 +569,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(S.of(context, 'safeToday'),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
                         Text('$daysLeft ${S.of(context, 'daysLeft')}',
                             style: TextStyle(
                                 fontSize: 12,
@@ -545,12 +580,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text('${currencyLabel(db.activeCurrency)} ${formatMoney(perDay)}',
+                    Text(
+                        '${currencyLabel(db.activeCurrency)} ${formatMoney(perDay)}',
                         style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color:
-                                Theme.of(context).colorScheme.primary)),
+                            color: Theme.of(context).colorScheme.primary)),
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -607,7 +642,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(S.of(context, 'actualIncomeLogged')),
                       Row(
                         children: [
-                          Text('${currencyLabel(db.activeCurrency)} ${formatMoney(actualIncome)}',
+                          Text(
+                              '${currencyLabel(db.activeCurrency)} ${formatMoney(actualIncome)}',
                               style: const TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.bold)),
@@ -650,7 +686,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(S.of(context, 'carriedOver')),
-                          Text('${currencyLabel(db.activeCurrency)} ${formatMoney(carriedOver)}',
+                          Text(
+                              '${currencyLabel(db.activeCurrency)} ${formatMoney(carriedOver)}',
                               style: TextStyle(
                                   color: carriedOver < 0
                                       ? Colors.red
@@ -673,7 +710,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(S.of(context, 'dailyExpenses')),
-                        Text('${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
+                        Text(
+                            '${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
                             style: const TextStyle(
                                 color: Colors.orange,
                                 fontWeight: FontWeight.bold))
@@ -684,7 +722,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(S.of(context, 'netCash'),
                             style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text('${currencyLabel(db.activeCurrency)} ${formatMoney(netCash)}',
+                        Text(
+                            '${currencyLabel(db.activeCurrency)} ${formatMoney(netCash)}',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -761,38 +800,34 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
             ],
             Builder(builder: (context) {
-              final cheque =
-                  context.watch<RentChequesService>().nextCheque;
+              final cheque = context.watch<RentChequesService>().nextCheque;
               if (cheque == null) return const SizedBox.shrink();
-              final daysLeft =
-                  cheque.date.difference(DateTime.now()).inDays;
+              final daysLeft = cheque.date.difference(DateTime.now()).inDays;
               if (daysLeft > 30) return const SizedBox.shrink();
-              final perDay = daysLeft <= 0
-                  ? cheque.amount
-                  : cheque.amount / daysLeft;
+              final perDay =
+                  daysLeft <= 0 ? cheque.amount : cheque.amount / daysLeft;
               return Card(
                 color: Colors.orange.withValues(alpha: 0.15),
                 child: ListTile(
-                  leading: const PocketIcon('house',
-                      color: Colors.orange, size: 30),
+                  leading:
+                      const PocketIcon('house', color: Colors.orange, size: 30),
                   title: Text(
                       '${S.of(context, 'rentChequeDue')} $daysLeft ${S.of(context, 'days')}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
                       '${S.of(context, 'setAsidePerDay')}: \u20C3 ${formatMoney(perDay)}'),
-                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(cheque.amount)}',
+                  trailing: Text(
+                      '${currencyLabel(db.activeCurrency)} ${formatMoney(cheque.amount)}',
                       style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.orange)),
+                          fontWeight: FontWeight.bold, color: Colors.orange)),
                 ),
               );
             }),
             const SizedBox(height: 16),
             Builder(builder: (context) {
               if (netCash < 500) return const SizedBox.shrink();
-              final openGoals = goals
-                  .where((g) => g.currentAmount < g.targetAmount)
-                  .toList();
+              final openGoals =
+                  goals.where((g) => g.currentAmount < g.targetAmount).toList();
               if (openGoals.isEmpty) return const SizedBox.shrink();
               final goal = openGoals.first;
               final remaining = goal.targetAmount - goal.currentAmount;
@@ -802,13 +837,13 @@ class _HomeScreenState extends State<HomeScreen> {
               return Card(
                 color: Colors.green.withValues(alpha: 0.12),
                 child: ListTile(
-                  leading: const PocketIcon('target',
-                      color: Colors.green, size: 30),
-                  title: Text(
-                      '${S.of(context, 'savingsNudge')}: ${goal.name}',
+                  leading:
+                      const PocketIcon('target', color: Colors.green, size: 30),
+                  title: Text('${S.of(context, 'savingsNudge')}: ${goal.name}',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(S.of(context, 'moveToSavings')),
-                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(suggest)}',
+                  trailing: Text(
+                      '${currencyLabel(db.activeCurrency)} ${formatMoney(suggest)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.green)),
                 ),
@@ -883,8 +918,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           '${diffPct.abs()}% ${S.of(context, diffPct <= 0 ? 'vsBeforeLess' : 'vsBeforeMore')}',
                           style: TextStyle(
-                              color:
-                                  diffPct <= 0 ? Colors.green : Colors.red,
+                              color: diffPct <= 0 ? Colors.green : Colors.red,
                               fontWeight: FontWeight.bold),
                         ),
                     ],
@@ -894,8 +928,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
             const SizedBox(height: 16),
             Builder(builder: (context) {
-              final monthExpenses =
-                  db.getExpensesForMonth(_selectedMonth);
+              final monthExpenses = db.getExpensesForMonth(_selectedMonth);
               if (monthExpenses.length < 4) {
                 return const SizedBox.shrink();
               }
@@ -908,8 +941,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     .where((x) => x.category == e.category && x.id != e.id)
                     .toList();
                 if (sameCat.length < 3) continue;
-                final a = sameCat.fold<double>(
-                        0, (sum, x) => sum + x.amount) /
+                final a = sameCat.fold<double>(0, (sum, x) => sum + x.amount) /
                     sameCat.length;
                 if (a > 0 && e.amount / a > bestRatio) {
                   bestRatio = e.amount / a;
@@ -928,7 +960,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
                       '${currencyLabel(db.activeCurrency)} ${formatMoney(avg)} ${S.of(context, 'usualFor')} ${S.category(context.watch<SettingsProvider>().isArabic, biggest!.category)}'),
-                  trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(biggest!.amount)}',
+                  trailing: Text(
+                      '${currencyLabel(db.activeCurrency)} ${formatMoney(biggest!.amount)}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.purple)),
                 ),
@@ -936,9 +969,13 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
             const SizedBox(height: 16),
             Builder(builder: (context) {
-              if (!Hive.isBoxOpen('app_settings')) return const SizedBox.shrink();
-              final raw = Hive.box('app_settings').get('creditCards', defaultValue: '[]') as String;
-              final cards = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+              if (!Hive.isBoxOpen('app_settings'))
+                return const SizedBox.shrink();
+              final raw = Hive.box('app_settings')
+                  .get('creditCards', defaultValue: '[]') as String;
+              final cards = (jsonDecode(raw) as List)
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
               final warnings = <String>[];
               final today = DateTime.now().day;
               for (final c in cards) {
@@ -947,7 +984,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 final due = c['due'] as int;
                 final daysToDue = due >= today ? due - today : due + 30 - today;
                 if (limit > 0 && used / limit >= 0.8) {
-                  warnings.add('${c['name']}: ${(used / limit * 100).round()}%');
+                  warnings
+                      .add('${c['name']}: ${(used / limit * 100).round()}%');
                 } else if (daysToDue <= 7 && used > 0) {
                   warnings.add('${c['name']}: ${S.of(context, 'dueDay')} $due');
                 }
@@ -956,8 +994,10 @@ class _HomeScreenState extends State<HomeScreen> {
               return Card(
                 color: Colors.red.withValues(alpha: 0.14),
                 child: ListTile(
-                  leading: const PocketIcon('card', color: Colors.red, size: 30),
-                  title: Text(S.of(context, 'creditCards'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  leading:
+                      const PocketIcon('card', color: Colors.red, size: 30),
+                  title: Text(S.of(context, 'creditCards'),
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(warnings.join('  •  ')),
                 ),
               );
@@ -968,30 +1008,30 @@ class _HomeScreenState extends State<HomeScreen> {
             InkWell(
               onTap: () => setState(() => _upcomingOpen = !_upcomingOpen),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(children: [
-                    Text(S.of(context, 'upcoming'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 4),
-                    AnimatedRotation(
-                      turns: _upcomingOpen ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 250),
-                      child: const Icon(Icons.keyboard_arrow_down, size: 20),
-                    ),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(children: [
+                      Text(S.of(context, 'upcoming'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 4),
+                      AnimatedRotation(
+                        turns: _upcomingOpen ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 250),
+                        child: const Icon(Icons.keyboard_arrow_down, size: 20),
+                      ),
+                    ]),
+                    IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        icon: const Icon(Icons.arrow_forward, size: 18),
+                        onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RecurringScreen()))),
                   ]),
-                  IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      icon: const Icon(Icons.arrow_forward, size: 18),
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const RecurringScreen()))),
-                ]),
             ),
             AnimatedCrossFade(
               duration: const Duration(milliseconds: 300),
@@ -1002,62 +1042,68 @@ class _HomeScreenState extends State<HomeScreen> {
               firstChild: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-            const SizedBox(height: 8),
-            if (upcomingItems.isEmpty)
-              Text(S.of(context, 'nothingDue'),
-                  style: const TextStyle(color: Colors.grey, fontSize: 13))
-            else
-              Card(
-                child: Column(
-                  children: [
-                    for (final b in upcomingItems.take(3))
-                      ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: (b.isIncome
-                                  ? Colors.green
-                                  : Colors.orange)
-                              .withValues(alpha: 0.15),
-                          child: Icon(
-                              b.isIncome
-                                  ? Icons.arrow_downward
-                                  : Icons.receipt_long_outlined,
-                              color:
-                                  b.isIncome ? Colors.green : Colors.orange,
-                              size: 20),
-                        ),
-                        title: Text(b.description,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(
-                            '${DateFormat('MMM dd').format(db.getNextDueDate(b))}${b.paymentCount != null ? ' • ${b.paymentsMade}/${b.paymentCount}' : ''}'),
-                        trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(b.amount)}',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    b.isIncome ? Colors.green : Colors.orange)),
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => BillDetailScreen(item: b))),
+                  const SizedBox(height: 8),
+                  if (upcomingItems.isEmpty)
+                    Text(S.of(context, 'nothingDue'),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 13))
+                  else
+                    Card(
+                      child: Column(
+                        children: [
+                          for (final b in upcomingItems.take(3))
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor:
+                                    (b.isIncome ? Colors.green : Colors.orange)
+                                        .withValues(alpha: 0.15),
+                                child: Icon(
+                                    b.isIncome
+                                        ? Icons.arrow_downward
+                                        : Icons.receipt_long_outlined,
+                                    color: b.isIncome
+                                        ? Colors.green
+                                        : Colors.orange,
+                                    size: 20),
+                              ),
+                              title: Text(b.description,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis),
+                              subtitle: Text(
+                                  '${DateFormat('MMM dd').format(db.getNextDueDate(b))}${b.paymentCount != null ? ' • ${b.paymentsMade}/${b.paymentCount}' : ''}'),
+                              trailing: Text(
+                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(b.amount)}',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: b.isIncome
+                                          ? Colors.green
+                                          : Colors.orange)),
+                              onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          BillDetailScreen(item: b))),
+                            ),
+                          const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(S.of(context, 'total'),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
+                                  Text(
+                                      '${currencyLabel(db.activeCurrency)} ${formatMoney(db.totalUnpaidBills())}',
+                                      style: const TextStyle(
+                                          color: Colors.orange,
+                                          fontWeight: FontWeight.bold))
+                                ]),
+                          ),
+                        ],
                       ),
-                    const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(S.of(context, 'total'),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                            Text('${currencyLabel(db.activeCurrency)} ${formatMoney(db.totalUnpaidBills())}',
-                                style: const TextStyle(
-                                    color: Colors.orange,
-                                    fontWeight: FontWeight.bold))
-                          ]),
                     ),
-                  ],
-                ),
-              ),
                 ],
               ),
             ),
@@ -1065,27 +1111,27 @@ class _HomeScreenState extends State<HomeScreen> {
             InkWell(
               onTap: () => setState(() => _recentOpen = !_recentOpen),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(children: [
-                    Text(S.of(context, 'recent'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 4),
-                    AnimatedRotation(
-                      turns: _recentOpen ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 250),
-                      child: const Icon(Icons.keyboard_arrow_down, size: 20),
-                    ),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(children: [
+                      Text(S.of(context, 'recent'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 4),
+                      AnimatedRotation(
+                        turns: _recentOpen ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 250),
+                        child: const Icon(Icons.keyboard_arrow_down, size: 20),
+                      ),
+                    ]),
+                    IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        icon: const Icon(Icons.arrow_forward, size: 18),
+                        onPressed: () => widget.onTabChange(1)),
                   ]),
-                  IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      icon: const Icon(Icons.arrow_forward, size: 18),
-                      onPressed: () => widget.onTabChange(1)),
-                ]),
             ),
             AnimatedCrossFade(
               duration: const Duration(milliseconds: 300),
@@ -1096,52 +1142,57 @@ class _HomeScreenState extends State<HomeScreen> {
               firstChild: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-            const SizedBox(height: 8),
-            if (recent.isEmpty)
-              Text(S.of(context, 'noExpensesYet'),
-                  style: const TextStyle(color: Colors.grey, fontSize: 13))
-            else
-              Card(
-                child: Column(
-                  children: [
-                    for (final e in recent)
-                      ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: categoryColor(e.category)
-                              .withValues(alpha: 0.15),
-                          child: Icon(
-                              IconData(db.getCategoryIcon(e.category),
-                                  fontFamily: 'MaterialIcons'),
-                              color: categoryColor(e.category),
-                              size: 20),
-                        ),
-                        title: Text(e.note.isEmpty ? e.category : e.note,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(DateFormat('MMM dd').format(e.date)),
-                        trailing: Text('${currencyLabel(db.activeCurrency)} ${formatMoney(e.amount)}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.red)),
+                  const SizedBox(height: 8),
+                  if (recent.isEmpty)
+                    Text(S.of(context, 'noExpensesYet'),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 13))
+                  else
+                    Card(
+                      child: Column(
+                        children: [
+                          for (final e in recent)
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: categoryColor(e.category)
+                                    .withValues(alpha: 0.15),
+                                child: Icon(
+                                    IconData(db.getCategoryIcon(e.category),
+                                        fontFamily: 'MaterialIcons'),
+                                    color: categoryColor(e.category),
+                                    size: 20),
+                              ),
+                              title: Text(e.note.isEmpty ? e.category : e.note,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis),
+                              subtitle:
+                                  Text(DateFormat('MMM dd').format(e.date)),
+                              trailing: Text(
+                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(e.amount)}',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red)),
+                            ),
+                          const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(S.of(context, 'total'),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
+                                  Text(
+                                      '${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
+                                      style: const TextStyle(
+                                          color: Colors.red,
+                                          fontWeight: FontWeight.bold))
+                                ]),
+                          ),
+                        ],
                       ),
-                    const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(S.of(context, 'total'),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                            Text('${currencyLabel(db.activeCurrency)} ${formatMoney(totalSpent)}',
-                                style: const TextStyle(
-                                    color: Colors.red,
-                                    fontWeight: FontWeight.bold))
-                          ]),
                     ),
-                  ],
-                ),
-              ),
                 ],
               ),
             ),
@@ -1175,8 +1226,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _headerAction(BuildContext context, Widget icon, String label,
-      VoidCallback onPressed) {
+  Widget _headerAction(
+      BuildContext context, Widget icon, String label, VoidCallback onPressed) {
     return SizedBox(
       width: 84,
       child: Column(children: [
@@ -1213,8 +1264,7 @@ class _HomeScreenState extends State<HomeScreen> {
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 350),
       transitionBuilder: (ctx, anim, _, child) {
-        final curved =
-            CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
+        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
         return FadeTransition(
           opacity: anim,
           child: ScaleTransition(scale: curved, child: child),
@@ -1233,175 +1283,186 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               child: PageView.builder(
-              controller: PageController(
-                  initialPage: cats.indexOf(tappedCat).clamp(0, cats.length - 1)),
-              itemCount: cats.length,
-              itemBuilder: (ctx, i) {
-                final cat = cats[i];
-                final budget = db.getBudgetForMonth(cat, _selectedMonth)!;
-                final spent =
-                    db.getSpentInCategoryForMonth(cat, _selectedMonth);
-                final progress = budget.monthlyLimit == 0
-                    ? 0.0
-                    : (spent / budget.monthlyLimit).clamp(0.0, 1.0);
-                final left = budget.monthlyLimit - spent;
-                final isOver = spent > budget.monthlyLimit;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: 140,
-                                height: 140,
-                                child: CircularProgressIndicator(
-                                  value: progress,
-                                  backgroundColor: (isOver
-                                          ? Colors.red
-                                          : Theme.of(ctx)
-                                              .colorScheme
-                                              .primary)
-                                      .withValues(alpha: 0.15),
-                                  color: isOver
-                                      ? Colors.red
-                                      : Theme.of(ctx).colorScheme.primary,
-                                  strokeWidth: 16,
-                                  strokeCap: StrokeCap.round,
+                controller: PageController(
+                    initialPage:
+                        cats.indexOf(tappedCat).clamp(0, cats.length - 1)),
+                itemCount: cats.length,
+                itemBuilder: (ctx, i) {
+                  final cat = cats[i];
+                  final budget = db.getBudgetForMonth(cat, _selectedMonth)!;
+                  final spent =
+                      db.getSpentInCategoryForMonth(cat, _selectedMonth);
+                  final progress = budget.monthlyLimit == 0
+                      ? 0.0
+                      : (spent / budget.monthlyLimit).clamp(0.0, 1.0);
+                  final left = budget.monthlyLimit - spent;
+                  final isOver = spent > budget.monthlyLimit;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 140,
+                                  height: 140,
+                                  child: CircularProgressIndicator(
+                                    value: progress,
+                                    backgroundColor: (isOver
+                                            ? Colors.red
+                                            : Theme.of(ctx).colorScheme.primary)
+                                        .withValues(alpha: 0.15),
+                                    color: isOver
+                                        ? Colors.red
+                                        : Theme.of(ctx).colorScheme.primary,
+                                    strokeWidth: 16,
+                                    strokeCap: StrokeCap.round,
+                                  ),
                                 ),
-                              ),
-                              Text('${budget.monthlyLimit == 0 ? 0 : (spent / budget.monthlyLimit * 100).round()}%',
-                                  style: const TextStyle(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          Text(
-                              S.category(
-                                  ctx.watch<SettingsProvider>().isArabic, cat),
-                              style: const TextStyle(
-                                  fontSize: 22, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 16),
-                          Builder(builder: (ctx) {
-                            Widget row(String label, String value,
-                                [Color? color]) {
-                              return Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 3),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(label),
-                                    Text(value,
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: color)),
-                                  ],
-                                ),
-                              );
-                            }
-
-                            final now = DateTime.now();
-                            final daysLeft = db
-                                .cycleEnd(now)
-                                .difference(
-                                    DateTime(now.year, now.month, now.day))
-                                .inDays
-                                .clamp(1, 62);
-                            return Column(children: [
-                              row(S.of(ctx, 'spent'),
-                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(spent)}'),
-                              row(S.of(ctx, 'budgets'),
-                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(budget.monthlyLimit)}'),
-                              row(
-                                  S.of(ctx, isOver ? 'overBy' : 'leftAmount'),
-                                  '${currencyLabel(db.activeCurrency)} ${formatMoney(left.abs())}',
-                                  isOver ? Colors.red : Colors.green),
-                              const Divider(height: 20),
-                              row(S.of(ctx, 'daysLeft'), '$daysLeft'),
-                              if (!isOver)
-                                row(S.of(ctx, 'safeToday'),
-                                    '${currencyLabel(db.activeCurrency)} ${formatMoney(left / daysLeft)} ${S.of(ctx, 'perDay')}',
-                                    Colors.green),
-                            ]);
-                          }),
-                          const SizedBox(height: 12),
-                          Builder(builder: (ctx) {
-                            final now = DateTime.now();
-                            final start = db.cycleStart(now);
-                            final end = db.cycleEnd(now);
-                            final cycleProgress = end
-                                    .difference(start)
-                                    .inDays <=
-                                0
-                                ? 1.0
-                                : (now.difference(start).inDays /
-                                        end.difference(start).inDays)
-                                    .clamp(0.0, 1.0);
-                            final String key;
-                            final Color msgColor;
-                            if (isOver) {
-                              key = 'budgetOver';
-                              msgColor = Colors.red;
-                            } else if (progress >= 0.85) {
-                              key = 'budgetNear';
-                              msgColor = Colors.orange;
-                            } else if (progress > cycleProgress + 0.2) {
-                              key = 'budgetFast';
-                              msgColor = Colors.orange;
-                            } else {
-                              key = 'budgetGood';
-                              msgColor = Colors.green;
-                            }
-                            final elapsed =
-                                now.difference(start).inDays.clamp(1, 62);
-                            final daily = spent / elapsed;
-                            final runOut = (!isOver && daily > 0)
-                                ? now.add(Duration(
-                                    days: (left / daily).floor()))
-                                : null;
-                            final runsOutEarly =
-                                runOut != null && runOut.isBefore(end);
-                            return Column(children: [
-                              Text(S.of(ctx, key),
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: msgColor)),
-                              if (!isOver && spent > 0) ...[
-                                const SizedBox(height: 6),
                                 Text(
-                                  runsOutEarly
-                                      ? '${S.of(ctx, 'forecastRunsOut')} ${DateFormat('d MMM', ctx.watch<SettingsProvider>().language).format(runOut)}'
-                                      : S.of(ctx, 'forecastOnTrack'),
-                                  style: TextStyle(
-                                      fontSize: 13,
-                                      color: runsOutEarly
-                                          ? Colors.orange
-                                          : Colors.green),
-                                ),
+                                    '${budget.monthlyLimit == 0 ? 0 : (spent / budget.monthlyLimit * 100).round()}%',
+                                    style: const TextStyle(
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.bold)),
                               ],
-                            ]);
-                          }),
-                          if (cats.length > 1) ...[
-                            const SizedBox(height: 16),
-                            Text('${i + 1} / ${cats.length}',
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                                S.category(
+                                    ctx.watch<SettingsProvider>().isArabic,
+                                    cat),
                                 style: const TextStyle(
-                                    fontSize: 12, color: Colors.grey)),
+                                    fontSize: 22, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 16),
+                            Builder(builder: (ctx) {
+                              Widget row(String label, String value,
+                                  [Color? color]) {
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                          child: Text(label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis)),
+                                      const SizedBox(width: 12),
+                                      Flexible(
+                                          child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: AlignmentDirectional
+                                                  .centerEnd,
+                                              child: Text(value,
+                                                  maxLines: 1,
+                                                  style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: color)))),
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              final now = DateTime.now();
+                              final daysLeft = db
+                                  .cycleEnd(now)
+                                  .difference(
+                                      DateTime(now.year, now.month, now.day))
+                                  .inDays
+                                  .clamp(1, 62);
+                              return Column(children: [
+                                row(S.of(ctx, 'spent'),
+                                    '${currencyLabel(db.activeCurrency)} ${formatMoney(spent)}'),
+                                row(S.of(ctx, 'budgets'),
+                                    '${currencyLabel(db.activeCurrency)} ${formatMoney(budget.monthlyLimit)}'),
+                                row(
+                                    S.of(ctx, isOver ? 'overBy' : 'leftAmount'),
+                                    '${currencyLabel(db.activeCurrency)} ${formatMoney(left.abs())}',
+                                    isOver ? Colors.red : Colors.green),
+                                const Divider(height: 20),
+                                row(S.of(ctx, 'daysLeft'), '$daysLeft'),
+                                if (!isOver)
+                                  row(
+                                      S.of(ctx, 'safeToday'),
+                                      '${currencyLabel(db.activeCurrency)} ${formatMoney(left / daysLeft)} ${S.of(ctx, 'perDay')}',
+                                      Colors.green),
+                              ]);
+                            }),
+                            const SizedBox(height: 12),
+                            Builder(builder: (ctx) {
+                              final now = DateTime.now();
+                              final start = db.cycleStart(now);
+                              final end = db.cycleEnd(now);
+                              final cycleProgress =
+                                  end.difference(start).inDays <= 0
+                                      ? 1.0
+                                      : (now.difference(start).inDays /
+                                              end.difference(start).inDays)
+                                          .clamp(0.0, 1.0);
+                              final String key;
+                              final Color msgColor;
+                              if (isOver) {
+                                key = 'budgetOver';
+                                msgColor = Colors.red;
+                              } else if (progress >= 0.85) {
+                                key = 'budgetNear';
+                                msgColor = Colors.orange;
+                              } else if (progress > cycleProgress + 0.2) {
+                                key = 'budgetFast';
+                                msgColor = Colors.orange;
+                              } else {
+                                key = 'budgetGood';
+                                msgColor = Colors.green;
+                              }
+                              final elapsed =
+                                  now.difference(start).inDays.clamp(1, 62);
+                              final daily = spent / elapsed;
+                              final runOut = (!isOver && daily > 0)
+                                  ? now.add(
+                                      Duration(days: (left / daily).floor()))
+                                  : null;
+                              final runsOutEarly =
+                                  runOut != null && runOut.isBefore(end);
+                              return Column(children: [
+                                Text(S.of(ctx, key),
+                                    style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: msgColor)),
+                                if (!isOver && spent > 0) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    runsOutEarly
+                                        ? '${S.of(ctx, 'forecastRunsOut')} ${DateFormat('d MMM', ctx.watch<SettingsProvider>().language).format(runOut)}'
+                                        : S.of(ctx, 'forecastOnTrack'),
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        color: runsOutEarly
+                                            ? Colors.orange
+                                            : Colors.green),
+                                  ),
+                                ],
+                              ]);
+                            }),
+                            if (cats.length > 1) ...[
+                              const SizedBox(height: 16),
+                              Text('${i + 1} / ${cats.length}',
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.grey)),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
               ),
             ),
           ),
@@ -1428,21 +1489,30 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(label,
-                style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600)),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600)),
+            ),
           ]),
           const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value,
-                style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold)),
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold)),
+            ),
           ),
         ]),
       ),
