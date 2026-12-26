@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../utils/ids.dart';
 import '../utils/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -86,7 +87,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
     final db = context.read<LocalDb>();
     final id =
-        widget.expense?.id ?? DateTime.now().millisecondsSinceEpoch.toString();
+        widget.expense?.id ?? newId();
 
     final newExpense = Expense(
       id: id,

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../utils/ids.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/expense.dart';
 import '../models/savings_goal.dart';
@@ -161,7 +162,7 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> addWallet(String name) async {
-    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final id = newId();
     await _wallets.put(id, Wallet(id: id, name: name));
     notifyListeners();
   }
@@ -452,7 +453,7 @@ class LocalDb extends ChangeNotifier {
 
     if (difference > 0) {
       final income = Income(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: difference,
           source: 'Balance Adjustment',
           date: adjustmentDate,
@@ -460,7 +461,7 @@ class LocalDb extends ChangeNotifier {
       await _incomes.put(income.id, income);
     } else {
       final expense = Expense(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: difference.abs(),
           category: 'Other',
           note: 'Balance Adjustment',
@@ -767,7 +768,7 @@ class LocalDb extends ChangeNotifier {
     await _goals.put(g.id, g);
     if (difference > 0) {
       final expense = Expense(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: difference,
           category: category,
           note: 'Added to: ${g.name}',
@@ -776,7 +777,7 @@ class LocalDb extends ChangeNotifier {
       await _expenses.put(expense.id, expense);
     } else if (difference < 0) {
       final income = Income(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: difference.abs(),
           source: 'Withdrawn from: ${g.name}',
           date: DateTime.now(),
@@ -792,7 +793,7 @@ class LocalDb extends ChangeNotifier {
       g.currentAmount += amount;
       await _goals.put(g.id, g);
       final expense = Expense(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: amount,
           category: category,
           note: 'Saved for: ${g.name}',

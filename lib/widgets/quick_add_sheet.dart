@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import '../utils/formatters.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
@@ -36,7 +37,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
 
     final db = context.read<LocalDb>();
     db.addExpense(Expense(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: newId(),
       walletId: db.activeWalletId,
       amount: amount,
       category: _category,

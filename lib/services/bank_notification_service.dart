@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../utils/ids.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -250,7 +251,7 @@ class BankNotificationService extends ChangeNotifier {
 
     if (item['isIncome'] as bool) {
       await db.addIncome(Income(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: newId(),
         amount: amount,
         source: merchant,
         date: DateTime.now(),
@@ -259,7 +260,7 @@ class BankNotificationService extends ChangeNotifier {
       ));
     } else {
       await db.addExpense(Expense(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: newId(),
         amount: amount,
         category: category,
         note: merchant,

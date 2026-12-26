@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/recurring_item.dart';
@@ -77,7 +78,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     final db = context.read<LocalDb>();
     final newItem = RecurringItem(
       id: widget.existingItem?.id ??
-          DateTime.now().millisecondsSinceEpoch.toString(),
+          newId(),
       description: desc,
       amount: _isInstallment ? monthlyAmount : principal,
       isIncome: _isIncome,

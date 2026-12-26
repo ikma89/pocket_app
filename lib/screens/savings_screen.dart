@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import '../utils/formatters.dart';
 import 'package:provider/provider.dart';
 import '../services/local_db.dart';
@@ -84,7 +85,7 @@ class SavingsScreen extends StatelessWidget {
               final target = double.tryParse(amountCtrl.text);
               if (name.isNotEmpty && target != null && target > 0) {
                 db.addGoal(SavingsGoal(
-                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  id: newId(),
                   name: name,
                   targetAmount: target,
                   remarks: remarksCtrl.text.trim(),

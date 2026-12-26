@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import '../utils/formatters.dart';
 import 'tour_screen.dart';
 import 'package:provider/provider.dart';
@@ -35,7 +36,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       final salary = double.tryParse(_salaryCtrl.text) ?? 0;
       if (salary > 0) {
         await db.addIncome(Income(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: newId(),
           amount: salary,
           source: 'Salary',
           date: DateTime.now(),

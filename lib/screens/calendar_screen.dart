@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
@@ -449,7 +450,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         selectedTime.hour,
                         selectedTime.minute);
                     db.addReminder(Reminder(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        id: newId(),
                         title: title,
                         dateTime: dt));
                   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/ids.dart';
 import '../utils/formatters.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +52,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
 
     final db = context.read<LocalDb>();
     final newIncome = Income(
-      id: widget.income?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.income?.id ?? newId(),
       amount: double.parse(_amountCtrl.text),
       source: _sourceCtrl.text.trim(),
       date: _date,
