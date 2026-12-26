@@ -99,6 +99,7 @@ class LocalDb extends ChangeNotifier {
       final key = k.toString();
       if (key.startsWith('labels_') ||
           key.startsWith('incomeReceived_') ||
+          k.toString().startsWith('payHistory_') ||
           key.startsWith('receipt_') ||
           key == 'subscriptionIds') {
         await _state.delete(k);
@@ -676,11 +677,29 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> paymentHistory(String id) =>
+      List<String>.from(_state.get('payHistory_$id', defaultValue: []) as List);
+
+  Future<void> _addHistory(RecurringItem item) async {
+    final list = paymentHistory(item.id);
+    list.add('${DateTime.now().toIso8601String()}|${item.amount}');
+    await _state.put('payHistory_${item.id}', list);
+  }
+
+  Future<void> _removeLastHistory(RecurringItem item) async {
+    final list = paymentHistory(item.id);
+    if (list.isNotEmpty) list.removeLast();
+    await _state.put('payHistory_${item.id}', list);
+  }
+
   Future<void> togglePaidStatus(RecurringItem item) async {
     item.isPaid = !item.isPaid;
-
+    if (item.isPaid) {
+      await _addHistory(item);
+    } else {
+      await _removeLastHistory(item);
+    }
     await _recurring.put(item.id, item);
-
     notifyListeners();
   }
 
@@ -695,6 +714,7 @@ class LocalDb extends ChangeNotifier {
       item.isPaid = true;
     else
       item.isPaid = true;
+    await _addHistory(item);
     await _recurring.put(item.id, item);
     notifyListeners();
   }
@@ -703,6 +723,7 @@ class LocalDb extends ChangeNotifier {
     if (item.paymentsMade > 0) {
       item.paymentsMade -= 1;
       item.isPaid = false;
+      await _removeLastHistory(item);
       await _recurring.put(item.id, item);
       notifyListeners();
     }
@@ -711,6 +732,7 @@ class LocalDb extends ChangeNotifier {
   Future<void> resetPayments(RecurringItem item) async {
     item.paymentsMade = 0;
     item.isPaid = false;
+    await _state.delete('payHistory_${item.id}');
     await _recurring.put(item.id, item);
     notifyListeners();
   }
@@ -1086,6 +1108,7 @@ class LocalDb extends ChangeNotifier {
         for (final k in _state.keys)
           if (k.toString().startsWith('labels_') ||
               k.toString().startsWith('incomeReceived_') ||
+              k.toString().startsWith('payHistory_') ||
               k.toString().startsWith('catType_') ||
               k.toString().startsWith('walletCur_') ||
               k == 'subscriptionIds' ||
@@ -1256,6 +1279,7 @@ class LocalDb extends ChangeNotifier {
       final key = k.toString();
       if (key.startsWith('labels_') ||
           key.startsWith('incomeReceived_') ||
+          k.toString().startsWith('payHistory_') ||
           key.startsWith('catType_') ||
           key.startsWith('walletCur_') ||
           key == 'subscriptionIds') {

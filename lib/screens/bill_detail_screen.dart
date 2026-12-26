@@ -143,7 +143,8 @@ class BillDetailScreen extends StatelessWidget {
                         valueColor: Colors.red),
                     const Divider(height: 24),
                     if (currentItem.autoRecord)
-                      _row(context, S.tr(ar, 'paymentMode'), S.tr(ar, 'autoRecordOn'),
+                      _row(context, S.tr(ar, 'paymentMode'),
+                          S.tr(ar, 'autoRecordOn'),
                           valueColor: Colors.blue),
                     _row(
                         context,
@@ -176,8 +177,10 @@ class BillDetailScreen extends StatelessWidget {
                       ),
                       onPressed: () {
                         db.undoPayment(currentItem);
-                        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
-                            SnackBar(content: Text(S.tr(ar, 'paymentUndone'))));
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(SnackBar(
+                              content: Text(S.tr(ar, 'paymentUndone'))));
                       },
                       icon: const Icon(Icons.undo),
                       label: Text(S.tr(ar, 'undo')),
@@ -189,15 +192,17 @@ class BillDetailScreen extends StatelessWidget {
                   child: FilledButton.icon(
                     style:
                         FilledButton.styleFrom(minimumSize: const Size(0, 50)),
-                    onPressed:
-                        currentItem.paymentsMade >= currentItem.paymentCount! ||
-                                currentItem.autoRecord
-                            ? null
-                            : () {
-                                db.recordPayment(currentItem);
-                                ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
-                                    SnackBar(content: Text(S.tr(ar, 'paymentRecorded'))));
-                              },
+                    onPressed: currentItem.paymentsMade >=
+                                currentItem.paymentCount! ||
+                            currentItem.autoRecord
+                        ? null
+                        : () {
+                            db.recordPayment(currentItem);
+                            ScaffoldMessenger.of(context)
+                              ..clearSnackBars()
+                              ..showSnackBar(SnackBar(
+                                  content: Text(S.tr(ar, 'paymentRecorded'))));
+                          },
                     icon: const Icon(Icons.check_circle),
                     label: Text(currentItem.autoRecord
                         ? S.tr(ar, 'autoRecording')
@@ -224,8 +229,12 @@ class BillDetailScreen extends StatelessWidget {
                         context,
                         S.tr(ar, 'status'),
                         currentItem.isPaid
-                            ? (currentItem.isIncome ? S.tr(ar, 'received') : S.tr(ar, 'paid'))
-                            : (currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')),
+                            ? (currentItem.isIncome
+                                ? S.tr(ar, 'received')
+                                : S.tr(ar, 'paid'))
+                            : (currentItem.isIncome
+                                ? S.tr(ar, 'pending')
+                                : S.tr(ar, 'unpaid')),
                         valueColor:
                             currentItem.isPaid ? Colors.green : Colors.red),
                     _row(context, S.tr(ar, 'triggerDay'),
@@ -249,12 +258,14 @@ class BillDetailScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () {
                   db.togglePaidStatus(currentItem);
-                  ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
-                    SnackBar(
-                        content: Text(currentItem.isPaid
-                            ? '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')}'
-                            : '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'received') : S.tr(ar, 'paid')}')),
-                  );
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      SnackBar(
+                          content: Text(currentItem.isPaid
+                              ? '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'pending') : S.tr(ar, 'unpaid')}'
+                              : '${S.tr(ar, 'markedAs')} ${currentItem.isIncome ? S.tr(ar, 'received') : S.tr(ar, 'paid')}')),
+                    );
                 },
                 icon: Icon(currentItem.isPaid ? Icons.undo : Icons.check_circle,
                     color: currentItem.isPaid ? Colors.red : Colors.green),
@@ -274,7 +285,34 @@ class BillDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ]
+          ],
+          if (db.paymentHistory(currentItem.id).isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(S.tr(ar, 'paymentHistory'),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    for (final entry
+                        in db.paymentHistory(currentItem.id).reversed)
+                      _row(
+                        context,
+                        DateFormat('MMM dd, yyyy', ar ? 'ar' : 'en')
+                            .format(DateTime.parse(entry.split('|').first)),
+                        '\u20C3 ${formatMoney(double.tryParse(entry.split('|').last) ?? 0)}',
+                        valueColor: Colors.green,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
